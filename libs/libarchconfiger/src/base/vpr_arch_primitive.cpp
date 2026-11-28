@@ -480,7 +480,7 @@ std::vector<std::string> VprArchPrimitive::non_mode_select_parameters() const {
 
 std::string VprArchPrimitive::non_mode_select_parameter_key(
   const std::string& curr_pb_type_name) const {
-  return non_mode_select_parameter_key(curr_pb_type_name);
+  return mode_select_parameter_key(curr_pb_type_name);
 }
 
 size_t VprArchPrimitive::non_mode_select_offset(const std::string& param,
@@ -520,14 +520,32 @@ std::string VprArchPrimitive::mode_select_parameter_key(
   if (mode_bit_tag2keys_.empty()) {
     return DEFAULT_MODE_SELECT_PARAMETER_KEY_;
   }
-  if (mode_bits_.empty()) {
+  if (mode_bits_.empty() && mode_select_offsets_.empty() && non_mode_select_offsets_.empty()) {
     return DEFAULT_MODE_SELECT_PARAMETER_KEY_;
   }
   std::string matched_tag;
-  for (auto pair : mode_bits_) {
-    if (curr_pb_type_name == pb_type_name(pair.first)) {
-      matched_tag = pair.first;
-      break;
+  /* Some mode-select require overload from external source, e.g., eblif, therefore, mode bits are not provided. Search for mode-select parameters for a match instead */
+  if (!mode_bits_.empty()) {
+    for (auto pair : mode_bits_) {
+      if (curr_pb_type_name == pb_type_name(pair.first)) {
+        matched_tag = pair.first;
+        break;
+      }
+    }
+  } else {
+    for (auto pair : mode_select_offsets_) {
+      if (curr_pb_type_name == pb_type_name(pair.first)) {
+        matched_tag = pair.first;
+        break;
+      }
+    }
+    if (matched_tag.empty()) {
+      for (auto pair : non_mode_select_offsets_) {
+        if (curr_pb_type_name == pb_type_name(pair.first)) {
+          matched_tag = pair.first;
+          break;
+        }
+      }
     }
   }
   if (matched_tag.empty()) {

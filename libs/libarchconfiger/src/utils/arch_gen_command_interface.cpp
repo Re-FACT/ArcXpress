@@ -203,7 +203,6 @@ int ArchGenCommandInterface::write_xml_templates(const ArchGen& arch_gen) const 
   }
 
   /* Generate bitstream settings */
-  VTR_LOG("Write OpenFPGA bitstream settings to an XML file: %s.\n", of_bitset_fpath_.c_str());
   status = write_xml_openfpga_bitstream_setting(of_bitset_fpath_.c_str(), arch_gen);
   if (status != openfpga::CMD_EXEC_SUCCESS) {
     VTR_LOG_ERROR("Failed\n");
