@@ -93,13 +93,11 @@ static int add_vpr_arch_primitive_adder_lut4(arcxpress::ArchGen& arch_gen) {
   num_err += pmtv.set_blif_model(std::string(ADDER_BLIF_MODEL)) ? 0 : 1;
   /* Must add mode bit tags as the mode-select offset with a non-default tag */
   pmtv.add_mode_bit_tag_key_pair(pmtv.pb_type_name(), pmtv.pb_type_name());
-  /* Must use the pb_type as the tag and key pair, when the mode-select offset is not associated to any mode bits */
+  /* Must use the pb_type as the tag and key pair, when the mode-select offset is not associated to
+   * any mode bits */
+  num_err += pmtv.add_non_mode_select_offset(".param LUT", 0, pmtv.pb_type_name()) ? 0 : 1;
   num_err +=
-    pmtv.add_non_mode_select_offset(".param LUT", 0, pmtv.pb_type_name()) ? 0 : 1;
-  num_err +=
-    pmtv.add_mode_select_offset(std::string(".param IN2_IS_CIN"), 0, pmtv.pb_type_name())
-      ? 0
-      : 1;
+    pmtv.add_mode_select_offset(std::string(".param IN2_IS_CIN"), 0, pmtv.pb_type_name()) ? 0 : 1;
   num_err += pmtv.add_input_port("in", 4) ? 0 : 1;
   num_err += pmtv.add_input_port("cin", 1) ? 0 : 1;
   num_err += pmtv.add_output_port("lut4_out", 1) ? 0 : 1;
@@ -175,7 +173,8 @@ int create_vpr_arch_primitives(arcxpress::ArchGen& arch_gen) {
   for (auto curr_scff : ALL_REGULAR_SCFF_NAMES) {
     clb_scff_names.push_back(std::string(curr_scff));
   }
-  num_err += add_vpr_arch_primitive_ff(arch_gen, clb_scff_names, std::string(PHYSICAL_REGULAR_SCFF_NAME));
+  num_err +=
+    add_vpr_arch_primitive_ff(arch_gen, clb_scff_names, std::string(PHYSICAL_REGULAR_SCFF_NAME));
   if (num_err) {
     VTR_LOG_ERROR("Fatal error occur");
   }

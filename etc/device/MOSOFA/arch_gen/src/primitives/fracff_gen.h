@@ -14,7 +14,8 @@ namespace MOSOFA {
  */
 class FracffGen {
  public: /* -- Constructor -- */
-  /* Use a custom blif model name if the fracturable ff is going to share the blif model with other primitives */
+  /* Use a custom blif model name if the fracturable ff is going to share the blif model with other
+   * primitives */
   FracffGen(const std::string& name, const std::string& blif_model);
   FracffGen(const std::string& name) : FracffGen(name, name) {}
 

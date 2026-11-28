@@ -132,7 +132,7 @@ static int assemble_po_complex_block_physical_mode(
   data_port_map["clk"] = "C";
   data_port_map["ff_en"] = "EN";
   for (auto pair : data_port_map) {
-   openfpga::BasicPort src_d_port;
+    openfpga::BasicPort src_d_port;
     if (!arch_gen.find_pb_type_port(phy_pb, pair.first, src_d_port, true)) {
       return openfpga::CMD_EXEC_FATAL_ERROR;
     }

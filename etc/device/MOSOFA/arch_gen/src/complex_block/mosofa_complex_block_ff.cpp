@@ -108,7 +108,7 @@ int bind_ff_pb_type_to_physical(arcxpress::ArchGen& arch_gen, const std::string&
     num_err += arch_gen.set_pb_type_physical_pb_type_index_offset(ff_pb_type, "1") ? 0 : 1;
   }
   /* Bind physical ports */
-  for (std::string cand_port_name : {"C", "clk"}) { 
+  for (std::string cand_port_name : {"C", "clk"}) {
     openfpga::BasicPort src_port;
     openfpga::BasicPort phy_port("C", 1);
     if (arch_gen.find_pb_type_port(ff_pb_type, cand_port_name, src_port, false)) {
@@ -117,7 +117,7 @@ int bind_ff_pb_type_to_physical(arcxpress::ArchGen& arch_gen, const std::string&
                                                                                               : 1;
     }
   }
-  for (std::string cand_port_name : {"R", "RN", "S", "SN"}) { 
+  for (std::string cand_port_name : {"R", "RN", "S", "SN"}) {
     openfpga::BasicPort src_port;
     openfpga::BasicPort phy_port("R", 1);
     if (arch_gen.find_pb_type_port(ff_pb_type, cand_port_name, src_port, false)) {
@@ -126,7 +126,7 @@ int bind_ff_pb_type_to_physical(arcxpress::ArchGen& arch_gen, const std::string&
                                                                                               : 1;
     }
   }
-  for (std::string cand_port_name : {"EN", "ENN"}) { 
+  for (std::string cand_port_name : {"EN", "ENN"}) {
     openfpga::BasicPort src_port;
     openfpga::BasicPort phy_port("EN", 1);
     if (arch_gen.find_pb_type_port(ff_pb_type, cand_port_name, src_port, false)) {
@@ -153,7 +153,8 @@ int add_ff_pb_type(arcxpress::ArchGen& arch_gen, const std::string& ff_pb, const
   num_err +=
     arch_gen.add_pb_type_port(ff_pb, d_port, arcxpress::VprArchLayout::e_port_type::INPUT) ? 0 : 1;
   num_err +=
-    arch_gen.add_pb_type_port(ff_pb, ff_en_port, arcxpress::VprArchLayout::e_port_type::INPUT) ? 0 : 1;
+    arch_gen.add_pb_type_port(ff_pb, ff_en_port, arcxpress::VprArchLayout::e_port_type::INPUT) ? 0
+                                                                                               : 1;
   num_err +=
     arch_gen.add_pb_type_port(ff_pb, clr_port, arcxpress::VprArchLayout::e_port_type::RESET) ? 0
                                                                                              : 1;

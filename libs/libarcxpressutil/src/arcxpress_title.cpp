@@ -15,7 +15,7 @@ std::string create_arcxpress_title() {
   std::string title;
 
   title += std::string("\n");
-  title += std::string("    ___              _  __                       \n");  
+  title += std::string("    ___              _  __                       \n");
   title += std::string("   /   |  ________  | |/ /____  ________  __________\n");
   title += std::string("  / /| | / ___/ __ \\|   // __ \\/ ___/ _ \\/ ___/ ___/\n");
   title += std::string(" / ___ |/ /  / /_/ /   |/ /_/ / /  /  __(__  |__  ) \n");

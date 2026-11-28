@@ -97,7 +97,6 @@ size_t ArchPlanner::num_ckbuf_per_tile() const {
   return std::ceil((float)(num_clks_ + num_rsts_) / 2.);
 }
 
-
 void ArchPlanner::plan_io_num() {
   for (e_side curr_side : TOTAL_2D_SIDES) {
     num_inputs_[curr_side] = core_width_ * (num_input_per_tile_[curr_side]);

@@ -9,8 +9,8 @@
 /* Headers from vtr util library */
 #include "add_hidden_primitive_pb_types.h"
 #include "command_exit_codes.h"
-#include "mosofa_arch_layout_clb_subtile.h"
 #include "mosofa_arch_layout_ckbuf_subtile.h"
+#include "mosofa_arch_layout_clb_subtile.h"
 #include "mosofa_arch_layout_clb_tile.h"
 #include "mosofa_constants.h"
 #include "vpr_arch_layout.h"

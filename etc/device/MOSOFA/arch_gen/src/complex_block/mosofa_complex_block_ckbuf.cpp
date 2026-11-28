@@ -1,16 +1,18 @@
+#include "mosofa_complex_block_ckbuf.h"
+
 #include <algorithm>
 #include <filesystem>
 #include <string>
-#include "mosofa_complex_block_ckbuf.h"
+
+#include "command_exit_codes.h"
 #include "mosofa_constants.h"
 #include "mosofa_naming.h"
-#include "command_exit_codes.h"
 #include "vpr_arch_layout.h"
 #include "vtr_assert.h"
 #include "vtr_log.h"
 #include "vtr_time.h"
 
-namespace MOSOFA { // begin namespace MOSOFA
+namespace MOSOFA {  // begin namespace MOSOFA
 
 int assemble_ckbuf_complex_block(arcxpress::ArchGen& arch_gen, const bool& verbose) {
   int num_err = 0;

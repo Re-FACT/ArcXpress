@@ -526,7 +526,8 @@ std::string VprArchPrimitive::mode_select_parameter_key(
     return DEFAULT_MODE_SELECT_PARAMETER_KEY_;
   }
   std::string matched_tag;
-  /* Some mode-select require overload from external source, e.g., eblif, therefore, mode bits are not provided. Search for mode-select parameters for a match instead */
+  /* Some mode-select require overload from external source, e.g., eblif, therefore, mode bits are
+   * not provided. Search for mode-select parameters for a match instead */
   if (!mode_bits_.empty()) {
     for (auto pair : mode_bits_) {
       if (curr_pb_type_name == pb_type_name(pair.first)) {
@@ -559,8 +560,9 @@ std::string VprArchPrimitive::mode_select_parameter_key(
   }
   auto result = mode_bit_tag2keys_.find(matched_tag);
   if (result == mode_bit_tag2keys_.end()) {
-    VTR_LOG_ERROR("The mode bit tag %s' that matches pb_type '%s' does not exist for primitive '%s'!\n",
-                  matched_tag.c_str(), curr_pb_type_name.c_str(), name().c_str());
+    VTR_LOG_ERROR(
+      "The mode bit tag %s' that matches pb_type '%s' does not exist for primitive '%s'!\n",
+      matched_tag.c_str(), curr_pb_type_name.c_str(), name().c_str());
     VTR_LOG_ERROR("Valid tags are \n");
     for (auto curr_pair : mode_bit_tag2keys_) {
       VTR_LOG_ERROR("\t%s -> %s\n", curr_pair.first.c_str(), curr_pair.second.c_str());
@@ -747,13 +749,16 @@ size_t VprArchPrimitive::lut_input_size() const {
     }
   }
   if (lut_size == 0) {
-    VTR_LOG_ERROR("Invalid input size (= 0) for the LUT model '%s' (blif_model: '%s'). Expect to be at least 1!\n",
-                  name_.c_str(), blif_model_.c_str());
+    VTR_LOG_ERROR(
+      "Invalid input size (= 0) for the LUT model '%s' (blif_model: '%s'). Expect to be at least "
+      "1!\n",
+      name_.c_str(), blif_model_.c_str());
     exit(openfpga::CMD_EXEC_FATAL_ERROR);
   }
   if (found_matched_ports != 1) {
-    VTR_LOG_ERROR("Expect 1 valid input port for the LUT model '%s' (blif_model: '%s'). But found %d\n",
-                  name_.c_str(), blif_model_.c_str(), found_matched_ports);
+    VTR_LOG_ERROR(
+      "Expect 1 valid input port for the LUT model '%s' (blif_model: '%s'). But found %d\n",
+      name_.c_str(), blif_model_.c_str(), found_matched_ports);
     exit(openfpga::CMD_EXEC_FATAL_ERROR);
   }
   return lut_size;
@@ -1047,8 +1052,7 @@ bool VprArchPrimitive::set_circuit_model_type(const e_model_type& val) {
   return true;
 }
 
-bool VprArchPrimitive::set_input_port_lut_input(const std::string& name,
-                                               const bool& val) {
+bool VprArchPrimitive::set_input_port_lut_input(const std::string& name, const bool& val) {
   auto result_i = input_name2ids_.find(name);
   if (result_i == input_name2ids_.end()) {
     VTR_LOG_ERROR("The input port '%s' is not yet defined!\n", name.c_str());
