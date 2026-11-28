@@ -78,10 +78,10 @@ void ArchPlanner::reset() {
   dp_core_width_ = 4;
   core_height_ = 12;
   core_width_ = 12;
-  num_clks_ = 1;
+  num_clks_ = 2;
   num_pclks_ = 1;
   num_config_regions_ = 12;
-  num_rsts_ = 1;
+  num_rsts_ = 2;
   max_array_size_ = 4096;
   num_fle_per_clb_ = 8;
   plan_io_num();
