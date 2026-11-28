@@ -18,6 +18,7 @@
 #include "mosofa_arch_layout_io_tile.h"
 #include "mosofa_arch_planner.h"
 #include "mosofa_arch_primitives.h"
+#include "mosofa_complex_block_ckbuf.h"
 #include "mosofa_complex_block_clb.h"
 #include "mosofa_complex_block_ff.h"
 #include "mosofa_complex_block_pi.h"
@@ -99,6 +100,7 @@ static int add_complex_blocks(arcxpress::ArchGen& arch_gen, const ArchPlanner& a
   num_err += assemble_po_complex_block(arch_gen, true);
   num_err += assemble_pi_complex_block(arch_gen, true);
   num_err += assemble_clb_complex_block(arch_gen, arch_plan, true);
+  num_err += assemble_ckbuf_complex_block(arch_gen, true);
 
   return num_err ? openfpga::CMD_EXEC_FATAL_ERROR : openfpga::CMD_EXEC_SUCCESS;
 }
