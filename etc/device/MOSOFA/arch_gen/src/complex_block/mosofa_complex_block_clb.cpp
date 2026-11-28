@@ -753,7 +753,7 @@ static int assemble_fle_complex_block_physical_mode(arcxpress::ArchGen& arch_gen
   /* ff[1].reg_out -> reg_out */
   openfpga::BasicPort des_regout_port("reg_out", 1);
   openfpga::BasicPort src_regout_port;
-  if (!arch_gen.find_pb_type_port(ff_pb, "reg_out", src_regout_port)) {
+  if (!arch_gen.find_pb_type_port(ff_pb, "Q", src_regout_port)) {
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }
   {
