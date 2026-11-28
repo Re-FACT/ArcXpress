@@ -3345,7 +3345,7 @@ int ArchGen::add_xml_openfpga_bitstream_setting_non_mode_select_nodes(
         bs_node.append_attribute(XML_PB_TYPE_ATTRIBUTE_SOURCE) = "eblif";
         bs_node.append_attribute(XML_PB_TYPE_ATTRIBUTE_CONTENT) = ms_param.c_str();
         bs_node.append_attribute(XML_PB_TYPE_ATTRIBUTE_BITSTREAM_OFFSET) =
-          std::to_string(pmtv.mode_select_offset(ms_param, ms_param_key)).c_str();
+          std::to_string(pmtv.non_mode_select_offset(ms_param, ms_param_key)).c_str();
       }
     }
   }
