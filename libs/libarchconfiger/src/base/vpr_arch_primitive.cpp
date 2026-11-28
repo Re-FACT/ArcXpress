@@ -536,15 +536,17 @@ std::string VprArchPrimitive::mode_select_parameter_key(
     }
   } else {
     for (auto pair : mode_select_offsets_) {
-      if (curr_pb_type_name == pb_type_name(pair.first, false)) {
-        matched_tag = pair.first;
+      auto curr_result = pair.second.find(curr_pb_type_name);
+      if (curr_result != pair.second.end()) {
+        matched_tag = curr_result->first;
         break;
       }
     }
     if (matched_tag.empty()) {
       for (auto pair : non_mode_select_offsets_) {
-        if (curr_pb_type_name == pb_type_name(pair.first, false)) {
-          matched_tag = pair.first;
+        auto curr_result = pair.second.find(curr_pb_type_name);
+        if (curr_result != pair.second.end()) {
+          matched_tag = curr_result->first;
           break;
         }
       }
@@ -553,6 +555,16 @@ std::string VprArchPrimitive::mode_select_parameter_key(
   if (matched_tag.empty()) {
     VTR_LOG_ERROR("The mode bit tag that matches pb_type '%s' does not exist for primitive '%s'!\n",
                   curr_pb_type_name.c_str(), name().c_str());
+    exit(openfpga::CMD_EXEC_FATAL_ERROR);
+  }
+  auto result = mode_bit_tag2keys_.find(matched_tag);
+  if (result == mode_bit_tag2keys_.end()) {
+    VTR_LOG_ERROR("The mode bit tag %s' that matches pb_type '%s' does not exist for primitive '%s'!\n",
+                  matched_tag.c_str(), curr_pb_type_name.c_str(), name().c_str());
+    VTR_LOG_ERROR("Valid tags are \n");
+    for (auto curr_pair : mode_bit_tag2keys_) {
+      VTR_LOG_ERROR("\t%s -> %s\n", curr_pair.first.c_str(), curr_pair.second.c_str());
+    }
     exit(openfpga::CMD_EXEC_FATAL_ERROR);
   }
   return mode_bit_tag2keys_.at(matched_tag);

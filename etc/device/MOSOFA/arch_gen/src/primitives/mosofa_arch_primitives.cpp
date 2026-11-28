@@ -91,12 +91,13 @@ static int add_vpr_arch_primitive_adder_lut4(arcxpress::ArchGen& arch_gen) {
   int num_err = 0;
   arcxpress::VprArchPrimitive pmtv(ADDER_BLIF_MODEL);
   num_err += pmtv.set_blif_model(std::string(ADDER_BLIF_MODEL)) ? 0 : 1;
-  /* Must add mode bit tage as the mode-select offset with a non-default tag */
-  pmtv.add_mode_bit_tag_key_pair(std::string(ADDER_BLIF_MODEL), std::string(ADDER_BLIF_MODEL));
+  /* Must add mode bit tags as the mode-select offset with a non-default tag */
+  pmtv.add_mode_bit_tag_key_pair(pmtv.pb_type_name(), pmtv.pb_type_name());
+  /* Must use the pb_type as the tag and key pair, when the mode-select offset is not associated to any mode bits */
   num_err +=
-    pmtv.add_non_mode_select_offset(".param LUT", 0, std::string(ADDER_BLIF_MODEL)) ? 0 : 1;
+    pmtv.add_non_mode_select_offset(".param LUT", 0, pmtv.pb_type_name()) ? 0 : 1;
   num_err +=
-    pmtv.add_mode_select_offset(std::string(".param IN2_IS_CIN"), 0, std::string(ADDER_BLIF_MODEL))
+    pmtv.add_mode_select_offset(std::string(".param IN2_IS_CIN"), 0, pmtv.pb_type_name())
       ? 0
       : 1;
   num_err += pmtv.add_input_port("in", 4) ? 0 : 1;
