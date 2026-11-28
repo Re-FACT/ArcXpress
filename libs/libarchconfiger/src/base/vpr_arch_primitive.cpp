@@ -369,8 +369,10 @@ std::vector<std::string> VprArchPrimitive::pb_type_names() const {
   return ret;
 }
 
-std::string VprArchPrimitive::pb_type_name(const std::string& tag) const {
-  check_valid_mode_bit_tag(tag);
+std::string VprArchPrimitive::pb_type_name(const std::string& tag, const bool& strict_check) const {
+  if (strict_check) {
+    check_valid_mode_bit_tag(tag);
+  }
   return tag + std::string("_") + name_;
 }
 
@@ -534,14 +536,14 @@ std::string VprArchPrimitive::mode_select_parameter_key(
     }
   } else {
     for (auto pair : mode_select_offsets_) {
-      if (curr_pb_type_name == pb_type_name(pair.first)) {
+      if (curr_pb_type_name == pb_type_name(pair.first, false)) {
         matched_tag = pair.first;
         break;
       }
     }
     if (matched_tag.empty()) {
       for (auto pair : non_mode_select_offsets_) {
-        if (curr_pb_type_name == pb_type_name(pair.first)) {
+        if (curr_pb_type_name == pb_type_name(pair.first, false)) {
           matched_tag = pair.first;
           break;
         }

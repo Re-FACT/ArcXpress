@@ -35,7 +35,7 @@ class VprArchPrimitive {
   std::string blif_model() const;
   std::string circuit_model_name() const;
   std::vector<std::string> pb_type_names() const;
-  std::string pb_type_name(const std::string& tag) const;
+  std::string pb_type_name(const std::string& tag, const bool& strict_check = true) const;
   std::string mode_bits(const std::string& tag) const;
   std::vector<std::string> mode_bit_tags() const;
   std::vector<PortId> ports() const;
