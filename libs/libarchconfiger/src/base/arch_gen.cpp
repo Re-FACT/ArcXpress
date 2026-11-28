@@ -307,7 +307,7 @@ int ArchGen::init_primitive_pb_type(const bool& verbose) {
   /* TODO: Validate the ArchLayout is complete */
   for (auto pmtv : arch_primitives_) {
     if (!pmtv.contain_mode_bits()) {
-      VTR_LOGV(verbose, "Adding primitive pb type '%s' from model '%s'\n",
+      VTR_LOGV(verbose, "Adding single-mode primitive pb type '%s' from model '%s'\n",
                pmtv.pb_type_name().c_str(), pmtv.name().c_str());
       bool status = add_pb_type(pmtv.pb_type_name());
       if (!status) {
@@ -322,7 +322,9 @@ int ArchGen::init_primitive_pb_type(const bool& verbose) {
       }
       for (auto port_id : pmtv.ports()) {
         status = add_pb_type_port(pmtv.pb_type_name(), pmtv.port(port_id), pmtv.port_type(port_id));
+        VTR_LOG("Adding pb_type port '%s' for primitive '%s'\n", pmtv.port(port_id).to_verilog_string().c_str(), pmtv.name().c_str());
         if (!status) {
+          VTR_LOG_ERROR("Failed to add pb_type port '%s' for primitive '%s'\n", pmtv.port(port_id).to_verilog_string().c_str(), pmtv.name().c_str());
           num_err++;
           break;
         }
@@ -330,7 +332,7 @@ int ArchGen::init_primitive_pb_type(const bool& verbose) {
     } else {
       /* Based on the tag-to-mode bits, create different pb_type names */
       for (auto tag : pmtv.mode_bit_tags()) {
-        VTR_LOGV(verbose, "Adding primitive pb type '%s' from model '%s'\n",
+        VTR_LOGV(verbose, "Adding multi-mode primitive pb type '%s' from model '%s'\n",
                  pmtv.pb_type_name(tag).c_str(), pmtv.name().c_str());
         bool status = add_pb_type(pmtv.pb_type_name(tag));
         if (!status) {
@@ -772,6 +774,7 @@ bool ArchGen::find_pb_type_port(const std::string& pb_type_name, const std::stri
   }
   if (show_err) {
     VTR_LOGV_ERROR(show_err, "Cannot find required port '%s' for pb_type '%s'\n", port_name.c_str(), pb_type_name.c_str());
+    VTR_LOGV_ERROR(show_err, "Available ports:\n");
     for (auto curr_port : pb_type_ports_[pb_type_id]) {
       VTR_LOGV_ERROR(show_err, "\t%s\n", curr_port.to_verilog_string().c_str());
     }

@@ -24,8 +24,10 @@ static int add_vpr_arch_primitive_pi(arcxpress::ArchGen& arch_gen) {
   num_err += pmtv.set_circuit_model(std::string(PI_CIRCUIT_MODEL)) ? 0 : 1;
   num_err += pmtv.set_circuit_model_type(arcxpress::VprArchPrimitive::e_model_type::IO) ? 0 : 1;
   num_err += pmtv.set_physical_model() ? 0 : 1;
-  num_err += pmtv.add_output_circuit_port("inpad", 1, "soc_out_o") ? 0 : 1;
-  num_err += pmtv.set_output_port_data_io("inpad", true) ? 0 : 1;
+  num_err += pmtv.add_output_port("inpad", 1) ? 0 : 1;
+  num_err += pmtv.set_output_port_lib_name("inpad", "fpga_in_o") ? 0 : 1;
+  num_err += pmtv.add_input_circuit_port("A2F", 1, "soc_in_i") ? 0 : 1;
+  num_err += pmtv.set_input_port_data_io("A2F", true) ? 0 : 1;
   arch_gen.add_arch_primitive(pmtv);
   return num_err ? openfpga::CMD_EXEC_FATAL_ERROR : openfpga::CMD_EXEC_SUCCESS;
 }
@@ -40,6 +42,8 @@ static int add_vpr_arch_primitive_po(arcxpress::ArchGen& arch_gen) {
   num_err += pmtv.set_physical_model() ? 0 : 1;
   num_err += pmtv.add_input_port("outpad", 1) ? 0 : 1;
   num_err += pmtv.set_input_port_lib_name("outpad", "fpga_out_i") ? 0 : 1;
+  num_err += pmtv.add_output_circuit_port("F2A", 1, "soc_out_o") ? 0 : 1;
+  num_err += pmtv.set_output_port_data_io("F2A", true) ? 0 : 1;
   arch_gen.add_arch_primitive(pmtv);
   return num_err ? openfpga::CMD_EXEC_FATAL_ERROR : openfpga::CMD_EXEC_SUCCESS;
 }
