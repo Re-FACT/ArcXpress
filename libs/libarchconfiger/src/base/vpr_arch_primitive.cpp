@@ -101,6 +101,7 @@ bool VprArchPrimitive::add_input_port(const std::string& name, const size_t& wid
   input_ports_.push_back(name);
   input_lib_ports_.push_back(name);
   input_port_width_.push_back(width);
+  input_is_lut_input_.push_back(false);
   input_is_clock_.push_back(is_clock);
   input_comb_sink_ports_.emplace_back();
   input_seq_src_ports_.push_back(-1);
@@ -704,13 +705,26 @@ size_t VprArchPrimitive::lut_input_size() const {
     VTR_LOG_ERROR("The primitive is not a LUT!\n");
     exit(openfpga::CMD_EXEC_FATAL_ERROR);
   }
-  /* Expect only 1 input */
-  if (input_ports_.size() != 1) {
-    VTR_LOG_ERROR("Expect only 1 input port for the LUT model '%s' (blif_model: '%s')!\n",
+  /* Find the lut input */
+  size_t lut_size = 0;
+  size_t found_matched_ports = 0;
+  for (size_t iport = 0; iport < input_ports_.size(); ++iport) {
+    if (input_is_lut_input_[iport]) {
+      lut_size = input_port_width_[iport];
+      found_matched_ports++;
+    }
+  }
+  if (lut_size == 0) {
+    VTR_LOG_ERROR("Invalid input size (= 0) for the LUT model '%s' (blif_model: '%s'). Expect to be at least 1!\n",
                   name_.c_str(), blif_model_.c_str());
     exit(openfpga::CMD_EXEC_FATAL_ERROR);
   }
-  return input_port_width_[0];
+  if (found_matched_ports != 1) {
+    VTR_LOG_ERROR("Expect 1 valid input port for the LUT model '%s' (blif_model: '%s'). But found %d\n",
+                  name_.c_str(), blif_model_.c_str(), found_matched_ports);
+    exit(openfpga::CMD_EXEC_FATAL_ERROR);
+  }
+  return lut_size;
 }
 
 size_t VprArchPrimitive::num_srams() const { return std::pow(2, lut_input_size()); }
@@ -998,6 +1012,19 @@ bool VprArchPrimitive::set_circuit_model(const std::string& val) {
 
 bool VprArchPrimitive::set_circuit_model_type(const e_model_type& val) {
   circuit_model_type_ = val;
+  return true;
+}
+
+bool VprArchPrimitive::set_input_port_lut_input(const std::string& name,
+                                               const bool& val) {
+  auto result_i = input_name2ids_.find(name);
+  if (result_i == input_name2ids_.end()) {
+    VTR_LOG_ERROR("The input port '%s' is not yet defined!\n", name.c_str());
+    return false;
+  }
+  size_t port_id = result_i->second;
+  input_is_lut_input_[port_id] = val;
+
   return true;
 }
 

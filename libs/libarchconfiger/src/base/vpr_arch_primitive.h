@@ -100,6 +100,7 @@ class VprArchPrimitive {
   bool set_circuit_model(const std::string& val);
   bool set_circuit_model_type(const e_model_type& val);
   bool set_input_port_lib_name(const std::string& name, const std::string& lib_name);
+  bool set_input_port_lut_input(const std::string& name, const bool& val);
   bool set_output_port_lib_name(const std::string& name, const std::string& lib_name);
   bool add_input_circuit_port(const std::string& name, const size_t& width,
                               const std::string& lib_name);
@@ -155,6 +156,7 @@ class VprArchPrimitive {
   std::vector<size_t> input_port_width_;
   std::vector<std::vector<size_t>> input_comb_sink_ports_; /* ids of output ports */
   std::vector<bool> input_is_clock_;
+  std::vector<bool> input_is_lut_input_;
   std::vector<size_t> input_seq_src_ports_; /* id of input port which is a clock */
   std::vector<bool> input_only_in_circuit_model_;
   std::vector<bool> input_is_global_;
