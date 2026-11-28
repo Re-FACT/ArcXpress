@@ -480,7 +480,7 @@ std::vector<std::string> VprArchPrimitive::non_mode_select_parameters() const {
 
 std::string VprArchPrimitive::non_mode_select_parameter_key(
   const std::string& curr_pb_type_name) const {
-  return mode_select_parameter_key(curr_pb_type_name);
+  return non_mode_select_parameter_key(curr_pb_type_name);
 }
 
 size_t VprArchPrimitive::non_mode_select_offset(const std::string& param,
