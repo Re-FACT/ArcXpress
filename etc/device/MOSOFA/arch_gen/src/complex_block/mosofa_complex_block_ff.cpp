@@ -24,6 +24,7 @@ int wire_ff_pb_type_mode(arcxpress::ArchGen& arch_gen, const std::string& ff_mod
                          const std::string& ff_pb_name, const bool& add_ipack_pattern,
                          const bool& add_opack_pattern) {
   int num_err = 0;
+  VTR_LOG("Wiring ff pb_type '%s' for mode '%s'\n", ff_pb_name.c_str(), ff_mode.c_str());
   openfpga::BasicPort d_port("D", 1);
   openfpga::BasicPort clr_port("R", 1);
   openfpga::BasicPort en_port("ff_en", 1);
@@ -107,10 +108,10 @@ int bind_ff_pb_type_to_physical(arcxpress::ArchGen& arch_gen, const std::string&
     num_err += arch_gen.set_pb_type_physical_pb_type_index_offset(ff_pb_type, "1") ? 0 : 1;
   }
   /* Bind physical ports */
-  {
+  for (std::string cand_port_name : {"C", "clk"}) { 
     openfpga::BasicPort src_port;
     openfpga::BasicPort phy_port("C", 1);
-    if (arch_gen.find_pb_type_port(ff_pb_type, "C", src_port, true)) {
+    if (arch_gen.find_pb_type_port(ff_pb_type, cand_port_name, src_port, false)) {
       num_err +=
         arch_gen.set_pb_type_physical_port_binding(ff_pb_type, src_port.get_name(), phy_port) ? 0
                                                                                               : 1;
