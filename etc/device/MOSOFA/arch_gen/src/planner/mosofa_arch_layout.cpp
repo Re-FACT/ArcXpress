@@ -137,6 +137,8 @@ int create_vpr_arch_layout(arcxpress::ArchGen& arch_gen,
   num_err += add_dimension_to_vpr_arch_layout(va_layout, arch_plan);
   num_err += add_routing_to_vpr_arch_layout(va_layout);
   VTR_LOG("after routing tiles num_err: %d\n", num_err);
+  /* Add directlist */
+  num_err += add_direct_connect_to_vpr_arch_layout(va_layout, arch_plan);
 
   /* TODO: Run a validation on the arch layout */
 
