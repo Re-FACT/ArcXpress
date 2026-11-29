@@ -906,11 +906,13 @@ static int assemble_fle_complex_block_operating_mode_arith(arcxpress::ArchGen& a
     if (!arch_gen.find_pb_type_port(ale_pb, "out", src_out_port)) {
       return openfpga::CMD_EXEC_FATAL_ERROR;
     }
-    openfpga::BasicPort des_out_port(src_out_port.get_name(), 1, 1);
-
-    for (auto ipb : arch_gen.child_pbs(pb_mode, ale_pb)) {
-      arcxpress::ArchGen::EdgePort src_edge_port = {ale_pb, ipb, src_out_port};
-      num_err += arch_gen.add_out2out_edge(pb_mode, src_edge_port, des_out_port) ? 0 : 1;
+    for (auto pin : src_out_port.pins()) {
+      openfpga::BasicPort src_out_pin(src_out_port.get_name(), pin, pin);
+      openfpga::BasicPort des_out_pin(src_out_port.get_name(), pin, pin);
+      for (auto ipb : arch_gen.child_pbs(pb_mode, ale_pb)) {
+        arcxpress::ArchGen::EdgePort src_edge_pin = {ale_pb, ipb, src_out_pin};
+        num_err += arch_gen.add_out2out_edge(pb_mode, src_edge_pin, des_out_pin) ? 0 : 1;
+      }
     }
   }
 
