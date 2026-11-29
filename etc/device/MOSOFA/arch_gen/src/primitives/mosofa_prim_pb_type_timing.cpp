@@ -46,7 +46,7 @@ static int add_frac_lut4_primitive_pb_type_timing(arcxpress::ArchGen& arch_gen) 
   num_err +=
     arch_gen.add_pb_type_comb_delay(prim_pb, in_port, lut3_out_port, lut4_delay_var) ? 0 : 1;
   num_err +=
-    arch_gen.add_pb_type_comb_delay(prim_pb, in_port, lut3_out_port, lut4_delay_var) ? 0 : 1;
+    arch_gen.add_pb_type_comb_delay(prim_pb, in_port, lut4_out_port, lut4_delay_var) ? 0 : 1;
   // TODO: Think about a proper variable
   num_err += arch_gen.add_pb_type_comb_delay(prim_pb, cin_port, cout_port, lut4_delay_var) ? 0 : 1;
   num_err += arch_gen.add_pb_type_comb_delay(prim_pb, in_port, cout_port, lut4_delay_var) ? 0 : 1;
