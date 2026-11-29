@@ -91,13 +91,13 @@ void SignalHandlerManager::kill_monitored_processes() {
     if (hProc != NULL) {
       TerminateProcess(hProc, 1);
       CloseHandle(hProc);
-      VTR_LOG("[ARKANGEL INFO] Stopped process with pid %lu\n", static_cast<unsigned long>(pid));
+      VTR_LOG("[ARCXPRESS INFO] Stopped process with pid %lu\n", static_cast<unsigned long>(pid));
     }
   }
 #else
   for (auto pid : monitored_process_) {
     kill(pid, SIGKILL);
-    VTR_LOG("[ARKANGEL INFO] Stopped process with pid %d\n", static_cast<int>(pid));
+    VTR_LOG("[ARCXPRESS INFO] Stopped process with pid %d\n", static_cast<int>(pid));
   }
 #endif
   monitored_process_.clear();
@@ -131,7 +131,7 @@ void SignalHandlerManager::set_sig_handler(bool gui_mode) {
 // sig_handler_ctrl_c  (non-interactive)
 // ============================================================
 void SignalHandlerManager::sig_handler_ctrl_c(int /*signum*/) {
-  VTR_LOG("\n[ARKANGEL INFO] Ctrl+C pressed. Terminating the running program.\n");
+  VTR_LOG("\n[ARCXPRESS INFO] Ctrl+C pressed. Terminating the running program.\n");
   kill_monitored_processes();
 
 #if defined(ARCXPRESS_PLATFORM_POSIX)
@@ -157,7 +157,7 @@ void SignalHandlerManager::sig_handler_ctrl_c(int /*signum*/) {
 void SignalHandlerManager::sig_handler_ctrl_c_interactive(int /*signum*/) {
 #if defined(ARCXPRESS_PLATFORM_POSIX)
   VTR_LOG(
-    "\n[ARKANGEL INFO] Ctrl+C pressed. "
+    "\n[ARCXPRESS INFO] Ctrl+C pressed. "
     "Are you sure you want to terminate the running program? [y/n]\n");
   fflush(stdout);
 
@@ -173,7 +173,7 @@ void SignalHandlerManager::sig_handler_ctrl_c_interactive(int /*signum*/) {
       exit(0);
     }
   } else {
-    VTR_LOG("\n[ARKANGEL INFO] Continuing (character '%c' pressed).\n",
+    VTR_LOG("\n[ARCXPRESS INFO] Continuing (character '%c' pressed).\n",
             (ch >= 32 && ch < 127) ? static_cast<char>(ch) : '?');
   }
 #endif
@@ -201,7 +201,7 @@ void SignalHandlerManager::recover_running_cmd(int status) {
 // sig_handler_exit
 // ============================================================
 void SignalHandlerManager::sig_handler_exit(int signum) {
-  VTR_LOG("\n[ARKANGEL INFO] Signal %d received. Exiting the program.\n", signum);
+  VTR_LOG("\n[ARCXPRESS INFO] Signal %d received. Exiting the program.\n", signum);
   exit(1);
 }
 
@@ -210,7 +210,7 @@ void SignalHandlerManager::sig_handler_exit(int signum) {
 // ============================================================
 void SignalHandlerManager::sig_handler_default(int signum) {
   if (print_sig_num_) {
-    VTR_LOG("\n[ARKANGEL INFO] Signal %d received.\n", signum);
+    VTR_LOG("\n[ARCXPRESS INFO] Signal %d received.\n", signum);
   }
 }
 
@@ -241,7 +241,7 @@ int SignalHandlerManager::set_fatal_handler(const char* handler_name) {
     signal(SIGSEGV, sig_handler_fatal);
   } else {
     inc_fatal_sig_num();
-    std::string msg = "[ARKANGEL FATAL] Segment fault caught and handled";
+    std::string msg = "[ARCXPRESS FATAL] Segment fault caught and handled";
     if (!str_cur_handler.empty()) msg += " by " + str_cur_handler;
     msg += "\n";
     VTR_LOG("%s", msg.c_str());
@@ -264,7 +264,7 @@ int SignalHandlerManager::set_fatal_handler(const char* handler_name) {
   //                   ? EXCEPTION_EXECUTE_HANDLER
   //                   : EXCEPTION_CONTINUE_SEARCH) {
   //     SignalHandlerManager::inc_fatal_sig_num();
-  //     VTR_LOG("[ARKANGEL FATAL] Access violation caught by %s\n",
+  //     VTR_LOG("[ARCXPRESS FATAL] Access violation caught by %s\n",
   //             handler_name ? handler_name : "");
   //     rc = CMD_EXEC_FATAL_ERROR_HANDLED;
   //   }
@@ -321,7 +321,7 @@ int SignalHandlerManager::set_recover_handler(bool gui_mode) {
 #if defined(ARCXPRESS_PLATFORM_WINDOWS)
 BOOL WINAPI SignalHandlerManager::win_ctrl_handler(DWORD ctrl_type) {
   if (ctrl_type == CTRL_C_EVENT || ctrl_type == CTRL_BREAK_EVENT) {
-    VTR_LOG("\n[ARKANGEL INFO] Ctrl+C pressed. Terminating the running program.\n");
+    VTR_LOG("\n[ARCXPRESS INFO] Ctrl+C pressed. Terminating the running program.\n");
     kill_monitored_processes();
 
     if (running_cmd_flag_ && s_sigint_event != NULL) {
