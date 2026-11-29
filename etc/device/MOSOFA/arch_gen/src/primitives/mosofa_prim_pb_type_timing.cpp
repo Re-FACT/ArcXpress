@@ -89,6 +89,13 @@ static int add_dff_primitive_pb_type_timing(arcxpress::ArchGen& arch_gen,
     openfpga::BasicPort d_port("D", 1);
     openfpga::BasicPort q_port("Q", 1);
     openfpga::BasicPort ck_port("C", 1);
+    openfpga::BasicPort r_port("R", 1);
+    openfpga::BasicPort rn_port("RN", 1);
+    openfpga::BasicPort s_port("S", 1);
+    openfpga::BasicPort sn_port("SN", 1);
+    openfpga::BasicPort en_port("EN", 1);
+    openfpga::BasicPort enn_port("ENN", 1);
+
     /* Port class: TODO: may be moved to a separated function */
     num_err +=
       arch_gen.set_pb_type_port_class(prim_pb, d_port, arcxpress::ArchGen::e_port_class::FF_D) ? 0
@@ -107,6 +114,36 @@ static int add_dff_primitive_pb_type_timing(arcxpress::ArchGen& arch_gen,
       arch_gen.add_pb_type_clk2q_delay(prim_pb, q_port, ck_port, "${FF_T_CLK2Q}", "${FF_T_CLK2Q}")
         ? 0
         : 1;
+   if (arch_gen.valid_pb_type_port(prim_pb, r_port, false)) {
+      num_err +=
+        arch_gen.add_pb_type_setup_delay(prim_pb, r_port, ck_port, "${FF_T_SETUP}") ? 0 : 1;
+      num_err += arch_gen.add_pb_type_hold_delay(prim_pb, r_port, ck_port, "${FF_T_HOLD}") ? 0 : 1;
+    }
+    if (arch_gen.valid_pb_type_port(prim_pb, rn_port, false)) {
+      num_err +=
+        arch_gen.add_pb_type_setup_delay(prim_pb, rn_port, ck_port, "${FF_T_SETUP}") ? 0 : 1;
+      num_err += arch_gen.add_pb_type_hold_delay(prim_pb, rn_port, ck_port, "${FF_T_HOLD}") ? 0 : 1;
+    }
+    if (arch_gen.valid_pb_type_port(prim_pb, s_port, false)) {
+      num_err +=
+        arch_gen.add_pb_type_setup_delay(prim_pb, s_port, ck_port, "${FF_T_SETUP}") ? 0 : 1;
+      num_err += arch_gen.add_pb_type_hold_delay(prim_pb, s_port, ck_port, "${FF_T_HOLD}") ? 0 : 1;
+    }
+    if (arch_gen.valid_pb_type_port(prim_pb, sn_port, false)) {
+      num_err +=
+        arch_gen.add_pb_type_setup_delay(prim_pb, sn_port, ck_port, "${FF_T_SETUP}") ? 0 : 1;
+      num_err += arch_gen.add_pb_type_hold_delay(prim_pb, sn_port, ck_port, "${FF_T_HOLD}") ? 0 : 1;
+    }
+    if (arch_gen.valid_pb_type_port(prim_pb, en_port, false)) {
+      num_err +=
+        arch_gen.add_pb_type_setup_delay(prim_pb, en_port, ck_port, "${FF_T_SETUP}") ? 0 : 1;
+      num_err += arch_gen.add_pb_type_hold_delay(prim_pb, en_port, ck_port, "${FF_T_HOLD}") ? 0 : 1;
+    }
+    if (arch_gen.valid_pb_type_port(prim_pb, enn_port, false)) {
+      num_err +=
+        arch_gen.add_pb_type_setup_delay(prim_pb, enn_port, ck_port, "${FF_T_SETUP}") ? 0 : 1;
+      num_err += arch_gen.add_pb_type_hold_delay(prim_pb, enn_port, ck_port, "${FF_T_HOLD}") ? 0 : 1;
+    }
   }
   return num_err ? openfpga::CMD_EXEC_FATAL_ERROR : openfpga::CMD_EXEC_SUCCESS;
 }
