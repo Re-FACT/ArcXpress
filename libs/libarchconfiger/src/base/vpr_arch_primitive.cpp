@@ -751,7 +751,8 @@ bool VprArchPrimitive::input_port_is_lut_input(const PortId& port_id) const {
     return input_is_lut_input_[size_t(port_id)];
   } else {
     VTR_LOG_ERROR(
-      "LUT input attribute is only accessible for input port but provided is an output port whose id is "
+      "LUT input attribute is only accessible for input port but provided is an output port whose "
+      "id is "
       "'%lu' for primitive '%s' (blif_model: '%s')!\n",
       size_t(port_id), name_.c_str(), blif_model_.c_str());
     exit(openfpga::CMD_EXEC_FATAL_ERROR);
