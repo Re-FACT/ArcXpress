@@ -1027,7 +1027,7 @@ static int add_sreg_pb_type(arcxpress::ArchGen& arch_gen, const bool& verbose) {
     arcxpress::ArchGen::EdgePort des_edge_port = {ff_pb, 0, des_d_port};
     num_err += arch_gen.add_in2in_edge(pb_mode, reg_in_port, des_edge_port) ? 0 : 1;
     num_err += arch_gen.set_in2in_edge_pack_pattern(pb_mode, reg_in_port, des_edge_port,
-                                                    std::string("regin_chain"))
+                                                    std::string("reg_in_chain"))
                  ? 0
                  : 1;
   }
@@ -1050,7 +1050,7 @@ static int add_sreg_pb_type(arcxpress::ArchGen& arch_gen, const bool& verbose) {
     arcxpress::ArchGen::EdgePort des_edge_port = {ff_pb, 1, des_d_port};
     num_err += arch_gen.add_internal_edge(pb_mode, src_edge_port, des_edge_port) ? 0 : 1;
     num_err += arch_gen.set_internal_edge_pack_pattern(pb_mode, src_edge_port, des_edge_port,
-                                                       std::string("regin_chain"))
+                                                       std::string("reg_in_chain"))
                  ? 0
                  : 1;
   }
@@ -1059,7 +1059,7 @@ static int add_sreg_pb_type(arcxpress::ArchGen& arch_gen, const bool& verbose) {
     arcxpress::ArchGen::EdgePort src_edge_port = {ff_pb, 1, src_q_port};
     num_err += arch_gen.add_out2out_edge(pb_mode, src_edge_port, reg_out_port) ? 0 : 1;
     num_err += arch_gen.set_out2out_edge_pack_pattern(pb_mode, src_edge_port, reg_out_port,
-                                                      std::string("regin_chain"))
+                                                      std::string("reg_in_chain"))
                  ? 0
                  : 1;
   }
@@ -1126,7 +1126,7 @@ static int assemble_fle_complex_block_operating_mode_shift_reg(arcxpress::ArchGe
       num_err += arch_gen.add_in2in_edge(pb_mode, des_regin_port, des_edge_port) ? 0 : 1;
       // TODO: cin_chain should be generated from a function
       num_err += arch_gen.set_in2in_edge_pack_pattern(pb_mode, des_regin_port, des_edge_port,
-                                                      std::string("regin_chain"))
+                                                      std::string("reg_in_chain"))
                    ? 0
                    : 1;
     }
@@ -1141,7 +1141,7 @@ static int assemble_fle_complex_block_operating_mode_shift_reg(arcxpress::ArchGe
       num_err += arch_gen.add_out2out_edge(pb_mode, src_edge_port, src_regout_port) ? 0 : 1;
       // TODO: cin_chain should be generated from a function
       num_err += arch_gen.set_out2out_edge_pack_pattern(pb_mode, src_edge_port, src_regout_port,
-                                                        std::string("regin_chain"))
+                                                        std::string("reg_in_chain"))
                    ? 0
                    : 1;
     }
@@ -1265,7 +1265,7 @@ int assemble_clb_complex_block(arcxpress::ArchGen& arch_gen, const ArchPlanner& 
     }
   }
   /* Carry chain, shift register chain and scan-chain */
-  std::map<std::string, std::string> chain_port_pairs = {{"cin", "cout"}, {"regin", "regout"}};
+  std::map<std::string, std::string> chain_port_pairs = {{"cin", "cout"}, {"reg_in", "reg_out"}};
   for (const auto& [iport, oport] : chain_port_pairs) {
     std::string pack_pattern_name = iport + std::string("_chain");
     {
