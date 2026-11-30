@@ -746,6 +746,19 @@ bool VprArchPrimitive::is_port_io(const PortId& port_id) const {
   return false;
 }
 
+bool VprArchPrimitive::input_port_is_lut_input(const PortId& port_id) const {
+  if (size_t(port_id) < input_ports_.size()) {
+    return input_is_lut_input_[size_t(port_id)];
+  } else {
+    VTR_LOG_ERROR(
+      "LUT input attribute is only accessible for input port but provided is an output port whose id is "
+      "'%lu' for primitive '%s' (blif_model: '%s')!\n",
+      size_t(port_id), name_.c_str(), blif_model_.c_str());
+    exit(openfpga::CMD_EXEC_FATAL_ERROR);
+  }
+  return false;
+}
+
 size_t VprArchPrimitive::input_port_default_value(const PortId& port_id) const {
   if (size_t(port_id) < input_ports_.size()) {
     return input_default_val_[size_t(port_id)];
@@ -907,10 +920,12 @@ int VprArchPrimitive::openfpga_circuit_model_xml_node_frac_lut(
       circuit_port(curr_port).get_name().c_str();
     port_node.append_attribute(XML_OPENFPGA_ARCH_CIRCUIT_MODEL_PORT_ATTR_SIZE) =
       std::to_string(circuit_port(curr_port).get_width()).c_str();
-    port_node.append_attribute(XML_OPENFPGA_ARCH_CIRCUIT_MODEL_PORT_ATTR_TRI_STATE_MAP) =
-      tri_state_map(curr_port).c_str();
-    port_node.append_attribute(XML_OPENFPGA_ARCH_CIRCUIT_MODEL_PORT_ATTR_CIRCUIT_MODEL_NAME) =
-      "OR2_HVT_WRAPPER";
+    if (input_port_is_lut_port(curr_port)) {
+      port_node.append_attribute(XML_OPENFPGA_ARCH_CIRCUIT_MODEL_PORT_ATTR_TRI_STATE_MAP) =
+        tri_state_map(curr_port).c_str();
+      port_node.append_attribute(XML_OPENFPGA_ARCH_CIRCUIT_MODEL_PORT_ATTR_CIRCUIT_MODEL_NAME) =
+        "OR2_HVT_WRAPPER";
+    }
   }
   for (auto curr_port : output_circuit_ports()) { /* Port */
     pugi::xml_node port_node =

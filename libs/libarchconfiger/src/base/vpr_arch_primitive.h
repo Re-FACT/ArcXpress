@@ -77,6 +77,7 @@ class VprArchPrimitive {
   bool is_port_global_output(const PortId& port_id) const;
   bool is_port_data_io(const PortId& port_id) const;
   bool is_port_io(const PortId& port_id) const;
+  bool input_port_is_lut_input(const PortId& port_id) const;
   size_t input_port_default_value(const PortId& port_id) const;
   size_t num_srams() const;
   size_t lut_input_size() const;
