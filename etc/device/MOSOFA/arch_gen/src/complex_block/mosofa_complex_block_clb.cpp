@@ -386,7 +386,7 @@ static int add_ale_pb_type(arcxpress::ArchGen& arch_gen, const bool& verbose) {
     arcxpress::ArchGen::EdgePort src_edge_port = {adder_pb, ipb, src_cout_port};
     num_err += arch_gen.add_out2out_edge(pb_mode, src_edge_port, cout_port) ? 0 : 1;
     num_err += arch_gen.set_out2out_edge_pack_pattern(pb_mode, src_edge_port, cout_port,
-                                                      std::string("chain"))
+                                                      std::string("cin_chain"))
                  ? 0
                  : 1;
   }
