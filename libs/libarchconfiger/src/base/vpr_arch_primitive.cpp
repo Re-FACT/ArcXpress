@@ -923,10 +923,13 @@ int VprArchPrimitive::openfpga_circuit_model_xml_node_frac_lut(
       circuit_port(curr_port).get_name().c_str();
     port_node.append_attribute(XML_OPENFPGA_ARCH_CIRCUIT_MODEL_PORT_ATTR_SIZE) =
       std::to_string(circuit_port(curr_port).get_width()).c_str();
-    port_node.append_attribute(XML_OPENFPGA_ARCH_CIRCUIT_MODEL_PORT_ATTR_LUT_FRAC_LEVEL) =
-      std::to_string(output_port_frac_level(curr_port)).c_str();
-    port_node.append_attribute(XML_OPENFPGA_ARCH_CIRCUIT_MODEL_PORT_ATTR_LUT_OUTPUT_MASK) =
-      port_output_mask(curr_port).c_str();
+    /* Only regular lut output has the attributes. Other outputs like couts do not */
+    if (output_port_frac_level(curr_port) > 0) {
+      port_node.append_attribute(XML_OPENFPGA_ARCH_CIRCUIT_MODEL_PORT_ATTR_LUT_FRAC_LEVEL) =
+        std::to_string(output_port_frac_level(curr_port)).c_str();
+      port_node.append_attribute(XML_OPENFPGA_ARCH_CIRCUIT_MODEL_PORT_ATTR_LUT_OUTPUT_MASK) =
+        port_output_mask(curr_port).c_str();
+    }
   }
   { /* Port */
     pugi::xml_node port_node =
