@@ -52,7 +52,7 @@ int VprArchPrimitive::vpr_model_xml_node(pugi::xml_node& models_node) const {
     pugi::xml_node i_port_node =
       model_node.append_child(XML_VPR_ARCH_MODELS_MODEL_INPUT_PORTS_NODE_NAME);
     for (size_t iport = 0; iport < input_ports_.size(); iport++) {
-      if (!input_only_in_circuit_model_[iport]) {
+      if (input_only_in_circuit_model_[iport]) {
         continue;
       }
       pugi::xml_node curr_port_node =
@@ -81,7 +81,7 @@ int VprArchPrimitive::vpr_model_xml_node(pugi::xml_node& models_node) const {
     pugi::xml_node o_port_node =
       model_node.append_child(XML_VPR_ARCH_MODELS_MODEL_OUTPUT_PORTS_NODE_NAME);
     for (size_t iport = 0; iport < output_ports_.size(); iport++) {
-      if (!output_only_in_circuit_model_[iport]) {
+      if (output_only_in_circuit_model_[iport]) {
         continue;
       }
       pugi::xml_node curr_port_node =
