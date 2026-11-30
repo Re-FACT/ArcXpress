@@ -74,8 +74,8 @@ void ArchPlanner::reset() {
   num_input_per_tile_ = {{TOP, 12}, {RIGHT, 12}, {BOTTOM, 108}, {LEFT, 12}};
   num_output_per_tile_ = {{TOP, 12}, {RIGHT, 12}, {BOTTOM, 108}, {LEFT, 12}};
 
-  dp_core_height_ = 4;
-  dp_core_width_ = 4;
+  dp_core_height_ = 6;
+  dp_core_width_ = 6;
   core_height_ = 12;
   core_width_ = 12;
   num_clks_ = 2;
