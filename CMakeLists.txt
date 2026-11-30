@@ -321,14 +321,25 @@ if (BUILD_PYTHON_FROM_SOURCE)
   add_custom_target(install_shared_python DEPENDS PythonSharedExternal)
   add_dependencies(install_python arcxpress openfpga) # Ensure your main target depends on this
   add_dependencies(install_shared_python arcxpress openfpga) # Ensure your main target depends on this
+  # Library search path variable differs on macOS
+  if(APPLE)
+    set(PY_LIB_VAR DYLD_LIBRARY_PATH)
+  else()
+    set(PY_LIB_VAR LD_LIBRARY_PATH)
+  endif()
+  set(PY_LIB_PATH "${PYTHON_SHARED_LIB_DIR}")
+  if(NOT "$ENV{${PY_LIB_VAR}}" STREQUAL "")
+    string(APPEND PY_LIB_PATH ":$ENV{${PY_LIB_VAR}}")
+  endif()
+  set(PY_RUN ${CMAKE_COMMAND} -E env "${PY_LIB_VAR}=${PY_LIB_PATH}" ${PYTHON_EXEC})
   # Now, install the wheels using the newly installed python and bundled wheels
   add_custom_target(
       py_wheel_sitepackages ALL
       # Build the wheelhouse 
       COMMAND ${CMAKE_COMMAND} -E make_directory ${PYTHON_WHEEL_DIR}
-      COMMAND LD_LIBRARY_PATH=$ENV{LD_LIBRARY_PATH}:${PYTHON_SHARED_LIB_DIR} ${PYTHON_EXEC} -m pip install --upgrade pip
+      COMMAND ${PYTHON_RUN} -m pip install --upgrade pip
   #    COMMAND LD_LIBRARY_PATH=$ENV{LD_LIBRARY_PATH}:${PYTHON_SHARED_LIB_DIR} ${PYTHON_EXEC} -m pip download -r ${CMAKE_SOURCE_DIR}/requirements.txt -d ${PYTHON_WHEEL_DIR}
-      COMMAND LD_LIBRARY_PATH=$ENV{LD_LIBRARY_PATH}:${PYTHON_SHARED_LIB_DIR} ${PYTHON_EXEC} -m pip install -r ${CMAKE_SOURCE_DIR}/requirements.txt --force-reinstall --target ${PYTHON_SITE_PACKAGE_DIR} --upgrade
+      COMMAND ${PYTHON_RUN} -m pip install -r ${CMAKE_SOURCE_DIR}/requirements.txt --force-reinstall --target ${PYTHON_SITE_PACKAGE_DIR} --upgrade
       DEPENDS ${PYTHON_EXEC}
   )
   add_dependencies(py_wheel_sitepackages install_python install_shared_python) # Ensure your main target depends on this
