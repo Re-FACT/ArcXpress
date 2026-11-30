@@ -925,6 +925,9 @@ int VprArchPrimitive::openfpga_circuit_model_xml_node_frac_lut(
         tri_state_map(curr_port).c_str();
       port_node.append_attribute(XML_OPENFPGA_ARCH_CIRCUIT_MODEL_PORT_ATTR_CIRCUIT_MODEL_NAME) =
         "OR2_HVT_WRAPPER";
+    } else {
+      port_node.append_attribute(XML_OPENFPGA_ARCH_CIRCUIT_MODEL_PORT_ATTR_IS_HARDEN_LUT_PORT) =
+        "true";
     }
   }
   for (auto curr_port : output_circuit_ports()) { /* Port */
@@ -944,6 +947,8 @@ int VprArchPrimitive::openfpga_circuit_model_xml_node_frac_lut(
         std::to_string(output_port_frac_level(curr_port)).c_str();
       port_node.append_attribute(XML_OPENFPGA_ARCH_CIRCUIT_MODEL_PORT_ATTR_LUT_OUTPUT_MASK) =
         port_output_mask(curr_port).c_str();
+    } else {
+      port_node.append_attribute(XML_OPENFPGA_ARCH_CIRCUIT_MODEL_PORT_ATTR_IS_HARDEN_LUT_PORT) =
     }
   }
   { /* Port */
