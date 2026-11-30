@@ -57,6 +57,8 @@ class VprArchPrimitive {
   bool is_physical_model() const;
   e_model_type circuit_model_type() const;
   std::string circuit_model_type2str() const;
+  size_t vpr_model_num_input_ports() const;
+  size_t vpr_model_num_output_ports() const;
 
  private: /* -- Internal utility -- */
   int openfpga_circuit_model_xml_node_frac_lut(pugi::xml_node& models_node, const bool& is_default,

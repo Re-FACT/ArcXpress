@@ -25,13 +25,36 @@ VprArchPrimitive::e_model_type VprArchPrimitive::circuit_model_type() const {
   return circuit_model_type_;
 }
 
+size_t VprArchPrimitive::vpr_model_num_input_ports() const {
+  size_t ret = 0;
+  for (size_t iport = 0; iport < input_ports_.size(); iport++) {
+    if (!input_only_in_circuit_model_[iport]) {
+      ret++;
+    }
+  }
+  return ret;
+}
+
+size_t VprArchPrimitive::vpr_model_num_output_ports() const {
+  size_t ret = 0;
+  for (size_t iport = 0; iport < output_ports_.size(); iport++) {
+    if (!output_only_in_circuit_model_[iport]) {
+      ret++;
+    }
+  }
+  return ret;
+}
+
 int VprArchPrimitive::vpr_model_xml_node(pugi::xml_node& models_node) const {
   pugi::xml_node model_node = models_node.append_child(XML_VPR_ARCH_MODELS_MODEL_NODE_NAME);
   model_node.append_attribute(XML_VPR_ARCH_MODELS_MODEL_ATTR_NAME) = blif_model_.c_str();
-  if (!input_ports_.empty()) {
+  if (vpr_model_num_input_ports() > 0) {
     pugi::xml_node i_port_node =
       model_node.append_child(XML_VPR_ARCH_MODELS_MODEL_INPUT_PORTS_NODE_NAME);
     for (size_t iport = 0; iport < input_ports_.size(); iport++) {
+      if (!input_only_in_circuit_model_[iport]) {
+        continue;
+      }
       pugi::xml_node curr_port_node =
         i_port_node.append_child(XML_VPR_ARCH_MODELS_MODEL_PORT_NODE_NAME);
       curr_port_node.append_attribute(XML_VPR_ARCH_MODELS_MODEL_PORT_ATTR_NAME) =
@@ -54,10 +77,13 @@ int VprArchPrimitive::vpr_model_xml_node(pugi::xml_node& models_node) const {
       }
     }
   }
-  if (!output_ports_.empty()) {
+  if (vpr_model_num_output_ports() > 0) {
     pugi::xml_node o_port_node =
       model_node.append_child(XML_VPR_ARCH_MODELS_MODEL_OUTPUT_PORTS_NODE_NAME);
     for (size_t iport = 0; iport < output_ports_.size(); iport++) {
+      if (!output_only_in_circuit_model_[iport]) {
+        continue;
+      }
       pugi::xml_node curr_port_node =
         o_port_node.append_child(XML_VPR_ARCH_MODELS_MODEL_PORT_NODE_NAME);
       curr_port_node.append_attribute(XML_VPR_ARCH_MODELS_MODEL_PORT_ATTR_NAME) =
