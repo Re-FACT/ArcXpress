@@ -537,9 +537,9 @@ static int add_ble4_pb_type(arcxpress::ArchGen& arch_gen, const bool& verbose) {
   std::string lut_pb = arch_gen.lut_primitive_pb_type_name(4);
   std::string phy_lut_pb = arch_gen.find_primitive_pb_type_name(FRAC_LUT4_ARITH_BLIF_MODEL);
   num_err += arch_gen.set_pb_type_physical_pb_type(lut_pb, phy_lut_pb) ? 0 : 1;
-  /* TODO: Bind physical ports */
+  /* TODO: Bind physical ports using lut sizes from other data structure */
   num_err +=
-    arch_gen.set_pb_type_physical_port_binding(lut_pb, "in", openfpga::BasicPort("in", 0, 4)) ? 0
+    arch_gen.set_pb_type_physical_port_binding(lut_pb, "in", openfpga::BasicPort("in", 0, 3)) ? 0
                                                                                               : 1;
   num_err +=
     arch_gen.set_pb_type_physical_port_binding(lut_pb, "out", openfpga::BasicPort("lut4_out", 0, 0))
@@ -968,7 +968,7 @@ static int add_sreg_pb_type(arcxpress::ArchGen& arch_gen, const bool& verbose) {
   num_err += arch_gen.set_pb_type_physical_pb_type(lut_pb, phy_lut_pb) ? 0 : 1;
   /* TODO: Bind physical ports */
   num_err +=
-    arch_gen.set_pb_type_physical_port_binding(lut_pb, "in", openfpga::BasicPort("in", 0, 4)) ? 0
+    arch_gen.set_pb_type_physical_port_binding(lut_pb, "in", openfpga::BasicPort("in", 0, 3)) ? 0
                                                                                               : 1;
   num_err +=
     arch_gen.set_pb_type_physical_port_binding(lut_pb, "out", openfpga::BasicPort("lut4_out", 0, 0))

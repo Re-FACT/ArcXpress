@@ -920,7 +920,7 @@ int VprArchPrimitive::openfpga_circuit_model_xml_node_frac_lut(
       circuit_port(curr_port).get_name().c_str();
     port_node.append_attribute(XML_OPENFPGA_ARCH_CIRCUIT_MODEL_PORT_ATTR_SIZE) =
       std::to_string(circuit_port(curr_port).get_width()).c_str();
-    if (input_port_is_lut_port(curr_port)) {
+    if (input_port_is_lut_input(curr_port)) {
       port_node.append_attribute(XML_OPENFPGA_ARCH_CIRCUIT_MODEL_PORT_ATTR_TRI_STATE_MAP) =
         tri_state_map(curr_port).c_str();
       port_node.append_attribute(XML_OPENFPGA_ARCH_CIRCUIT_MODEL_PORT_ATTR_CIRCUIT_MODEL_NAME) =
