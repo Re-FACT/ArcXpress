@@ -1,29 +1,20 @@
 # Installer creation
 set(CPACK_PACKAGE_NAME ${PROJECT_NAME} CACHE STRING "The resulting package name")
-set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "ArkAngel Engineering design tool suites" CACHE STRING "ArkAngel Engineering design tool suites")
-set(CPACK_PACKAGE_VENDOR "RapidFlex")
-set(CPACK_PACKAGE_CONTACT "info@rapid-flex.com")
-set(CPACK_DEBIAN_PACKAGE_MAINTAINER "RapidFlex")
+set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "ArcXpress Engineering design tool suites" CACHE STRING "ArcXpress Engineering design tool suites")
+set(CPACK_PACKAGE_VENDOR "ReFACT")
+set(CPACK_PACKAGE_CONTACT "xifan.tang@refact-fpga.org")
+set(CPACK_DEBIAN_PACKAGE_MAINTAINER "ReFACT")
 # Due to complicated environment setup in windows (package installation and management are not done by single tool like apt)
 # Cannot use the dependency list here
 if (NOT WIN32)
 set(CPACK_DEBIAN_PACKAGE_DEPENDS "libreadline, libstdc++6, iverilog, libffi-dev, libgcc1, libc6 libssl-dev")
 endif()
 set(CPACK_PACKAGE_VERSION ${VERSION_NUMBER})
-set(CPACK_PACKAGE_VERSION_MAJOR ${ARKANGEL_VERSION_MAJOR})
-set(CPACK_PACKAGE_VERSION_MINOR ${ARKANGEL_VERSION_MINOR})
-set(CPACK_PACKAGE_VERSION_PATCH ${ARKANGEL_VERSION_PATCH})
+set(CPACK_PACKAGE_VERSION_MAJOR ${ARCXPRESS_VERSION_MAJOR})
+set(CPACK_PACKAGE_VERSION_MINOR ${ARCXPRESS_VERSION_MINOR})
+set(CPACK_PACKAGE_VERSION_PATCH ${ARCXPRESS_VERSION_PATCH})
 # Pass on the build type so that cpack can find files under debug build
 set(CPACK_BUILD_CONFIG ${CMAKE_BUILD_TYPE})
-
-if (ARKANGEL_BUILD_LICENSED_RELEASE)
-# ignore rsa files and header files for licensed release
-# add information
-    set(CPACK_RESOURCE_FILE_LICENSE ${CMAKE_CURRENT_SOURCE_DIR}/dev/general_license_info.txt)
-    set(CPACK_RESOURCE_FILE_WELCOME ${CMAKE_CURRENT_SOURCE_DIR}/dev/general_welcome_info.txt)
-    set(CPACK_RESOURCE_FILE_README ${CMAKE_CURRENT_SOURCE_DIR}/dev/general_description_info.txt)
-endif()
-
 set(CPACK_RESOURCE_FILE_LICENSE "${CMAKE_CURRENT_SOURCE_DIR}/LICENSE")
 
 # Try to improve the runtime, use as many cores as possible
@@ -71,27 +62,27 @@ include(CPackIFW)
 
 cpack_add_component(Unspecified
   REQUIRED
-  DISPLAY_NAME "ArkAngel Tools"
-  DESCRIPTION "ArkAngel Foundational Tools"
+  DISPLAY_NAME "ArcXpress Tools"
+  DESCRIPTION "ArcXpress Foundational Tools"
 )
 
 cpack_add_component(engine_package
   REQUIRED
-  DISPLAY_NAME "ArkAngel Engine"
-  DESCRIPTION "Main engine for ArkAngel Design Tool Suites"
+  DISPLAY_NAME "ArcXpress Engine"
+  DESCRIPTION "Main engine for ArcXpress Design Tool Suites"
 )
 
 cpack_add_component(device_package
   REQUIRED
-  DISPLAY_NAME "RapidFlex eFPGA devices"
-  DESCRIPTION "RapidFlex eFPGA device libraries, including architecture template, built-in programmable IPs and utility tools"
+  DISPLAY_NAME "ReFACT eFPGA devices"
+  DESCRIPTION "ReFACT eFPGA device libraries, including architecture template, built-in programmable IPs and utility tools"
 )
 
 if (INSTALLER_WITH_CUSTOM_CENTOS_ENV STREQUAL "ON")
   cpack_add_component(env_package
     REQUIRED
-    DISPLAY_NAME "RapidFlex CentOS 7.9 env"
-    DESCRIPTION "RapidFlex CentOS 7.9 env"
+    DISPLAY_NAME "ReFACT CentOS 7.9 env"
+    DESCRIPTION "ReFACT CentOS 7.9 env"
   )
 endif()
 

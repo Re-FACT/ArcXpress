@@ -1,5 +1,7 @@
 include(ExternalProject)
-
+# Get make binary for python source code build
+find_program(MAKE_EXECUTABLE NAMES gmake make REQUIRED)
+message(STATUS "Using make: ${MAKE_EXECUTABLE} when building python from source")
 # Define where the external Python build will be installed temporarily
 if(DEFINED ENV{MSYSTEM})
   set(PYTHON_VERSION "mingw-v3.14.4")
@@ -52,6 +54,7 @@ else()
       CONFIGURE_COMMAND <SOURCE_DIR>/configure --prefix=${PYTHON_INSTALL_DIR} --enable-optimizations CC=${CMAKE_C_COMPILER} CXX=${CMAKE_CXX_COMPILER} --with-tcltk-includes=-I${TCL_INCLUDE_PATH}\ -I${TK_INCLUDE_PATH} --with-tcltk-libs=-L${TCL_LIB_DIR}\ -ltcl${TCL_VERSION_MAJOR}.${TCL_VERSION_MINOR}\ -L${TK_LIB_DIR}\ -ltk${TK_VERSION_MAJOR}.${TK_VERSION_MINOR}
       BUILD_COMMAND make -j${CMAKE_JOB_POOL}
       INSTALL_COMMAND make altinstall TEST_MODULES= TESTSUBDIRS=
+      INSTALL_BYPRODUCTS "${PYTHON_EXEC}"
   )
   
   ExternalProject_Add(
