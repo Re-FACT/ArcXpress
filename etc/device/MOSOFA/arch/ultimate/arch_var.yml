@@ -1,6 +1,11 @@
 #########################################
 # VPR architecture design variables
 #########################################
+# The configuration region parameters
+# TODO: This should be auto generated
+FPGA_SIZE_X: 8
+FPGA_PROG_CLK0_CCFF_HEAD_INDICES: 0,1,2,3,4,5,6,7
+
 # Routing architecture timing parameters
 L1X_MUX_DELAY: 632.4e-12
 L2X_MUX_DELAY: 1129.9e-12
