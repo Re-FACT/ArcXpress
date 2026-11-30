@@ -65,7 +65,7 @@ option(ARCXPRESS_WITH_GUI "Enable GUI when building codebase. Disable only when 
 # Installer options
 option(INSTALLER_WITH_GUI "Create an GUI installer" ON)
 option(INSTALLER_WITH_DOC "Installer should include documentation" ON)
-option(BUILD_PYTHON_FROM_SOURCE, "Use an custom python3 from the source codes in this project" ON)
+option(BUILD_PYTHON_FROM_SOURCE "Use an custom python3 from the source codes in this project" ON)
 
 # Options pass on to OpenFPGA
 set(OPENFPGA_ENABLE_VERSION ${ARCXPRESS_WITH_VERSION} CACHE BOOL "Enable version always-up-to-date when building codebase. Disable only when you do not care an accurate version number")
@@ -319,8 +319,8 @@ if (BUILD_PYTHON_FROM_SOURCE)
   # Add a custom target to ensure the Python build/install happens before the main install
   add_custom_target(install_python DEPENDS PythonExternal)
   add_custom_target(install_shared_python DEPENDS PythonSharedExternal)
-  add_dependencies(install_python arkangel openfpga) # Ensure your main target depends on this
-  add_dependencies(install_shared_python arkangel openfpga) # Ensure your main target depends on this
+  add_dependencies(install_python arcxpress openfpga) # Ensure your main target depends on this
+  add_dependencies(install_shared_python arcxpress openfpga) # Ensure your main target depends on this
   # Now, install the wheels using the newly installed python and bundled wheels
   add_custom_target(
       py_wheel_sitepackages ALL
@@ -347,6 +347,8 @@ if (BUILD_PYTHON_FROM_SOURCE)
       PATTERN "*.so.*"
       PATTERN "*.so"
   )
+else()
+  message(STATUS "Use a preinstalled python than the custom build from source")
 endif()
 
 # For installer
