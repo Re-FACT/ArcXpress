@@ -98,7 +98,6 @@ static int add_vpr_arch_primitive_adder_lut4(arcxpress::ArchGen& arch_gen) {
   num_err += pmtv.add_non_mode_select_offset(".param LUT", 0, pmtv.pb_type_name()) ? 0 : 1;
   num_err +=
     pmtv.add_mode_select_offset(std::string(".param IN2_IS_CIN"), 0, pmtv.pb_type_name()) ? 0 : 1;
-  num_err += pmtv.set_mode_bits(std::string(ADDER_BLIF_MODEL), "11") ? 0 : 1;
   num_err += pmtv.add_input_port("in", 4) ? 0 : 1;
   num_err += pmtv.add_input_port("cin", 1) ? 0 : 1;
   num_err += pmtv.add_output_port("lut4_out", 1) ? 0 : 1;
