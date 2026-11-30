@@ -68,7 +68,7 @@ static int add_vpr_arch_primitive_lut(arcxpress::ArchGen& arch_gen) {
   num_err += pmtv.set_circuit_model(std::string(FRAC_LUT4_ARITH_CIRCUIT_MODEL)) ? 0 : 1;
   num_err += pmtv.set_circuit_model_type(arcxpress::VprArchPrimitive::e_model_type::LUT) ? 0 : 1;
   num_err += pmtv.set_require_external_netlist(true) ? 0 : 1;
-  num_err += pmtv.set_mode_bits(std::string(FRAC_LUT4_ARITH_BLIF_MODEL), "0") ? 0 : 1;
+  num_err += pmtv.set_mode_bits(std::string(FRAC_LUT4_ARITH_BLIF_MODEL), "00") ? 0 : 1;
   num_err += pmtv.set_physical_model() ? 0 : 1;
   num_err += pmtv.add_input_port("in", 4) ? 0 : 1;
   num_err += pmtv.set_input_port_lut_input("in", true) ? 0 : 1;
@@ -98,6 +98,7 @@ static int add_vpr_arch_primitive_adder_lut4(arcxpress::ArchGen& arch_gen) {
   num_err += pmtv.add_non_mode_select_offset(".param LUT", 0, pmtv.pb_type_name()) ? 0 : 1;
   num_err +=
     pmtv.add_mode_select_offset(std::string(".param IN2_IS_CIN"), 0, pmtv.pb_type_name()) ? 0 : 1;
+  num_err += pmtv.set_mode_bits(std::string(ADDER_BLIF_MODEL), "11") ? 0 : 1;
   num_err += pmtv.add_input_port("in", 4) ? 0 : 1;
   num_err += pmtv.add_input_port("cin", 1) ? 0 : 1;
   num_err += pmtv.add_output_port("lut4_out", 1) ? 0 : 1;
