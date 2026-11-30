@@ -949,6 +949,7 @@ int VprArchPrimitive::openfpga_circuit_model_xml_node_frac_lut(
         port_output_mask(curr_port).c_str();
     } else {
       port_node.append_attribute(XML_OPENFPGA_ARCH_CIRCUIT_MODEL_PORT_ATTR_IS_HARDEN_LUT_PORT) =
+        "true";
     }
   }
   { /* Port */
