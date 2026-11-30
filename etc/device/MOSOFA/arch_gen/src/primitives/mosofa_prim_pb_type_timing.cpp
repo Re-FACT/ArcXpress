@@ -114,7 +114,7 @@ static int add_dff_primitive_pb_type_timing(arcxpress::ArchGen& arch_gen,
       arch_gen.add_pb_type_clk2q_delay(prim_pb, q_port, ck_port, "${FF_T_CLK2Q}", "${FF_T_CLK2Q}")
         ? 0
         : 1;
-   if (arch_gen.valid_pb_type_port(prim_pb, r_port, false)) {
+    if (arch_gen.valid_pb_type_port(prim_pb, r_port, false)) {
       num_err +=
         arch_gen.add_pb_type_setup_delay(prim_pb, r_port, ck_port, "${FF_T_SETUP}") ? 0 : 1;
       num_err += arch_gen.add_pb_type_hold_delay(prim_pb, r_port, ck_port, "${FF_T_HOLD}") ? 0 : 1;
@@ -142,7 +142,8 @@ static int add_dff_primitive_pb_type_timing(arcxpress::ArchGen& arch_gen,
     if (arch_gen.valid_pb_type_port(prim_pb, enn_port, false)) {
       num_err +=
         arch_gen.add_pb_type_setup_delay(prim_pb, enn_port, ck_port, "${FF_T_SETUP}") ? 0 : 1;
-      num_err += arch_gen.add_pb_type_hold_delay(prim_pb, enn_port, ck_port, "${FF_T_HOLD}") ? 0 : 1;
+      num_err +=
+        arch_gen.add_pb_type_hold_delay(prim_pb, enn_port, ck_port, "${FF_T_HOLD}") ? 0 : 1;
     }
   }
   return num_err ? openfpga::CMD_EXEC_FATAL_ERROR : openfpga::CMD_EXEC_SUCCESS;
