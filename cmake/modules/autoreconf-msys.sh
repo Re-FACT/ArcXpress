@@ -17,4 +17,16 @@ for f in "$MPREFIX/share/aclocal/pkg.m4" \
   echo "found $f"
 done
 
+# Apply the OpenSSL 4 patches downloaded by CMake
+PATCH_DIR="$(cygpath -u "${1:?patch directory argument missing}")"
+for p in "$PATCH_DIR/970-openssl4.patch" \
+         "$PATCH_DIR/971-openssl4-tls.patch"; do
+  if git apply --reverse --check --include='Modules/*' --include='Lib/*' "$p" 2>/dev/null; then
+    echo "already applied: $p"
+  else
+    echo "applying: $p"
+    git apply --verbose --include='Modules/*' --include='Lib/*' "$p"
+  fi
+done
+
 autoreconf -vfi

@@ -31,6 +31,22 @@ set(PACK_PYTHON_MODULE_DIR "${CMAKE_CURRENT_LIST_DIR}")
 
 # MINGW requires a special fork or python codes
 if(DEFINED ENV{MSYSTEM})
+  # MSYS Python codes require a patch on the OpenSSL linking
+  # Note that this may be out-of-date in future when the patch is no longer required
+  set(PYTHON_PATCH_DIR "${CMAKE_CURRENT_BINARY_DIR}/python_patches")
+
+  function(download_python_patch url name)
+    file(DOWNLOAD "${url}" "${PYTHON_PATCH_DIR}/${name}" STATUS status TLS_VERIFY ON)
+    list(GET status 0 code)
+    if(NOT code EQUAL 0)
+      file(REMOVE "${PYTHON_PATCH_DIR}/${name}")
+      message(FATAL_ERROR "Failed to download ${url}: ${status}")
+    endif()
+  endfunction()
+
+  download_python_patch("https://github.com/python/cpython/pull/149783.diff" "970-openssl4.patch")
+  download_python_patch("https://github.com/python/cpython/commit/e7acd6a.patch" "971-openssl4-tls.patch")
+
   ExternalProject_Add(
       PythonExternal
       GIT_REPOSITORY "${PYTHON_SRC_URL}"
@@ -38,7 +54,7 @@ if(DEFINED ENV{MSYSTEM})
       PREFIX "${PYTHON_SRC_DIR}"
       SOURCE_DIR "${PYTHON_SRC_DIR}/source"
       BINARY_DIR "${PYTHON_SRC_DIR}/build"
-      PATCH_COMMAND sh "${PACK_PYTHON_MODULE_DIR}/autoreconf-msys.sh"
+      PATCH_COMMAND sh "${PACK_PYTHON_MODULE_DIR}/autoreconf-msys.sh" "${PYTHON_PATCH_DIR}"
       CONFIGURE_COMMAND sh ../source/configure --prefix=${PYTHON_INSTALL_DIR} --enable-shared --enable-optimizations CC=${CMAKE_C_COMPILER} CXX=${CMAKE_CXX_COMPILER}
       BUILD_COMMAND ${MAKE_EXECUTABLE} -j4
       INSTALL_COMMAND ${MAKE_EXECUTABLE} altinstall TEST_MODULES= TESTSUBDIRS=
@@ -52,7 +68,7 @@ if(DEFINED ENV{MSYSTEM})
       PREFIX "${PYTHON_SHARED_SRC_DIR}"
       SOURCE_DIR "${PYTHON_SHARED_SRC_DIR}/source"
       BINARY_DIR "${PYTHON_SHARED_SRC_DIR}/build"
-      PATCH_COMMAND sh "${PACK_PYTHON_MODULE_DIR}/autoreconf-msys.sh"
+      PATCH_COMMAND sh "${PACK_PYTHON_MODULE_DIR}/autoreconf-msys.sh" "${PYTHON_PATCH_DIR}"
       CONFIGURE_COMMAND sh ../source/configure --prefix=${PYTHON_SHARED_INSTALL_DIR} --enable-shared CC=${CMAKE_C_COMPILER} CXX=${CMAKE_CXX_COMPILER} CPPFLAGS=${CMAKE_CXX_FLAGS} LDFLAGS=${CMAKE_SHARED_LINKER_FLAGS}
       BUILD_COMMAND ${MAKE_EXECUTABLE} python -j4
       INSTALL_COMMAND ""
