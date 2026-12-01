@@ -314,7 +314,6 @@ get_os_release_id(OS_FLAVOR)
 
 # Add python3 subsystem to the installer
 if (BUILD_PYTHON_FROM_SOURCE) 
-  set(PACK_PYTHON_MODULE_DIR "${CMAKE_CURRENT_LIST_DIR}")   # captured here
   message(STATUS "Build custom python from source")
   include(PackPythonEnv)
   # Add a custom target to ensure the Python build/install happens before the main install

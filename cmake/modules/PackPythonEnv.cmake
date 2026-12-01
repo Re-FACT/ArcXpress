@@ -27,6 +27,7 @@ set(PYTHON_SITE_PACKAGE_DIR "${PYTHON_INSTALL_DIR}/vendor/site_packages")
 
 # Extract directory paths from the found library files for Autotools
 get_filename_component(TCL_LIB_DIR "${TCL_LIBRARY}" DIRECTORY)
+set(PACK_PYTHON_MODULE_DIR "${CMAKE_CURRENT_LIST_DIR}")
 
 # MINGW requires a special fork or python codes
 if(DEFINED ENV{MSYSTEM})
