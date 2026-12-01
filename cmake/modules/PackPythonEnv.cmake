@@ -11,7 +11,11 @@ else()
 endif()
 set(PYTHON_INSTALL_DIR "${CMAKE_CURRENT_BINARY_DIR}/python${PYTHON_VERSION}")
 set(PYTHON_SRC_DIR "${CMAKE_CURRENT_BINARY_DIR}/_py_src/python-source")
-set(PYTHON_EXEC "${PYTHON_INSTALL_DIR}/bin/python3.9")
+if(DEFINED ENV{MSYSTEM})
+  set(PYTHON_EXEC "${PYTHON_INSTALL_DIR}/bin/python3.14.exe")
+else()
+  set(PYTHON_EXEC "${PYTHON_INSTALL_DIR}/bin/python3.9")
+endif()
 set(PYTHON_WHEEL_DIR "${PYTHON_INSTALL_DIR}/vendor/wheels")
 
 # Just for shared library creation 
