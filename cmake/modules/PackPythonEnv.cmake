@@ -39,7 +39,7 @@ if(DEFINED ENV{MSYSTEM})
       SOURCE_DIR "${PYTHON_SRC_DIR}/source"
       BINARY_DIR "${PYTHON_SRC_DIR}/build"
       PATCH_COMMAND sh "${PACK_PYTHON_MODULE_DIR}/autoreconf-msys.sh"
-      CONFIGURE_COMMAND sh ../source/configure --prefix=${PYTHON_INSTALL_DIR} --enable-optimizations CC=${CMAKE_C_COMPILER} CXX=${CMAKE_CXX_COMPILER}
+      CONFIGURE_COMMAND sh ../source/configure --prefix=${PYTHON_INSTALL_DIR} --enable-shared --enable-optimizations CC=${CMAKE_C_COMPILER} CXX=${CMAKE_CXX_COMPILER}
       BUILD_COMMAND ${MAKE_EXECUTABLE} -j4
       INSTALL_COMMAND ${MAKE_EXECUTABLE} altinstall TEST_MODULES= TESTSUBDIRS=
       BUILD_BYPRODUCTS "${PYTHON_EXEC}"
