@@ -317,10 +317,17 @@ if (BUILD_PYTHON_FROM_SOURCE)
   message(STATUS "Build custom python from source")
   include(PackPythonEnv)
   # Add a custom target to ensure the Python build/install happens before the main install
-  add_custom_target(install_python DEPENDS PythonExternal)
-  add_custom_target(install_shared_python DEPENDS PythonSharedExternal)
-  add_dependencies(install_python arcxpress openfpga) # Ensure your main target depends on this
-  add_dependencies(install_shared_python arcxpress openfpga) # Ensure your main target depends on this
+  # On mingw64, install a prebuilt python through pacman to the build directory
+  # MacOS and Linux, build python from sources
+  if (DEFINED ENV{MSYSTEM})
+    add_custom_target(install_python DEPENDS PythonExternal)
+    add_dependencies(install_python arcxpress openfpga) # Ensure your main target depends on this
+  else()
+    add_custom_target(install_python DEPENDS PythonExternal)
+    add_custom_target(install_shared_python DEPENDS PythonSharedExternal)
+    add_dependencies(install_python arcxpress openfpga) # Ensure your main target depends on this
+    add_dependencies(install_shared_python arcxpress openfpga) # Ensure your main target depends on this
+  endif()
   # Library search path variable differs on macOS
   if(APPLE)
     set(PY_LIB_VAR DYLD_LIBRARY_PATH)

@@ -27,52 +27,26 @@ set(PYTHON_SITE_PACKAGE_DIR "${PYTHON_INSTALL_DIR}/vendor/site_packages")
 
 # Extract directory paths from the found library files for Autotools
 get_filename_component(TCL_LIB_DIR "${TCL_LIBRARY}" DIRECTORY)
-set(PACK_PYTHON_MODULE_DIR "${CMAKE_CURRENT_LIST_DIR}")
 
 # MINGW requires a special fork or python codes
 if(DEFINED ENV{MSYSTEM})
-  # MSYS Python codes require a patch on the OpenSSL linking
-  # Note that this may be out-of-date in future when the patch is no longer required
-  set(PYTHON_PATCH_DIR "${CMAKE_CURRENT_BINARY_DIR}/python_patches")
+  find_program(PACMAN_EXECUTABLE pacman REQUIRED)
+  string(TOLOWER "$ENV{MSYSTEM}" MSYS_ENV)          # ucrt64
+  set(PY_ROOT "${CMAKE_CURRENT_BINARY_DIR}/msys2_python")
+  set(PYTHON_INSTALL_DIR "${PY_ROOT}/${MSYS_ENV}")
+  set(PYTHON_EXEC "${PYTHON_INSTALL_DIR}/bin/python.exe")
+  set(PYTHON_SITE_PACKAGE_DIR "${PYTHON_INSTALL_DIR}/vendor/site_packages")
+  set(PYTHON_WHEEL_DIR "${PYTHON_INSTALL_DIR}/vendor/wheels")
+  set(PYTHON_SHARED_LIB_DIR "${PYTHON_INSTALL_DIR}/lib")
 
-  function(download_python_patch url name)
-    file(DOWNLOAD "${url}" "${PYTHON_PATCH_DIR}/${name}" STATUS status TLS_VERIFY ON)
-    list(GET status 0 code)
-    if(NOT code EQUAL 0)
-      file(REMOVE "${PYTHON_PATCH_DIR}/${name}")
-      message(FATAL_ERROR "Failed to download ${url}: ${status}")
-    endif()
-  endfunction()
-
-  download_python_patch("https://github.com/python/cpython/pull/149783.diff" "970-openssl4.patch")
-  download_python_patch("https://github.com/python/cpython/commit/e7acd6a.patch" "971-openssl4-tls.patch")
-
-  ExternalProject_Add(
-      PythonExternal
-      GIT_REPOSITORY "${PYTHON_SRC_URL}"
-      GIT_TAG "${PYTHON_VERSION}"
-      PREFIX "${PYTHON_SRC_DIR}"
-      SOURCE_DIR "${PYTHON_SRC_DIR}/source"
-      BINARY_DIR "${PYTHON_SRC_DIR}/build"
-      PATCH_COMMAND sh "${PACK_PYTHON_MODULE_DIR}/autoreconf-msys.sh" "${PYTHON_PATCH_DIR}"
-      CONFIGURE_COMMAND sh ../source/configure --prefix=${PYTHON_INSTALL_DIR} --enable-shared --enable-optimizations CC=${CMAKE_C_COMPILER} CXX=${CMAKE_CXX_COMPILER}
-      BUILD_COMMAND ${MAKE_EXECUTABLE} -j4
-      INSTALL_COMMAND ${MAKE_EXECUTABLE} altinstall TEST_MODULES= TESTSUBDIRS=
-      BUILD_BYPRODUCTS "${PYTHON_EXEC}"
-  )
-
-  ExternalProject_Add(
-      PythonSharedExternal
-      GIT_REPOSITORY "${PYTHON_SRC_URL}"
-      GIT_TAG "${PYTHON_VERSION}"
-      PREFIX "${PYTHON_SHARED_SRC_DIR}"
-      SOURCE_DIR "${PYTHON_SHARED_SRC_DIR}/source"
-      BINARY_DIR "${PYTHON_SHARED_SRC_DIR}/build"
-      PATCH_COMMAND sh "${PACK_PYTHON_MODULE_DIR}/autoreconf-msys.sh" "${PYTHON_PATCH_DIR}"
-      CONFIGURE_COMMAND sh ../source/configure --prefix=${PYTHON_SHARED_INSTALL_DIR} --enable-shared CC=${CMAKE_C_COMPILER} CXX=${CMAKE_CXX_COMPILER} CPPFLAGS=${CMAKE_CXX_FLAGS} LDFLAGS=${CMAKE_SHARED_LINKER_FLAGS}
-      BUILD_COMMAND ${MAKE_EXECUTABLE} python -j4
-      INSTALL_COMMAND ""
-  )
+  add_custom_command(
+    OUTPUT "${PYTHON_EXEC}"
+    COMMAND ${CMAKE_COMMAND} -E make_directory "${PY_ROOT}/var/lib/pacman"
+    COMMAND ${PACMAN_EXECUTABLE} --root "${PY_ROOT}" -Sy --noconfirm --needed
+            $ENV{MINGW_PACKAGE_PREFIX}-python
+            $ENV{MINGW_PACKAGE_PREFIX}-python-pip
+    VERBATIM)
+  add_custom_target(PythonExternal DEPENDS "${PYTHON_EXEC}")
 else()
   ExternalProject_Add(
       PythonExternal
