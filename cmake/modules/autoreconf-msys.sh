@@ -8,15 +8,13 @@ MPREFIX="$(cygpath -u "${MINGW_PREFIX:?MINGW_PREFIX is not set}")"
 export ACLOCAL_PATH="$MPREFIX/share/aclocal"
 echo "new ACLOCAL_PATH=$ACLOCAL_PATH"
 
-which sh perl autoreconf aclocal
-aclocal --print-ac-dir
-ls -l /usr/share/aclocal/tcl.m4 || true
-
-for f in pkg.m4 ax_c_float_words_bigendian.m4; do
-  if [ ! -f "$MPREFIX/share/aclocal/$f" ]; then
-    echo "ERROR: missing $MPREFIX/share/aclocal/$f"
+for f in "$MPREFIX/share/aclocal/pkg.m4" \
+         /usr/share/aclocal/ax_c_float_words_bigendian.m4; do
+  if [ ! -f "$f" ]; then
+    echo "ERROR: missing $f"
     exit 1
   fi
+  echo "found $f"
 done
 
 autoreconf -vfi
