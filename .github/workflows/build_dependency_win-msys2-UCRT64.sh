@@ -11,12 +11,12 @@
 
 pacman -S --noconfirm --needed \
     autoconf \
+    autoconf-archive \
     automake \
     libtool \
     bison \
     ccache \
     base-devel \
-    mingw-w64-ucrt-x86_64-autoconf-archive \
     mingw-w64-ucrt-x86_64-pkgconf \
     mingw-w64-ucrt-x86_64-autotools \
     mingw-w64-ucrt-x86_64-cmake \
