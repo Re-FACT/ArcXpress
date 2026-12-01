@@ -331,7 +331,7 @@ if (BUILD_PYTHON_FROM_SOURCE)
   if(NOT "$ENV{${PY_LIB_VAR}}" STREQUAL "")
     string(APPEND PY_LIB_PATH ":$ENV{${PY_LIB_VAR}}")
   endif()
-  set(PY_RUN ${CMAKE_COMMAND} -E env "${PY_LIB_VAR}=${PY_LIB_PATH}" ${PYTHON_EXEC})
+  set(PYTHON_RUN ${CMAKE_COMMAND} -E env "${PY_LIB_VAR}=${PY_LIB_PATH}" ${PYTHON_EXEC})
   # Now, install the wheels using the newly installed python and bundled wheels
   add_custom_target(
       py_wheel_sitepackages ALL
