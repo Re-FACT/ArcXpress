@@ -189,7 +189,6 @@ int ArchGenCommandInterface::write_xml_templates(const ArchGen& arch_gen) const 
   int status = openfpga::CMD_EXEC_SUCCESS;
 
   /* Generate vpr arch template file */
-  VTR_LOG("Write VPR arch template to an XML file: %s.\n", vpr_arch_fpath_.c_str());
   status = write_xml_vpr_arch_template(vpr_arch_fpath_.c_str(), arch_gen);
   if (status != openfpga::CMD_EXEC_SUCCESS) {
     VTR_LOG_ERROR("Failed\n");
@@ -197,7 +196,6 @@ int ArchGenCommandInterface::write_xml_templates(const ArchGen& arch_gen) const 
   }
 
   /* Generate openfpga arch template file */
-  VTR_LOG("Write OpenFPGA arch template to an XML file: %s.\n", of_arch_fpath_.c_str());
   status = write_xml_openfpga_arch_template(of_arch_fpath_.c_str(), arch_gen);
   if (status != openfpga::CMD_EXEC_SUCCESS) {
     VTR_LOG_ERROR("Failed\n");
@@ -205,7 +203,6 @@ int ArchGenCommandInterface::write_xml_templates(const ArchGen& arch_gen) const 
   }
 
   /* Generate bitstream settings */
-  VTR_LOG("Write OpenFPGA bitstream settings to an XML file: %s.\n", of_bitset_fpath_.c_str());
   status = write_xml_openfpga_bitstream_setting(of_bitset_fpath_.c_str(), arch_gen);
   if (status != openfpga::CMD_EXEC_SUCCESS) {
     VTR_LOG_ERROR("Failed\n");

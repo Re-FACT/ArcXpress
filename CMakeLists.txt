@@ -65,7 +65,7 @@ option(ARCXPRESS_WITH_GUI "Enable GUI when building codebase. Disable only when 
 # Installer options
 option(INSTALLER_WITH_GUI "Create an GUI installer" ON)
 option(INSTALLER_WITH_DOC "Installer should include documentation" ON)
-option(BUILD_PYTHON_FROM_SOURCE, "Use an custom python3 from the source codes in this project" ON)
+option(BUILD_PYTHON_FROM_SOURCE "Use an custom python3 from the source codes in this project" ON)
 
 # Options pass on to OpenFPGA
 set(OPENFPGA_ENABLE_VERSION ${ARCXPRESS_WITH_VERSION} CACHE BOOL "Enable version always-up-to-date when building codebase. Disable only when you do not care an accurate version number")
@@ -317,36 +317,70 @@ if (BUILD_PYTHON_FROM_SOURCE)
   message(STATUS "Build custom python from source")
   include(PackPythonEnv)
   # Add a custom target to ensure the Python build/install happens before the main install
-  add_custom_target(install_python DEPENDS PythonExternal)
-  add_custom_target(install_shared_python DEPENDS PythonSharedExternal)
-  add_dependencies(install_python arkangel openfpga) # Ensure your main target depends on this
-  add_dependencies(install_shared_python arkangel openfpga) # Ensure your main target depends on this
+  # On mingw64, install a prebuilt python through pacman to the build directory
+  # MacOS and Linux, build python from sources
+  if (DEFINED ENV{MSYSTEM})
+    add_custom_target(install_python DEPENDS PythonExternal)
+    add_dependencies(install_python arcxpress openfpga) # Ensure your main target depends on this
+  else()
+    add_custom_target(install_python DEPENDS PythonExternal)
+    add_custom_target(install_shared_python DEPENDS PythonSharedExternal)
+    add_dependencies(install_python arcxpress openfpga) # Ensure your main target depends on this
+    add_dependencies(install_shared_python arcxpress openfpga) # Ensure your main target depends on this
+  endif()
+  # Library search path variable differs on macOS
+  if(APPLE)
+    set(PY_LIB_VAR DYLD_LIBRARY_PATH)
+  else()
+    set(PY_LIB_VAR LD_LIBRARY_PATH)
+  endif()
+  set(PY_LIB_PATH "${PYTHON_SHARED_LIB_DIR}")
+  if(NOT "$ENV{${PY_LIB_VAR}}" STREQUAL "")
+    string(APPEND PY_LIB_PATH ":$ENV{${PY_LIB_VAR}}")
+  endif()
+  set(PYTHON_RUN ${CMAKE_COMMAND} -E env "${PY_LIB_VAR}=${PY_LIB_PATH}" ${PYTHON_EXEC})
   # Now, install the wheels using the newly installed python and bundled wheels
   add_custom_target(
       py_wheel_sitepackages ALL
       # Build the wheelhouse 
       COMMAND ${CMAKE_COMMAND} -E make_directory ${PYTHON_WHEEL_DIR}
-      COMMAND LD_LIBRARY_PATH=$ENV{LD_LIBRARY_PATH}:${PYTHON_SHARED_LIB_DIR} ${PYTHON_EXEC} -m pip install --upgrade pip
+      COMMAND ${PYTHON_RUN} -m pip install --upgrade pip
   #    COMMAND LD_LIBRARY_PATH=$ENV{LD_LIBRARY_PATH}:${PYTHON_SHARED_LIB_DIR} ${PYTHON_EXEC} -m pip download -r ${CMAKE_SOURCE_DIR}/requirements.txt -d ${PYTHON_WHEEL_DIR}
-      COMMAND LD_LIBRARY_PATH=$ENV{LD_LIBRARY_PATH}:${PYTHON_SHARED_LIB_DIR} ${PYTHON_EXEC} -m pip install -r ${CMAKE_SOURCE_DIR}/requirements.txt --force-reinstall --target ${PYTHON_SITE_PACKAGE_DIR} --upgrade
+      COMMAND ${PYTHON_RUN} -m pip install -r ${CMAKE_SOURCE_DIR}/requirements.txt --force-reinstall --target ${PYTHON_SITE_PACKAGE_DIR} --upgrade
       DEPENDS ${PYTHON_EXEC}
   )
-  add_dependencies(py_wheel_sitepackages install_python install_shared_python) # Ensure your main target depends on this
-  # Use install(DIRECTORY ...) to include the contents of the Python install dir
-  install(
-      DIRECTORY "${PYTHON_INSTALL_DIR}/"
-      DESTINATION "env/python3" # Installs to the root of the CPack package
-      COMPONENT python_package
-      USE_SOURCE_PERMISSIONS
-  )
-  # Install python shared library 
-  install(
-      DIRECTORY "${PYTHON_SHARED_LIB_DIR}/"
-      DESTINATION "env/python3/lib" # Installs to the root of the CPack package
-      COMPONENT python_package
-      PATTERN "*.so.*"
-      PATTERN "*.so"
-  )
+  if (DEFINED ENV{MSYSTEM})
+    add_dependencies(py_wheel_sitepackages install_python) # Ensure your main target depends on this
+  else()
+    add_dependencies(py_wheel_sitepackages install_python install_shared_python) # Ensure your main target depends on this
+  endif()
+  if (DEFINED ENV{MSYSTEM})
+    # Use install(DIRECTORY ...) to include the contents of the Python install dir
+    install(
+        DIRECTORY "${PYTHON_INSTALL_DIR}/"
+        DESTINATION "env/python3" # Installs to the root of the CPack package
+        COMPONENT python_package
+        USE_SOURCE_PERMISSIONS
+    )
+  else()
+    # Use install(DIRECTORY ...) to include the contents of the Python install dir
+    install(
+        DIRECTORY "${PYTHON_INSTALL_DIR}/"
+        DESTINATION "env/python3" # Installs to the root of the CPack package
+        COMPONENT python_package
+        USE_SOURCE_PERMISSIONS
+    )
+    # Install python shared library 
+    install(
+        DIRECTORY "${PYTHON_SHARED_LIB_DIR}/"
+        DESTINATION "env/python3/lib" # Installs to the root of the CPack package
+        COMPONENT python_package
+        PATTERN "*.so.*"
+        PATTERN "*.so"
+    )
+  endif()
+else()
+  message(STATUS "Use a preinstalled python than the custom build from source")
 endif()
 
 # For installer

@@ -79,7 +79,7 @@ static int assemble_pi_complex_block_physical_mode(
   const PhyPbInfo& pad_pb_name, const PhyPbInfo& ff_pb_name, const bool& verbose) {
   int num_err = 0;
 
-  VTR_LOGV(verbose, "Assemble physical mode for PO '%s'...\n", top_pb.c_str());
+  VTR_LOGV(verbose, "Assemble physical mode for PI '%s'...\n", top_pb.c_str());
 
   /* physical modes and its child pb_type */
   std::string pb_mode = arcxpress::gen_physical_mode_name(top_pb);
@@ -96,15 +96,16 @@ static int assemble_pi_complex_block_physical_mode(
   num_err += arch_gen.add_pb_type_to_mode(phy_pb_default_mode, pad_pb, 1) ? 0 : 1;
   num_err += arch_gen.set_pb_type_circuit_model(pad_pb, std::get<1>(pad_pb_name)) ? 0 : 1;
   std::string ff_pb = std::get<0>(ff_pb_name);
+  VTR_LOG("Adding pb_type '%s' to mode '%s'\n", ff_pb.c_str(), phy_pb_default_mode.c_str());
   num_err += arch_gen.add_pb_type_to_mode(phy_pb_default_mode, ff_pb, 1) ? 0 : 1;
   num_err += arch_gen.set_pb_type_circuit_model(ff_pb, std::get<1>(ff_pb_name)) ? 0 : 1;
 
   openfpga::BasicPort src_inpad_port;
-  if (!arch_gen.find_pb_type_port(pad_pb, "inpad", src_inpad_port)) {
+  if (!arch_gen.find_pb_type_port(pad_pb, "inpad", src_inpad_port, true)) {
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }
   openfpga::BasicPort des_a2f_port;
-  if (!arch_gen.find_pb_type_port(phy_pb, "a2f_o", des_a2f_port)) {
+  if (!arch_gen.find_pb_type_port(phy_pb, "a2f_o", des_a2f_port, true)) {
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }
   for (auto ipb : arch_gen.child_pbs(phy_pb_default_mode, pad_pb)) {
@@ -119,11 +120,11 @@ static int assemble_pi_complex_block_physical_mode(
   data_port_map["reset"] = "R";
   for (auto pair : data_port_map) {
     openfpga::BasicPort src_d_port;
-    if (!arch_gen.find_pb_type_port(phy_pb, pair.first, src_d_port)) {
+    if (!arch_gen.find_pb_type_port(phy_pb, pair.first, src_d_port, true)) {
       return openfpga::CMD_EXEC_FATAL_ERROR;
     }
     openfpga::BasicPort des_d_port;
-    if (!arch_gen.find_pb_type_port(ff_pb, pair.second, des_d_port)) {
+    if (!arch_gen.find_pb_type_port(ff_pb, pair.second, des_d_port, true)) {
       return openfpga::CMD_EXEC_FATAL_ERROR;
     }
     for (auto ipb : arch_gen.child_pbs(phy_pb_default_mode, ff_pb)) {
@@ -133,7 +134,7 @@ static int assemble_pi_complex_block_physical_mode(
   }
   /* Output mux */
   openfpga::BasicPort src_q_port;
-  if (!arch_gen.find_pb_type_port(ff_pb, "Q", src_q_port)) {
+  if (!arch_gen.find_pb_type_port(ff_pb, "Q", src_q_port, true)) {
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }
   for (auto ipb : arch_gen.child_pbs(phy_pb_default_mode, pad_pb)) {
@@ -145,7 +146,7 @@ static int assemble_pi_complex_block_physical_mode(
                  : 1;
   }
   openfpga::BasicPort des_d_port;
-  if (!arch_gen.find_pb_type_port(ff_pb, "D", des_d_port)) {
+  if (!arch_gen.find_pb_type_port(ff_pb, "D", des_d_port, true)) {
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }
   for (auto ipb : arch_gen.child_pbs(phy_pb_default_mode, ff_pb)) {
@@ -181,24 +182,26 @@ static int assemble_pi_complex_block_operating_modes(
   /* Build child pb type */
   std::string ff_pb = op_ff_name;
   num_err += add_pi_ff_pb_type(arch_gen, ff_pb, verbose);
+  std::string pad_pb = op_pad_name;
+  /* Bind to physical pb_type */
+  num_err += arch_gen.set_pb_type_physical_pb_type(pad_pb, phy_pad_name) ? 0 : 1;
 
   /* Operating mode detailed pb_type tree */
   std::string op_pb_default_mode = arcxpress::gen_default_mode_name(op_pb);
   num_err += arch_gen.add_pb_type_mode(op_pb, op_pb_default_mode) ? 0 : 1;
-  std::string pad_pb = op_pad_name;
+  num_err += arch_gen.add_pb_type_to_mode(op_pb_default_mode, ff_pb, 1) ? 0 : 1;
   num_err += arch_gen.add_pb_type_to_mode(op_pb_default_mode, pad_pb, 1) ? 0 : 1;
-  num_err += arch_gen.set_pb_type_physical_pb_type(pad_pb, phy_pad_name) ? 0 : 1;
 
   /* Interconnect */
   num_err +=
     arch_gen.auto_wire_control_signals_pb_type_mode_child(op_pb_default_mode, ff_pb) ? 0 : 1;
   /* Data port */
   openfpga::BasicPort src_inpad_port;
-  if (!arch_gen.find_pb_type_port(pad_pb, "inpad", src_inpad_port)) {
+  if (!arch_gen.find_pb_type_port(pad_pb, "inpad", src_inpad_port, true)) {
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }
   openfpga::BasicPort des_a2f_port;
-  if (!arch_gen.find_pb_type_port(op_pb, "a2f_o", des_a2f_port)) {
+  if (!arch_gen.find_pb_type_port(op_pb, "a2f_o", des_a2f_port, true)) {
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }
   for (auto ipb : arch_gen.child_pbs(op_pb_default_mode, pad_pb)) {
@@ -207,7 +210,7 @@ static int assemble_pi_complex_block_operating_modes(
   }
   /* Output mux */
   openfpga::BasicPort src_q_port;
-  if (!arch_gen.find_pb_type_port(ff_pb, "Q", src_q_port)) {
+  if (!arch_gen.find_pb_type_port(ff_pb, "Q", src_q_port, true)) {
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }
   for (auto ipb : arch_gen.child_pbs(op_pb_default_mode, pad_pb)) {
@@ -218,7 +221,7 @@ static int assemble_pi_complex_block_operating_modes(
                                                                                              : 1;
   }
   openfpga::BasicPort des_d_port;
-  if (!arch_gen.find_pb_type_port(ff_pb, "D", des_d_port)) {
+  if (!arch_gen.find_pb_type_port(ff_pb, "D", des_d_port, true)) {
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }
   for (auto ipb : arch_gen.child_pbs(op_pb_default_mode, ff_pb)) {

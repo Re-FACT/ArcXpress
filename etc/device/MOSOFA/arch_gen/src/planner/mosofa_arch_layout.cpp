@@ -18,6 +18,7 @@
 #include "mosofa_arch_layout_io_tile.h"
 #include "mosofa_arch_planner.h"
 #include "mosofa_arch_primitives.h"
+#include "mosofa_complex_block_ckbuf.h"
 #include "mosofa_complex_block_clb.h"
 #include "mosofa_complex_block_ff.h"
 #include "mosofa_complex_block_pi.h"
@@ -99,6 +100,7 @@ static int add_complex_blocks(arcxpress::ArchGen& arch_gen, const ArchPlanner& a
   num_err += assemble_po_complex_block(arch_gen, true);
   num_err += assemble_pi_complex_block(arch_gen, true);
   num_err += assemble_clb_complex_block(arch_gen, arch_plan, true);
+  num_err += assemble_ckbuf_complex_block(arch_gen, true);
 
   return num_err ? openfpga::CMD_EXEC_FATAL_ERROR : openfpga::CMD_EXEC_SUCCESS;
 }
@@ -127,11 +129,16 @@ int create_vpr_arch_layout(arcxpress::ArchGen& arch_gen,
   va_layout.set_default_fc_out(0.10);
   /* Add I/O tiles */
   num_err += add_io_tiles_to_vpr_arch_layout(va_layout, arch_plan);
+  VTR_LOG("after io tiles num_err: %d\n", num_err);
   /* Add CLB tiles */
   num_err += add_clb_tile_to_vpr_arch_layout(va_layout, arch_plan);
+  VTR_LOG("after clb tiles num_err: %d\n", num_err);
   /* Add layout dimension: Only the size of core fabric, do NOT count in I/O columns and rows */
   num_err += add_dimension_to_vpr_arch_layout(va_layout, arch_plan);
   num_err += add_routing_to_vpr_arch_layout(va_layout);
+  VTR_LOG("after routing tiles num_err: %d\n", num_err);
+  /* Add directlist */
+  num_err += add_direct_connect_to_vpr_arch_layout(va_layout, arch_plan);
 
   /* TODO: Run a validation on the arch layout */
 
@@ -140,6 +147,7 @@ int create_vpr_arch_layout(arcxpress::ArchGen& arch_gen,
   arch_gen.set_num_pclocks(arch_plan.num_pclocks());
   arch_gen.set_num_config_regions(arch_plan.num_config_regions());
   arch_gen.set_num_resets(arch_plan.num_resets());
+  VTR_LOG("before complex_block num_err: %d\n", num_err);
 
   /* Add complex block graph to arch generator */
   num_err += add_complex_blocks(arch_gen, arch_plan);

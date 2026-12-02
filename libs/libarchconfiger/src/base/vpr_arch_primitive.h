@@ -35,7 +35,7 @@ class VprArchPrimitive {
   std::string blif_model() const;
   std::string circuit_model_name() const;
   std::vector<std::string> pb_type_names() const;
-  std::string pb_type_name(const std::string& tag) const;
+  std::string pb_type_name(const std::string& tag, const bool& strict_check = true) const;
   std::string mode_bits(const std::string& tag) const;
   std::vector<std::string> mode_bit_tags() const;
   std::vector<PortId> ports() const;
@@ -57,6 +57,8 @@ class VprArchPrimitive {
   bool is_physical_model() const;
   e_model_type circuit_model_type() const;
   std::string circuit_model_type2str() const;
+  size_t vpr_model_num_input_ports() const;
+  size_t vpr_model_num_output_ports() const;
 
  private: /* -- Internal utility -- */
   int openfpga_circuit_model_xml_node_frac_lut(pugi::xml_node& models_node, const bool& is_default,
@@ -75,6 +77,7 @@ class VprArchPrimitive {
   bool is_port_global_output(const PortId& port_id) const;
   bool is_port_data_io(const PortId& port_id) const;
   bool is_port_io(const PortId& port_id) const;
+  bool input_port_is_lut_input(const PortId& port_id) const;
   size_t input_port_default_value(const PortId& port_id) const;
   size_t num_srams() const;
   size_t lut_input_size() const;
@@ -100,6 +103,7 @@ class VprArchPrimitive {
   bool set_circuit_model(const std::string& val);
   bool set_circuit_model_type(const e_model_type& val);
   bool set_input_port_lib_name(const std::string& name, const std::string& lib_name);
+  bool set_input_port_lut_input(const std::string& name, const bool& val);
   bool set_output_port_lib_name(const std::string& name, const std::string& lib_name);
   bool add_input_circuit_port(const std::string& name, const size_t& width,
                               const std::string& lib_name);
@@ -155,6 +159,7 @@ class VprArchPrimitive {
   std::vector<size_t> input_port_width_;
   std::vector<std::vector<size_t>> input_comb_sink_ports_; /* ids of output ports */
   std::vector<bool> input_is_clock_;
+  std::vector<bool> input_is_lut_input_;
   std::vector<size_t> input_seq_src_ports_; /* id of input port which is a clock */
   std::vector<bool> input_only_in_circuit_model_;
   std::vector<bool> input_is_global_;

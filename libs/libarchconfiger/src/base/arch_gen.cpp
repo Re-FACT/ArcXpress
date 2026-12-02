@@ -307,7 +307,7 @@ int ArchGen::init_primitive_pb_type(const bool& verbose) {
   /* TODO: Validate the ArchLayout is complete */
   for (auto pmtv : arch_primitives_) {
     if (!pmtv.contain_mode_bits()) {
-      VTR_LOGV(verbose, "Adding primitive pb type '%s' from model '%s'\n",
+      VTR_LOGV(verbose, "Adding single-mode primitive pb type '%s' from model '%s'\n",
                pmtv.pb_type_name().c_str(), pmtv.name().c_str());
       bool status = add_pb_type(pmtv.pb_type_name());
       if (!status) {
@@ -322,7 +322,11 @@ int ArchGen::init_primitive_pb_type(const bool& verbose) {
       }
       for (auto port_id : pmtv.ports()) {
         status = add_pb_type_port(pmtv.pb_type_name(), pmtv.port(port_id), pmtv.port_type(port_id));
+        VTR_LOG("Adding pb_type port '%s' for primitive '%s'\n",
+                pmtv.port(port_id).to_verilog_string().c_str(), pmtv.name().c_str());
         if (!status) {
+          VTR_LOG_ERROR("Failed to add pb_type port '%s' for primitive '%s'\n",
+                        pmtv.port(port_id).to_verilog_string().c_str(), pmtv.name().c_str());
           num_err++;
           break;
         }
@@ -330,7 +334,7 @@ int ArchGen::init_primitive_pb_type(const bool& verbose) {
     } else {
       /* Based on the tag-to-mode bits, create different pb_type names */
       for (auto tag : pmtv.mode_bit_tags()) {
-        VTR_LOGV(verbose, "Adding primitive pb type '%s' from model '%s'\n",
+        VTR_LOGV(verbose, "Adding multi-mode primitive pb type '%s' from model '%s'\n",
                  pmtv.pb_type_name(tag).c_str(), pmtv.name().c_str());
         bool status = add_pb_type(pmtv.pb_type_name(tag));
         if (!status) {
@@ -429,7 +433,7 @@ bool ArchGen::add_pb_type_setup_delay(const std::string& name, const openfpga::B
     }
   }
   if (existed) {
-    VTR_LOG_WARN("Skip to add timing info as it is already defined!\n");
+    // VTR_LOG_WARN("Skip to add timing info as it is already defined!\n");
     return true;
   }
 
@@ -758,15 +762,25 @@ std::string ArchGen::find_primitive_pb_type_name(const std::string& pmtv_name) c
 }
 
 bool ArchGen::find_pb_type_port(const std::string& pb_type_name, const std::string& port_name,
-                                openfpga::BasicPort& port) const {
+                                openfpga::BasicPort& port, const bool& show_err) const {
   size_t pb_type_id = find_pb_type_id(pb_type_name);
   if (!valid_pb_type_id(pb_type_id)) {
+    VTR_LOGV_ERROR(show_err, "Cannot find required pb_type '%s' when searching for port '%s'\n",
+                   pb_type_name.c_str(), port_name.c_str());
     return false;
   }
   for (auto curr_port : pb_type_ports_[pb_type_id]) {
     if (curr_port.get_name() == port_name) {
       port = curr_port;
       return true;
+    }
+  }
+  if (show_err) {
+    VTR_LOGV_ERROR(show_err, "Cannot find required port '%s' for pb_type '%s'\n", port_name.c_str(),
+                   pb_type_name.c_str());
+    VTR_LOGV_ERROR(show_err, "Available ports:\n");
+    for (auto curr_port : pb_type_ports_[pb_type_id]) {
+      VTR_LOGV_ERROR(show_err, "\t%s\n", curr_port.to_verilog_string().c_str());
     }
   }
   return false;
@@ -831,8 +845,9 @@ bool ArchGen::auto_wire_control_signals_pb_type_mode_child(const std::string& mo
     return false;
   }
   if (child_pbs(mode_name, child_pb_type).size() != 1) {
-    VTR_LOG_ERROR("Require the only 1 child pb_type '%s' in the mode '%s', while multiple",
-                  child_pb_type.c_str(), mode_name.c_str());
+    VTR_LOG_ERROR(
+      "Require the only 1 child pb_type '%s' in the mode '%s', while multiple is found\n",
+      child_pb_type.c_str(), mode_name.c_str());
     return false;
   }
   for (size_t iport = 0; iport < pb_type_port_types_[child_pb_type_id].size(); iport++) {
@@ -3335,7 +3350,7 @@ int ArchGen::add_xml_openfpga_bitstream_setting_non_mode_select_nodes(
         bs_node.append_attribute(XML_PB_TYPE_ATTRIBUTE_SOURCE) = "eblif";
         bs_node.append_attribute(XML_PB_TYPE_ATTRIBUTE_CONTENT) = ms_param.c_str();
         bs_node.append_attribute(XML_PB_TYPE_ATTRIBUTE_BITSTREAM_OFFSET) =
-          std::to_string(pmtv.mode_select_offset(ms_param, ms_param_key)).c_str();
+          std::to_string(pmtv.non_mode_select_offset(ms_param, ms_param_key)).c_str();
       }
     }
   }

@@ -57,25 +57,25 @@
     </qorso>
   </flow_settings>
   <builtin_corner_map>
-<pdk name="sky130" default="tt_025C_1v80">
-  <corner name="ff_100C_1v95">
-    <sclib>ff_100C_1v95</sclib>
-    <spef>cn_25C</spef>
-  </corner>
-   <corner name="ss_n40C_1v35">
-    <sclib>ss_n40C_1v35</sclib>
-    <spef>cn_25C</spef>
-  </corner>
-  <corner name="tt_025C_1v80">
-    <sclib>tt_025C_1v80</sclib>
-    <spef>cn_25C</spef>
-  </corner>
-</pdk>
+    <pdk name="sky130" default="tt_025C_1v80">
+      <corner name="ff_100C_1v95">
+        <sclib>ff_100C_1v95</sclib>
+        <spef>cn_25C</spef>
+      </corner>
+       <corner name="ss_n40C_1v35">
+        <sclib>ss_n40C_1v35</sclib>
+        <spef>cn_25C</spef>
+      </corner>
+      <corner name="tt_025C_1v80">
+        <sclib>tt_025C_1v80</sclib>
+        <spef>cn_25C</spef>
+      </corner>
+    </pdk>
   </builtin_corner_map>
   <arch_template route_chan_width="64">
     <arch_generator>
-      <file type="build">${ROOT_PATH}/build/etc/device/MOSOFA/utils/sofa_hd_arch_tmpl_gen</file>
-      <file type="install">${ROOT_PATH}/etc/arch_gen/sofa_hd_arch_tmpl_gen</file>
+      <file type="build">${ROOT_PATH}/build/etc/device/MOSOFA/arch_gen/mosofa_arch_tmpl_gen</file>
+      <file type="install">${ROOT_PATH}/etc/arch_gen/mosofa_arch_tmpl_gen</file>
     </arch_generator>
     <io_settings>
       <num_io_per_tile name="NUM_LEFT_PI_PER_TILE" type="input" side="left" msb="MSB_LEFT_PI_PER_TILE"/>
@@ -100,13 +100,11 @@
     <openfpga_error_conf>${ROOT_PATH}/etc/device/MOSOFA/flow_conf/log_error_keywords.xml</openfpga_error_conf>
     <openfpga_stats_conf>${ROOT_PATH}/etc/device/MOSOFA/flow_conf/openfpga_log_keywords.xml</openfpga_stats_conf>
     <!-- Only applicable to ultimate fabric -->
-    <arch_timing pdk_template="t22ulp" file_template="tt_25C_v0p9">
+    <arch_timing pdk_template="sky130" file_template="tt_025C_1v80">
       <pdk name="sky130">
-        <file type="tt_25C_v1p1">${ROOT_PATH}/etc/device/MOSOFA/arch/ultimate/sky130_timing/arch_timing_tt_25C_v1p1.yml</file>
-        <file type="tt_25C_v0p9">${ROOT_PATH}/etc/device/MOSOFA/arch/ultimate/sky130_timing/arch_timing_tt_25C_v0p9.yml</file>
-        <file type="tt_25C_v1p0">${ROOT_PATH}/etc/device/MOSOFA/arch/ultimate/sky130_timing/arch_timing_tt_25C_v1p0.yml</file>
-        <file type="ffg_25C_v1p1">${ROOT_PATH}/etc/device/MOSOFA/arch/ultimate/sky130_timing/arch_timing_ffg_25C_v1p1.yml</file>
-        <file type="ffg_ccs_25C_v1p1">${ROOT_PATH}/etc/device/MOSOFA/arch/ultimate/sky130_timing/arch_timing_ffg_ccs_25C_v1p1.yml</file>
+        <file type="tt_025C_1v80">${ROOT_PATH}/etc/device/MOSOFA/arch/ultimate/sky130_timing/arch_timing_tt_025C_1v80.yml</file>
+        <file type="ss_n40C_1v35">${ROOT_PATH}/etc/device/MOSOFA/arch/ultimate/sky130_timing/arch_timing_ss_n40C_1v35.yml</file>
+        <file type="ff_100C_1v95">${ROOT_PATH}/etc/device/MOSOFA/arch/ultimate/sky130_timing/arch_timing_ff_100C_1v95.yml</file>
       </pdk>
     </arch_timing>
     <dp>
@@ -125,13 +123,7 @@
     </ultimate>
     <netlist_flags>
       <pdk name="sky130">
-        <flag name="S40ULP_7T">1</flag>
-      </pdk>
-      <pdk name="t22ulp">
-        <flag name="T22ULP">1</flag>
-      </pdk>
-      <pdk name="s180bcd">
-        <flag name="S180BCD_6T">1</flag>
+        <flag name="SKY130">1</flag>
       </pdk>
     </netlist_flags>
     <ips>

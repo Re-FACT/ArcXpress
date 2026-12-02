@@ -167,6 +167,7 @@ static int add_ble3_pb_type(arcxpress::ArchGen& arch_gen, const bool& verbose) {
   std::string lut_pb = arch_gen.lut_primitive_pb_type_name(3);
   std::string phy_lut_pb = arch_gen.find_primitive_pb_type_name(FRAC_LUT4_ARITH_BLIF_MODEL);
   num_err += arch_gen.set_pb_type_physical_pb_type(lut_pb, phy_lut_pb) ? 0 : 1;
+  num_err += arch_gen.set_pb_type_mode_bits(lut_pb, std::string("01")) ? 0 : 1;
   num_err += arch_gen.set_pb_type_physical_pb_type_index_factor(lut_pb, "0.5") ? 0 : 1;
   num_err +=
     arch_gen.set_pb_type_physical_port_binding(lut_pb, "in", openfpga::BasicPort("in", 0, 2)) ? 0
@@ -185,7 +186,7 @@ static int add_ble3_pb_type(arcxpress::ArchGen& arch_gen, const bool& verbose) {
 
   /* TODO: Interconnect */
   openfpga::BasicPort des_in_port;
-  if (!arch_gen.find_pb_type_port(lut_pb, "in", des_in_port)) {
+  if (!arch_gen.find_pb_type_port(lut_pb, "in", des_in_port, true)) {
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }
   for (auto pin : des_in_port.pins()) {
@@ -197,7 +198,7 @@ static int add_ble3_pb_type(arcxpress::ArchGen& arch_gen, const bool& verbose) {
     }
   }
   openfpga::BasicPort des_ff_en_port;
-  if (!arch_gen.find_pb_type_port(ff_pb, "ff_en", des_ff_en_port)) {
+  if (!arch_gen.find_pb_type_port(ff_pb, "ff_en", des_ff_en_port, true)) {
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }
   for (auto ipb : arch_gen.child_pbs(pb_mode, ff_pb)) {
@@ -303,6 +304,7 @@ static int add_ale_pb_type(arcxpress::ArchGen& arch_gen, const bool& verbose) {
   std::string adder_pb = arch_gen.find_primitive_pb_type_name(ADDER_BLIF_MODEL);
   std::string phy_adder_pb = arch_gen.find_primitive_pb_type_name(PHYSICAL_ADDER_BLIF_MODEL);
   num_err += arch_gen.set_pb_type_physical_pb_type(adder_pb, phy_adder_pb) ? 0 : 1;
+  num_err += arch_gen.set_pb_type_mode_bits(adder_pb, std::string("11")) ? 0 : 1;
 
   /* Add child pbs */
   num_err += arch_gen.add_pb_type_to_mode(pb_mode, adder_pb, 1) ? 0 : 1;
@@ -352,10 +354,10 @@ static int add_ale_pb_type(arcxpress::ArchGen& arch_gen, const bool& verbose) {
   for (auto ipb : arch_gen.child_pbs(pb_mode, adder_pb)) {
     arcxpress::ArchGen::EdgePort des_edge_port = {adder_pb, ipb, des_cin_port};
     num_err += arch_gen.add_in2in_edge(pb_mode, cin_port, des_edge_port) ? 0 : 1;
-    num_err +=
-      arch_gen.set_in2in_edge_pack_pattern(pb_mode, cin_port, des_edge_port, std::string("chain"))
-        ? 0
-        : 1;
+    num_err += arch_gen.set_in2in_edge_pack_pattern(pb_mode, cin_port, des_edge_port,
+                                                    std::string("cin_chain"))
+                 ? 0
+                 : 1;
   }
 
   openfpga::BasicPort src_sumout_port;
@@ -386,7 +388,7 @@ static int add_ale_pb_type(arcxpress::ArchGen& arch_gen, const bool& verbose) {
     arcxpress::ArchGen::EdgePort src_edge_port = {adder_pb, ipb, src_cout_port};
     num_err += arch_gen.add_out2out_edge(pb_mode, src_edge_port, cout_port) ? 0 : 1;
     num_err += arch_gen.set_out2out_edge_pack_pattern(pb_mode, src_edge_port, cout_port,
-                                                      std::string("chain"))
+                                                      std::string("cin_chain"))
                  ? 0
                  : 1;
   }
@@ -537,9 +539,10 @@ static int add_ble4_pb_type(arcxpress::ArchGen& arch_gen, const bool& verbose) {
   std::string lut_pb = arch_gen.lut_primitive_pb_type_name(4);
   std::string phy_lut_pb = arch_gen.find_primitive_pb_type_name(FRAC_LUT4_ARITH_BLIF_MODEL);
   num_err += arch_gen.set_pb_type_physical_pb_type(lut_pb, phy_lut_pb) ? 0 : 1;
-  /* TODO: Bind physical ports */
+  num_err += arch_gen.set_pb_type_mode_bits(lut_pb, std::string("00")) ? 0 : 1;
+  /* TODO: Bind physical ports using lut sizes from other data structure */
   num_err +=
-    arch_gen.set_pb_type_physical_port_binding(lut_pb, "in", openfpga::BasicPort("in", 0, 4)) ? 0
+    arch_gen.set_pb_type_physical_port_binding(lut_pb, "in", openfpga::BasicPort("in", 0, 3)) ? 0
                                                                                               : 1;
   num_err +=
     arch_gen.set_pb_type_physical_port_binding(lut_pb, "out", openfpga::BasicPort("lut4_out", 0, 0))
@@ -659,7 +662,7 @@ static int assemble_fle_complex_block_physical_mode(arcxpress::ArchGen& arch_gen
   /* in -> in */
   openfpga::BasicPort src_in_port("in", 4);
   openfpga::BasicPort des_in_port;
-  if (!arch_gen.find_pb_type_port(frac_logic_pb, "in", des_in_port)) {
+  if (!arch_gen.find_pb_type_port(frac_logic_pb, "in", des_in_port, true)) {
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }
   for (auto pin : des_in_port.pins()) {
@@ -673,7 +676,7 @@ static int assemble_fle_complex_block_physical_mode(arcxpress::ArchGen& arch_gen
   /* cin -> cin */
   openfpga::BasicPort src_cin_port("cin", 1);
   openfpga::BasicPort des_cin_port;
-  if (!arch_gen.find_pb_type_port(frac_logic_pb, "cin", des_cin_port)) {
+  if (!arch_gen.find_pb_type_port(frac_logic_pb, "cin", des_cin_port, true)) {
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }
   for (auto ipb : arch_gen.child_pbs(fabric_mode, frac_logic_pb)) {
@@ -683,7 +686,7 @@ static int assemble_fle_complex_block_physical_mode(arcxpress::ArchGen& arch_gen
   /* cout -> cout */
   openfpga::BasicPort des_cout_port("cout", 1);
   openfpga::BasicPort src_cout_port;
-  if (!arch_gen.find_pb_type_port(frac_logic_pb, "cout", src_cout_port)) {
+  if (!arch_gen.find_pb_type_port(frac_logic_pb, "cout", src_cout_port, true)) {
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }
   for (auto ipb : arch_gen.child_pbs(fabric_mode, frac_logic_pb)) {
@@ -693,7 +696,7 @@ static int assemble_fle_complex_block_physical_mode(arcxpress::ArchGen& arch_gen
   /* clk -> clk */
   openfpga::BasicPort src_ck_port("clk", 1);
   openfpga::BasicPort des_ck_port;
-  if (!arch_gen.find_pb_type_port(ff_pb, "C", des_ck_port)) {
+  if (!arch_gen.find_pb_type_port(ff_pb, "C", des_ck_port, true)) {
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }
   for (auto ipb : arch_gen.child_pbs(fabric_mode, ff_pb)) {
@@ -701,9 +704,9 @@ static int assemble_fle_complex_block_physical_mode(arcxpress::ArchGen& arch_gen
     num_err += arch_gen.add_in2in_edge(fabric_mode, src_ck_port, des_edge_port) ? 0 : 1;
   }
   /* ff_en -> ff_en */
-  openfpga::BasicPort src_ff_en_port("clk", 1);
+  openfpga::BasicPort src_ff_en_port("ff_en", 1);
   openfpga::BasicPort des_ff_en_port;
-  if (!arch_gen.find_pb_type_port(ff_pb, "ff_en", des_ff_en_port)) {
+  if (!arch_gen.find_pb_type_port(ff_pb, "EN", des_ff_en_port, true)) {
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }
   for (auto ipb : arch_gen.child_pbs(fabric_mode, ff_pb)) {
@@ -713,7 +716,7 @@ static int assemble_fle_complex_block_physical_mode(arcxpress::ArchGen& arch_gen
   /* reset -> reset */
   openfpga::BasicPort src_rst_port("reset", 1);
   openfpga::BasicPort des_rst_port;
-  if (!arch_gen.find_pb_type_port(ff_pb, "R", des_rst_port)) {
+  if (!arch_gen.find_pb_type_port(ff_pb, "R", des_rst_port, true)) {
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }
   for (auto ipb : arch_gen.child_pbs(fabric_mode, ff_pb)) {
@@ -732,7 +735,7 @@ static int assemble_fle_complex_block_physical_mode(arcxpress::ArchGen& arch_gen
       arch_gen.add_internal_edge(fabric_mode, src_edge_port, des_edge_port, edge_delay) ? 0 : 1;
   }
   {
-    openfpga::BasicPort src_regin_port("regin", 0, 0);
+    openfpga::BasicPort src_regin_port("reg_in", 0, 0);
     openfpga::BasicPort des_d_port("D", 0, 0);
     arcxpress::ArchGen::EdgePort des_edge_port = {ff_pb, 0, des_d_port};
     arcxpress::ArchGen::EdgeDelay edge_delay = {"${REGIN_TO_FF_D_DELAY}", "0"};
@@ -753,7 +756,7 @@ static int assemble_fle_complex_block_physical_mode(arcxpress::ArchGen& arch_gen
   /* ff[1].reg_out -> reg_out */
   openfpga::BasicPort des_regout_port("reg_out", 1);
   openfpga::BasicPort src_regout_port;
-  if (!arch_gen.find_pb_type_port(ff_pb, "reg_out", src_regout_port)) {
+  if (!arch_gen.find_pb_type_port(ff_pb, "Q", src_regout_port)) {
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }
   {
@@ -906,11 +909,13 @@ static int assemble_fle_complex_block_operating_mode_arith(arcxpress::ArchGen& a
     if (!arch_gen.find_pb_type_port(ale_pb, "out", src_out_port)) {
       return openfpga::CMD_EXEC_FATAL_ERROR;
     }
-    openfpga::BasicPort des_out_port(src_out_port.get_name(), 1, 1);
-
-    for (auto ipb : arch_gen.child_pbs(pb_mode, ale_pb)) {
-      arcxpress::ArchGen::EdgePort src_edge_port = {ale_pb, ipb, src_out_port};
-      num_err += arch_gen.add_out2out_edge(pb_mode, src_edge_port, des_out_port) ? 0 : 1;
+    for (auto pin : src_out_port.pins()) {
+      openfpga::BasicPort src_out_pin(src_out_port.get_name(), pin, pin);
+      openfpga::BasicPort des_out_pin(src_out_port.get_name(), pin, pin);
+      for (auto ipb : arch_gen.child_pbs(pb_mode, ale_pb)) {
+        arcxpress::ArchGen::EdgePort src_edge_pin = {ale_pb, ipb, src_out_pin};
+        num_err += arch_gen.add_out2out_edge(pb_mode, src_edge_pin, des_out_pin) ? 0 : 1;
+      }
     }
   }
 
@@ -964,9 +969,10 @@ static int add_sreg_pb_type(arcxpress::ArchGen& arch_gen, const bool& verbose) {
   std::string lut_pb = arch_gen.lut_primitive_pb_type_name(4);
   std::string phy_lut_pb = arch_gen.find_primitive_pb_type_name(FRAC_LUT4_ARITH_BLIF_MODEL);
   num_err += arch_gen.set_pb_type_physical_pb_type(lut_pb, phy_lut_pb) ? 0 : 1;
+  num_err += arch_gen.set_pb_type_mode_bits(lut_pb, std::string("00")) ? 0 : 1;
   /* TODO: Bind physical ports */
   num_err +=
-    arch_gen.set_pb_type_physical_port_binding(lut_pb, "in", openfpga::BasicPort("in", 0, 4)) ? 0
+    arch_gen.set_pb_type_physical_port_binding(lut_pb, "in", openfpga::BasicPort("in", 0, 3)) ? 0
                                                                                               : 1;
   num_err +=
     arch_gen.set_pb_type_physical_port_binding(lut_pb, "out", openfpga::BasicPort("lut4_out", 0, 0))
@@ -1024,13 +1030,13 @@ static int add_sreg_pb_type(arcxpress::ArchGen& arch_gen, const bool& verbose) {
   {
     arcxpress::ArchGen::EdgePort des_edge_port = {ff_pb, 0, des_d_port};
     num_err += arch_gen.add_in2in_edge(pb_mode, reg_in_port, des_edge_port) ? 0 : 1;
-    num_err += arch_gen.set_in2in_edge_pack_pattern(pb_mode, reg_in_port, des_edge_port,
-                                                    std::string("reg_in_chain"))
-                 ? 0
-                 : 1;
+    //    num_err += arch_gen.set_in2in_edge_pack_pattern(pb_mode, reg_in_port, des_edge_port,
+    //                                                    std::string("reg_in_chain"))
+    //                 ? 0
+    //                 : 1;
   }
   openfpga::BasicPort src_lut4_o_port;
-  if (!arch_gen.find_pb_type_port(sreg_pb, "lut4_out", src_lut4_o_port)) {
+  if (!arch_gen.find_pb_type_port(lut_pb, "out", src_lut4_o_port)) {
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }
   {
@@ -1047,19 +1053,19 @@ static int add_sreg_pb_type(arcxpress::ArchGen& arch_gen, const bool& verbose) {
     arcxpress::ArchGen::EdgePort src_edge_port = {ff_pb, 0, src_q_port};
     arcxpress::ArchGen::EdgePort des_edge_port = {ff_pb, 1, des_d_port};
     num_err += arch_gen.add_internal_edge(pb_mode, src_edge_port, des_edge_port) ? 0 : 1;
-    num_err += arch_gen.set_internal_edge_pack_pattern(pb_mode, src_edge_port, des_edge_port,
-                                                       std::string("reg_in_chain"))
-                 ? 0
-                 : 1;
+    //    num_err += arch_gen.set_internal_edge_pack_pattern(pb_mode, src_edge_port, des_edge_port,
+    //                                                       std::string("reg_in_chain"))
+    //                 ? 0
+    //                 : 1;
   }
   /* ff[1].Q -> sreg_le.reg_out[0] */
   {
     arcxpress::ArchGen::EdgePort src_edge_port = {ff_pb, 1, src_q_port};
     num_err += arch_gen.add_out2out_edge(pb_mode, src_edge_port, reg_out_port) ? 0 : 1;
-    num_err += arch_gen.set_out2out_edge_pack_pattern(pb_mode, src_edge_port, reg_out_port,
-                                                      std::string("reg_in_chain"))
-                 ? 0
-                 : 1;
+    //    num_err += arch_gen.set_out2out_edge_pack_pattern(pb_mode, src_edge_port, reg_out_port,
+    //                                                      std::string("reg_in_chain"))
+    //                 ? 0
+    //                 : 1;
   }
   /* ff[0].Q     -> MUX -> sreg_le.out[0]
    * lut4[0].out ->
@@ -1123,10 +1129,11 @@ static int assemble_fle_complex_block_operating_mode_shift_reg(arcxpress::ArchGe
       arcxpress::ArchGen::EdgePort des_edge_port = {sreg_pb, ipb, des_regin_port};
       num_err += arch_gen.add_in2in_edge(pb_mode, des_regin_port, des_edge_port) ? 0 : 1;
       // TODO: cin_chain should be generated from a function
-      num_err += arch_gen.set_in2in_edge_pack_pattern(pb_mode, des_regin_port, des_edge_port,
-                                                      std::string("reg_in_chain"))
-                   ? 0
-                   : 1;
+      //      num_err += arch_gen.set_in2in_edge_pack_pattern(pb_mode, des_regin_port,
+      //      des_edge_port,
+      //                                                      std::string("reg_in_chain"))
+      //                   ? 0
+      //                   : 1;
     }
   }
   {
@@ -1138,10 +1145,11 @@ static int assemble_fle_complex_block_operating_mode_shift_reg(arcxpress::ArchGe
       arcxpress::ArchGen::EdgePort src_edge_port = {sreg_pb, ipb, src_regout_port};
       num_err += arch_gen.add_out2out_edge(pb_mode, src_edge_port, src_regout_port) ? 0 : 1;
       // TODO: cin_chain should be generated from a function
-      num_err += arch_gen.set_out2out_edge_pack_pattern(pb_mode, src_edge_port, src_regout_port,
-                                                        std::string("reg_in_chain"))
-                   ? 0
-                   : 1;
+      //      num_err += arch_gen.set_out2out_edge_pack_pattern(pb_mode, src_edge_port,
+      //      src_regout_port,
+      //                                                        std::string("reg_in_chain"))
+      //                   ? 0
+      //                   : 1;
     }
   }
   {
@@ -1263,9 +1271,10 @@ int assemble_clb_complex_block(arcxpress::ArchGen& arch_gen, const ArchPlanner& 
     }
   }
   /* Carry chain, shift register chain and scan-chain */
-  std::map<std::string, std::string> chain_port_pairs = {{"cin", "cout"}, {"reg_in", "reg_out"}};
+  // std::map<std::string, std::string> chain_port_pairs = {{"cin", "cout"}, {"reg_in", "reg_out"}};
+  std::map<std::string, std::string> chain_port_pairs = {{"cin", "cout"}};
   for (const auto& [iport, oport] : chain_port_pairs) {
-    std::string pack_pattern_name = iport + std::string("chain");
+    std::string pack_pattern_name = iport + std::string("_chain");
     {
       openfpga::BasicPort src_port(iport, 0, 0);
       openfpga::BasicPort des_port(iport, 0, 0);

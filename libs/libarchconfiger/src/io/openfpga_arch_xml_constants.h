@@ -65,6 +65,8 @@ constexpr const char* XML_OPENFPGA_ARCH_CIRCUIT_MODEL_PORT_ATTR_SIZE = "size";
 constexpr const char* XML_OPENFPGA_ARCH_CIRCUIT_MODEL_PORT_ATTR_MODE_SELECT = "mode_select";
 constexpr const char* XML_OPENFPGA_ARCH_CIRCUIT_MODEL_PORT_ATTR_CIRCUIT_MODEL_NAME =
   "circuit_model_name";
+constexpr const char* XML_OPENFPGA_ARCH_CIRCUIT_MODEL_PORT_ATTR_IS_HARDEN_LUT_PORT =
+  "is_harden_lut_port";
 constexpr const char* XML_OPENFPGA_ARCH_CIRCUIT_MODEL_PORT_ATTR_DEFAULT_VAL = "default_val";
 constexpr const char* XML_OPENFPGA_ARCH_CIRCUIT_MODEL_PORT_ATTR_IS_GLOBAL = "is_global";
 constexpr const char* XML_OPENFPGA_ARCH_CIRCUIT_MODEL_PORT_ATTR_IS_IO = "is_io";

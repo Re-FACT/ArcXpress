@@ -25,13 +25,36 @@ VprArchPrimitive::e_model_type VprArchPrimitive::circuit_model_type() const {
   return circuit_model_type_;
 }
 
+size_t VprArchPrimitive::vpr_model_num_input_ports() const {
+  size_t ret = 0;
+  for (size_t iport = 0; iport < input_ports_.size(); iport++) {
+    if (!input_only_in_circuit_model_[iport]) {
+      ret++;
+    }
+  }
+  return ret;
+}
+
+size_t VprArchPrimitive::vpr_model_num_output_ports() const {
+  size_t ret = 0;
+  for (size_t iport = 0; iport < output_ports_.size(); iport++) {
+    if (!output_only_in_circuit_model_[iport]) {
+      ret++;
+    }
+  }
+  return ret;
+}
+
 int VprArchPrimitive::vpr_model_xml_node(pugi::xml_node& models_node) const {
   pugi::xml_node model_node = models_node.append_child(XML_VPR_ARCH_MODELS_MODEL_NODE_NAME);
   model_node.append_attribute(XML_VPR_ARCH_MODELS_MODEL_ATTR_NAME) = blif_model_.c_str();
-  if (!input_ports_.empty()) {
+  if (vpr_model_num_input_ports() > 0) {
     pugi::xml_node i_port_node =
       model_node.append_child(XML_VPR_ARCH_MODELS_MODEL_INPUT_PORTS_NODE_NAME);
     for (size_t iport = 0; iport < input_ports_.size(); iport++) {
+      if (input_only_in_circuit_model_[iport]) {
+        continue;
+      }
       pugi::xml_node curr_port_node =
         i_port_node.append_child(XML_VPR_ARCH_MODELS_MODEL_PORT_NODE_NAME);
       curr_port_node.append_attribute(XML_VPR_ARCH_MODELS_MODEL_PORT_ATTR_NAME) =
@@ -54,10 +77,13 @@ int VprArchPrimitive::vpr_model_xml_node(pugi::xml_node& models_node) const {
       }
     }
   }
-  if (!output_ports_.empty()) {
+  if (vpr_model_num_output_ports() > 0) {
     pugi::xml_node o_port_node =
       model_node.append_child(XML_VPR_ARCH_MODELS_MODEL_OUTPUT_PORTS_NODE_NAME);
     for (size_t iport = 0; iport < output_ports_.size(); iport++) {
+      if (output_only_in_circuit_model_[iport]) {
+        continue;
+      }
       pugi::xml_node curr_port_node =
         o_port_node.append_child(XML_VPR_ARCH_MODELS_MODEL_PORT_NODE_NAME);
       curr_port_node.append_attribute(XML_VPR_ARCH_MODELS_MODEL_PORT_ATTR_NAME) =
@@ -101,6 +127,7 @@ bool VprArchPrimitive::add_input_port(const std::string& name, const size_t& wid
   input_ports_.push_back(name);
   input_lib_ports_.push_back(name);
   input_port_width_.push_back(width);
+  input_is_lut_input_.push_back(false);
   input_is_clock_.push_back(is_clock);
   input_comb_sink_ports_.emplace_back();
   input_seq_src_ports_.push_back(-1);
@@ -368,8 +395,10 @@ std::vector<std::string> VprArchPrimitive::pb_type_names() const {
   return ret;
 }
 
-std::string VprArchPrimitive::pb_type_name(const std::string& tag) const {
-  check_valid_mode_bit_tag(tag);
+std::string VprArchPrimitive::pb_type_name(const std::string& tag, const bool& strict_check) const {
+  if (strict_check) {
+    check_valid_mode_bit_tag(tag);
+  }
   return tag + std::string("_") + name_;
 }
 
@@ -519,19 +548,51 @@ std::string VprArchPrimitive::mode_select_parameter_key(
   if (mode_bit_tag2keys_.empty()) {
     return DEFAULT_MODE_SELECT_PARAMETER_KEY_;
   }
-  if (mode_bits_.empty()) {
+  if (mode_bits_.empty() && mode_select_offsets_.empty() && non_mode_select_offsets_.empty()) {
     return DEFAULT_MODE_SELECT_PARAMETER_KEY_;
   }
   std::string matched_tag;
-  for (auto pair : mode_bits_) {
-    if (curr_pb_type_name == pb_type_name(pair.first)) {
-      matched_tag = pair.first;
-      break;
+  /* Some mode-select require overload from external source, e.g., eblif, therefore, mode bits are
+   * not provided. Search for mode-select parameters for a match instead */
+  if (!mode_bits_.empty()) {
+    for (auto pair : mode_bits_) {
+      if (curr_pb_type_name == pb_type_name(pair.first)) {
+        matched_tag = pair.first;
+        break;
+      }
+    }
+  } else {
+    for (auto pair : mode_select_offsets_) {
+      auto curr_result = pair.second.find(curr_pb_type_name);
+      if (curr_result != pair.second.end()) {
+        matched_tag = curr_result->first;
+        break;
+      }
+    }
+    if (matched_tag.empty()) {
+      for (auto pair : non_mode_select_offsets_) {
+        auto curr_result = pair.second.find(curr_pb_type_name);
+        if (curr_result != pair.second.end()) {
+          matched_tag = curr_result->first;
+          break;
+        }
+      }
     }
   }
   if (matched_tag.empty()) {
     VTR_LOG_ERROR("The mode bit tag that matches pb_type '%s' does not exist for primitive '%s'!\n",
                   curr_pb_type_name.c_str(), name().c_str());
+    exit(openfpga::CMD_EXEC_FATAL_ERROR);
+  }
+  auto result = mode_bit_tag2keys_.find(matched_tag);
+  if (result == mode_bit_tag2keys_.end()) {
+    VTR_LOG_ERROR(
+      "The mode bit tag %s' that matches pb_type '%s' does not exist for primitive '%s'!\n",
+      matched_tag.c_str(), curr_pb_type_name.c_str(), name().c_str());
+    VTR_LOG_ERROR("Valid tags are \n");
+    for (auto curr_pair : mode_bit_tag2keys_) {
+      VTR_LOG_ERROR("\t%s -> %s\n", curr_pair.first.c_str(), curr_pair.second.c_str());
+    }
     exit(openfpga::CMD_EXEC_FATAL_ERROR);
   }
   return mode_bit_tag2keys_.at(matched_tag);
@@ -685,6 +746,20 @@ bool VprArchPrimitive::is_port_io(const PortId& port_id) const {
   return false;
 }
 
+bool VprArchPrimitive::input_port_is_lut_input(const PortId& port_id) const {
+  if (size_t(port_id) < input_ports_.size()) {
+    return input_is_lut_input_[size_t(port_id)];
+  } else {
+    VTR_LOG_ERROR(
+      "LUT input attribute is only accessible for input port but provided is an output port whose "
+      "id is "
+      "'%lu' for primitive '%s' (blif_model: '%s')!\n",
+      size_t(port_id), name_.c_str(), blif_model_.c_str());
+    exit(openfpga::CMD_EXEC_FATAL_ERROR);
+  }
+  return false;
+}
+
 size_t VprArchPrimitive::input_port_default_value(const PortId& port_id) const {
   if (size_t(port_id) < input_ports_.size()) {
     return input_default_val_[size_t(port_id)];
@@ -704,13 +779,29 @@ size_t VprArchPrimitive::lut_input_size() const {
     VTR_LOG_ERROR("The primitive is not a LUT!\n");
     exit(openfpga::CMD_EXEC_FATAL_ERROR);
   }
-  /* Expect only 1 input */
-  if (input_ports_.size() != 1) {
-    VTR_LOG_ERROR("Expect only 1 input port for the LUT model '%s' (blif_model: '%s')!\n",
-                  name_.c_str(), blif_model_.c_str());
+  /* Find the lut input */
+  size_t lut_size = 0;
+  size_t found_matched_ports = 0;
+  for (size_t iport = 0; iport < input_ports_.size(); ++iport) {
+    if (input_is_lut_input_[iport]) {
+      lut_size = input_port_width_[iport];
+      found_matched_ports++;
+    }
+  }
+  if (lut_size == 0) {
+    VTR_LOG_ERROR(
+      "Invalid input size (= 0) for the LUT model '%s' (blif_model: '%s'). Expect to be at least "
+      "1!\n",
+      name_.c_str(), blif_model_.c_str());
     exit(openfpga::CMD_EXEC_FATAL_ERROR);
   }
-  return input_port_width_[0];
+  if (found_matched_ports != 1) {
+    VTR_LOG_ERROR(
+      "Expect 1 valid input port for the LUT model '%s' (blif_model: '%s'). But found %d\n",
+      name_.c_str(), blif_model_.c_str(), found_matched_ports);
+    exit(openfpga::CMD_EXEC_FATAL_ERROR);
+  }
+  return lut_size;
 }
 
 size_t VprArchPrimitive::num_srams() const { return std::pow(2, lut_input_size()); }
@@ -830,10 +921,15 @@ int VprArchPrimitive::openfpga_circuit_model_xml_node_frac_lut(
       circuit_port(curr_port).get_name().c_str();
     port_node.append_attribute(XML_OPENFPGA_ARCH_CIRCUIT_MODEL_PORT_ATTR_SIZE) =
       std::to_string(circuit_port(curr_port).get_width()).c_str();
-    port_node.append_attribute(XML_OPENFPGA_ARCH_CIRCUIT_MODEL_PORT_ATTR_TRI_STATE_MAP) =
-      tri_state_map(curr_port).c_str();
-    port_node.append_attribute(XML_OPENFPGA_ARCH_CIRCUIT_MODEL_PORT_ATTR_CIRCUIT_MODEL_NAME) =
-      "OR2_HVT_WRAPPER";
+    if (input_port_is_lut_input(curr_port)) {
+      port_node.append_attribute(XML_OPENFPGA_ARCH_CIRCUIT_MODEL_PORT_ATTR_TRI_STATE_MAP) =
+        tri_state_map(curr_port).c_str();
+      port_node.append_attribute(XML_OPENFPGA_ARCH_CIRCUIT_MODEL_PORT_ATTR_CIRCUIT_MODEL_NAME) =
+        "OR2_HVT_WRAPPER";
+    } else {
+      port_node.append_attribute(XML_OPENFPGA_ARCH_CIRCUIT_MODEL_PORT_ATTR_IS_HARDEN_LUT_PORT) =
+        "true";
+    }
   }
   for (auto curr_port : output_circuit_ports()) { /* Port */
     pugi::xml_node port_node =
@@ -846,10 +942,16 @@ int VprArchPrimitive::openfpga_circuit_model_xml_node_frac_lut(
       circuit_port(curr_port).get_name().c_str();
     port_node.append_attribute(XML_OPENFPGA_ARCH_CIRCUIT_MODEL_PORT_ATTR_SIZE) =
       std::to_string(circuit_port(curr_port).get_width()).c_str();
-    port_node.append_attribute(XML_OPENFPGA_ARCH_CIRCUIT_MODEL_PORT_ATTR_LUT_FRAC_LEVEL) =
-      std::to_string(output_port_frac_level(curr_port)).c_str();
-    port_node.append_attribute(XML_OPENFPGA_ARCH_CIRCUIT_MODEL_PORT_ATTR_LUT_OUTPUT_MASK) =
-      port_output_mask(curr_port).c_str();
+    /* Only regular lut output has the attributes. Other outputs like couts do not */
+    if (output_port_frac_level(curr_port) > 0) {
+      port_node.append_attribute(XML_OPENFPGA_ARCH_CIRCUIT_MODEL_PORT_ATTR_LUT_FRAC_LEVEL) =
+        std::to_string(output_port_frac_level(curr_port)).c_str();
+      port_node.append_attribute(XML_OPENFPGA_ARCH_CIRCUIT_MODEL_PORT_ATTR_LUT_OUTPUT_MASK) =
+        port_output_mask(curr_port).c_str();
+    } else {
+      port_node.append_attribute(XML_OPENFPGA_ARCH_CIRCUIT_MODEL_PORT_ATTR_IS_HARDEN_LUT_PORT) =
+        "true";
+    }
   }
   { /* Port */
     pugi::xml_node port_node =
@@ -998,6 +1100,18 @@ bool VprArchPrimitive::set_circuit_model(const std::string& val) {
 
 bool VprArchPrimitive::set_circuit_model_type(const e_model_type& val) {
   circuit_model_type_ = val;
+  return true;
+}
+
+bool VprArchPrimitive::set_input_port_lut_input(const std::string& name, const bool& val) {
+  auto result_i = input_name2ids_.find(name);
+  if (result_i == input_name2ids_.end()) {
+    VTR_LOG_ERROR("The input port '%s' is not yet defined!\n", name.c_str());
+    return false;
+  }
+  size_t port_id = result_i->second;
+  input_is_lut_input_[port_id] = val;
+
   return true;
 }
 

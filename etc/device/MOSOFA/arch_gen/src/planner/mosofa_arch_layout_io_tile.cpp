@@ -36,11 +36,29 @@ static int add_io_tile_to_vpr_arch_layout(arcxpress::VprArchLayout& va_layout,
                ? 0
                : 1;
   e_side pi_pin_side = SideManager(io_side).get_opposite();
+  // Currently all the global signal should access from the right side of I/Os. However, at the
+  // right side of eFPGA, the access point should be adjusted to the left side
+  e_side pi_gclk_pin_side = RIGHT;
+  if (io_side == RIGHT) {
+    pi_gclk_pin_side = LEFT;
+  }
   for (size_t ipi = 0; ipi < num_pi; ++ipi) {
     num_err +=
-      va_layout.add_subtile_pin_location(tile_name, subtile_pi_name, ipi, "inpad", 0, pi_pin_side)
+      va_layout.add_subtile_pin_location(tile_name, subtile_pi_name, ipi, "a2f_o", 0, pi_pin_side)
         ? 0
         : 1;
+    num_err +=
+      va_layout.add_subtile_pin_location(tile_name, subtile_pi_name, ipi, "ff_en", 0, pi_pin_side)
+        ? 0
+        : 1;
+    num_err += va_layout.add_subtile_pin_location(tile_name, subtile_pi_name, ipi, "clk", 0,
+                                                  pi_gclk_pin_side)
+                 ? 0
+                 : 1;
+    num_err += va_layout.add_subtile_pin_location(tile_name, subtile_pi_name, ipi, "reset", 0,
+                                                  pi_gclk_pin_side)
+                 ? 0
+                 : 1;
   }
 
   std::string subtile_po_name = gen_po_subtile_name(io_side);
@@ -52,11 +70,29 @@ static int add_io_tile_to_vpr_arch_layout(arcxpress::VprArchLayout& va_layout,
                ? 0
                : 1;
   e_side po_pin_side = SideManager(io_side).get_opposite();
+  // Currently all the global signal should access from the right side of I/Os. However, at the
+  // right side of eFPGA, the access point should be adjusted to the left side
+  e_side po_gclk_pin_side = RIGHT;
+  if (io_side == RIGHT) {
+    po_gclk_pin_side = LEFT;
+  }
   for (size_t ipo = 0; ipo < num_po; ++ipo) {
     num_err +=
-      va_layout.add_subtile_pin_location(tile_name, subtile_po_name, ipo, "outpad", 0, po_pin_side)
+      va_layout.add_subtile_pin_location(tile_name, subtile_po_name, ipo, "f2a_i", 0, po_pin_side)
         ? 0
         : 1;
+    num_err +=
+      va_layout.add_subtile_pin_location(tile_name, subtile_po_name, ipo, "ff_en", 0, po_pin_side)
+        ? 0
+        : 1;
+    num_err += va_layout.add_subtile_pin_location(tile_name, subtile_po_name, ipo, "clk", 0,
+                                                  po_gclk_pin_side)
+                 ? 0
+                 : 1;
+    num_err += va_layout.add_subtile_pin_location(tile_name, subtile_po_name, ipo, "reset", 0,
+                                                  po_gclk_pin_side)
+                 ? 0
+                 : 1;
   }
 
   return num_err ? openfpga::CMD_EXEC_FATAL_ERROR : openfpga::CMD_EXEC_SUCCESS;
@@ -66,10 +102,13 @@ int add_io_tiles_to_vpr_arch_layout(arcxpress::VprArchLayout& va_layout,
                                     const ArchPlanner& arch_plan) {
   int num_err = 0;
 
+  VTR_LOG("Adding pi_pb_type\n");
   num_err += add_pi_pb_type_to_vpr_arch_layout(va_layout);
+  VTR_LOG("Adding po_pb_type\n");
   num_err += add_po_pb_type_to_vpr_arch_layout(va_layout);
 
   for (e_side curr_side : TOTAL_2D_SIDES) {
+    VTR_LOG("Adding io tile\n");
     num_err += add_io_tile_to_vpr_arch_layout(va_layout, arch_plan, curr_side);
   }
 
