@@ -66,7 +66,8 @@ else()
       BUILD_COMMAND ${MAKE_EXECUTABLE}  python -j${CMAKE_JOB_POOL}
       INSTALL_COMMAND ""
   )
+  # Get shared library location
+  ExternalProject_Get_Property(PythonSharedExternal BINARY_DIR)
+  set(PYTHON_SHARED_LIB_DIR "${BINARY_DIR}")
 endif()
-# Get shared library location
-ExternalProject_Get_Property(PythonSharedExternal BINARY_DIR)
-set(PYTHON_SHARED_LIB_DIR "${BINARY_DIR}")
+
