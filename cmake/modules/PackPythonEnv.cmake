@@ -47,6 +47,7 @@ if(DEFINED ENV{MSYSTEM})
             $ENV{MINGW_PACKAGE_PREFIX}-python-pip
     VERBATIM)
   add_custom_target(PythonExternal DEPENDS "${PYTHON_EXEC}")
+  set(PYTHON_SHARED_INSTALL_DIR "${PYTHON_INSTALL_DIR}")
 else()
   ExternalProject_Add(
       PythonExternal

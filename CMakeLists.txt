@@ -349,22 +349,36 @@ if (BUILD_PYTHON_FROM_SOURCE)
       COMMAND ${PYTHON_RUN} -m pip install -r ${CMAKE_SOURCE_DIR}/requirements.txt --force-reinstall --target ${PYTHON_SITE_PACKAGE_DIR} --upgrade
       DEPENDS ${PYTHON_EXEC}
   )
-  add_dependencies(py_wheel_sitepackages install_python install_shared_python) # Ensure your main target depends on this
-  # Use install(DIRECTORY ...) to include the contents of the Python install dir
-  install(
-      DIRECTORY "${PYTHON_INSTALL_DIR}/"
-      DESTINATION "env/python3" # Installs to the root of the CPack package
-      COMPONENT python_package
-      USE_SOURCE_PERMISSIONS
-  )
-  # Install python shared library 
-  install(
-      DIRECTORY "${PYTHON_SHARED_LIB_DIR}/"
-      DESTINATION "env/python3/lib" # Installs to the root of the CPack package
-      COMPONENT python_package
-      PATTERN "*.so.*"
-      PATTERN "*.so"
-  )
+  if (DEFINED ENV{MSYSTEM})
+    add_dependencies(py_wheel_sitepackages install_python) # Ensure your main target depends on this
+  else()
+    add_dependencies(py_wheel_sitepackages install_python install_shared_python) # Ensure your main target depends on this
+  endif()
+  if (DEFINED ENV{MSYSTEM})
+    # Use install(DIRECTORY ...) to include the contents of the Python install dir
+    install(
+        DIRECTORY "${PYTHON_INSTALL_DIR}/"
+        DESTINATION "env/python3" # Installs to the root of the CPack package
+        COMPONENT python_package
+        USE_SOURCE_PERMISSIONS
+    )
+  else()
+    # Use install(DIRECTORY ...) to include the contents of the Python install dir
+    install(
+        DIRECTORY "${PYTHON_INSTALL_DIR}/"
+        DESTINATION "env/python3" # Installs to the root of the CPack package
+        COMPONENT python_package
+        USE_SOURCE_PERMISSIONS
+    )
+    # Install python shared library 
+    install(
+        DIRECTORY "${PYTHON_SHARED_LIB_DIR}/"
+        DESTINATION "env/python3/lib" # Installs to the root of the CPack package
+        COMPONENT python_package
+        PATTERN "*.so.*"
+        PATTERN "*.so"
+    )
+  endif()
 else()
   message(STATUS "Use a preinstalled python than the custom build from source")
 endif()
