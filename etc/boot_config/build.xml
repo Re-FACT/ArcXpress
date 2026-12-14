@@ -25,7 +25,7 @@
     <file type="netlist_makeup">${ROOT_PATH}/etc/utils/netlist_makeup/netlist_makeup.py</file>
     <file type="ccff_makeup">${ROOT_PATH}/etc/utils/netlist_makeup/ccff_makeup.py</file>
     <file type="netlist_synthesis">${ROOT_PATH}/etc/utils/Qsyn/scripts/run_qsyn_task.py</file>
-    <file type="frontend">${ROOT_PATH}/build/thirdparty/Yosuf/thirdparty/yosys/bin/yosys</file>
+    <file type="frontend">${ROOT_PATH}/build/thirdparty/Yosuf/thirdparty/yosys/yosys</file>
     <file type="frontend_cell_lib">${ROOT_PATH}/build/thirdparty/Yosuf/thirdparty/yosys/share/yosuf</file>
     <file type="qorso">${ROOT_PATH}/etc/utils/Qref/scripts/run_qref_task.py</file>
     <file type="bus_group_generator">${ROOT_PATH}/etc/utils/bus_group_gen/bus_group_gen.py</file>
