@@ -20,10 +20,11 @@ arch_eval:
       dummy: ""
     single_line_replaced_variables: 
       project_config_home: "[current_subtask_root]"
-  dep:
+  depend:
     - "arch_setup"
   pass_checks:
     - "[REQ_ROOT]/log_error_keywords.yaml"
+  expect_failure: false
 netlist_dev:
   enable: true # If set false, the subtask will not be added
   tool_under_test: ax_shell # Use the tool configuration file setting. Must be a valid entity name
@@ -33,7 +34,8 @@ netlist_dev:
       dummy: ""
     single_line_replaced_variables: 
       project_config_home: "[current_subtask_root]"
-  dep:
+  depend:
     - "arch_eval"
   pass_checks:
     - "[REQ_ROOT]/log_error_keywords.yaml"
+  expect_failure: false
