@@ -47,6 +47,7 @@ jobs:
           - name: "Build Compatibility (GCC, Windows Msys2)"
             cc: gcc
             cxx: g++
+            prefix: ucrt64
             os: UCRT64
     defaults:
       run:
@@ -56,6 +57,10 @@ jobs:
     env:
       CC: ${{ matrix.config.cc }}
       CXX: ${{ matrix.config.cxx }}
+      # Job level, so the ccache action and the compiler use the same directory
+      CCACHE_DIR: ${{ github.workspace }}/.ccache
+      CMAKE_C_COMPILER_LAUNCHER: ccache
+      CMAKE_CXX_COMPILER_LAUNCHER: ccache
     steps:
       - name: Setup MSYS2
         uses: msys2/setup-msys2@v2
@@ -67,6 +72,9 @@ jobs:
             wget
             git
             make
+          # The MSYS2 shell cannot see the ccache installed by ccache-action
+          pacboy: >-
+            ccache:p
 
       - name: Checkout repo
         uses: actions/checkout@v4
@@ -112,8 +120,6 @@ jobs:
 
       - name: Build
         shell: msys2 {0}
-        env:
-          CCACHE_DIR: ${{ github.workspace }}/.ccache
         run: |
           make compile BUILD_TYPE=$BUILD_TYPE -j${{ steps.cpu-cores.outputs.count}}
 
@@ -314,6 +320,7 @@ jobs:
     env:
       CC: ${{ matrix.config.cc }}
       CXX: ${{ matrix.config.cxx }}
+      CCACHE_DIR: ${{ github.workspace }}/.ccache
     steps:
       - name: Checkout repo
         uses: actions/checkout@v6
@@ -357,9 +364,9 @@ jobs:
       - name: ccache
         uses: hendrikmuhs/ccache-action@v1.2
         with:
-          key: ${{ runner.os }}-macos-${{ github.job }}-${{ matrix.config.prefix }}-${{ hashFiles('**/CMakeLists.txt', '**/Makefile') }}
+          key: ${{ runner.os }}-macos-${{ github.job }}-${{ matrix.config.os }}-${{ hashFiles('**/CMakeLists.txt', '**/Makefile') }}
           restore-keys: |
-            ${{ runner.os }}-macos-${{ github.job }}-${{ matrix.config.prefix }}-
+            ${{ runner.os }}-macos-${{ github.job }}-${{ matrix.config.os }}-
             ${{ runner.os }}-macos-${{ github.job }}-
 
       - name: Get number of CPU cores
@@ -367,8 +374,6 @@ jobs:
         id: cpu-cores
 
       - name: Build
-        env:
-          CCACHE_DIR: ${{ github.workspace }}/.ccache
         run: |
           make all BUILD_TYPE=$BUILD_TYPE CMAKE_FLAGS="${{ matrix.config.cmake_flags }}" -j${{ steps.cpu-cores.outputs.count}}
 
