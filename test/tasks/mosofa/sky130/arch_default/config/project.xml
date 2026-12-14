@@ -8,7 +8,7 @@
      - ${PROJ_PATH} represents the absolute path of the home directory of the project as defined by syntax 'path'
      - ${ROOT_PATH} represents the absolute path of Arkangel installed binaries
   -->
-<tapeout name="mosofa_example" family="mosofa" path="${PWD}/mosofa_example_tapeout">
+<tapeout name="mosofa_example" family="mosofa-h" path="${PWD}/mosofa_example_tapeout">
   <stamp>
     <author>Xifan Tang</author>
     <dates>
