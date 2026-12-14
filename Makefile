@@ -199,6 +199,13 @@ checkout_build:
 	@+${MAKE} checkout_build_submodule SUBMODULE=thirdparty/OpenFPGA
 	@+${MAKE} checkout_build_submodule SUBMODULE=thirdparty/Yosuf
 
+checkout_regtest:
+# Checkout the submodules required to build source codes
+	@+${MAKE} checkout_build_submodule SUBMODULE=etc/utils/Qver
+	@+${MAKE} checkout_build_submodule SUBMODULE=etc/utils/Qsyn
+	@+${MAKE} checkout_build_submodule SUBMODULE=etc/benchmarks/ubm
+	@+${MAKE} checkout_build_submodule SUBMODULE=test/ezreg
+
 prebuild:
 # Run cmake to generate Makefile under the build directory, before compilation
 	@mkdir -p ${BUILD_DIR}
