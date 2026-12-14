@@ -20,6 +20,7 @@ arch_eval:
       dummy: ""
     single_line_replaced_variables: 
       project_config_home: "[current_subtask_root]"
+      tt_corner_name: "tt_025C_1v80"
   depend:
     - "arch_setup"
   pass_checks:
