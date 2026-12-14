@@ -26,7 +26,7 @@ set_arch --fabric dp --type io_pin_table_naming_rules # Use default rather than 
 set_arch --fabric ultimate --type io_pin_table_naming_rules # Use default rather than a hand-crafted file
 ## Check architecture development status
 show_status --step arch #--verbosity 1
-save_tapeout --config_file ${PROJECT_CONFIG_HOME}/_work/project_arch_setup.xml
+save_tapeout --config_file ${PROJECT_CONFIG_HOME}/project_arch_setup.xml
 
 # Show a dashboard
 show_dashboard

@@ -1,5 +1,5 @@
 # load tapeout project
-load_tapeout --config_file ${PROJECT_CONFIG_HOME}/_work/project_arch_setup.xml
+load_tapeout --config_file ${PROJECT_CONFIG_HOME}/project_arch_setup.xml
 
 ## Check architecture development status
 show_status --step arch #--verbosity 1
@@ -16,7 +16,7 @@ analyze_qor --corner tt_25C_v1p0 --file qor_tt_25C_v1p0.rpt
 show_dashboard
 
 # Save tapeout project
-save_tapeout --config_file ${PROJECT_CONFIG_HOME}/_work/project_arch_eval.xml
+save_tapeout --config_file ${PROJECT_CONFIG_HOME}/project_arch_eval.xml
 
 # Finish and exit
 exit

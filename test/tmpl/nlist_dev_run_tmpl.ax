@@ -1,5 +1,5 @@
 # load tapeout project
-load_tapeout --config_file ${PROJECT_CONFIG_HOME}/_work/project_arch_eval.xml
+load_tapeout --config_file ${PROJECT_CONFIG_HOME}/project_arch_eval.xml
 
 ## Check architecture development status
 show_status --step netlist #--verbosity 1
@@ -18,7 +18,7 @@ coarse_floorplan --report_file ./reports/flrpln_result.csv
 show_dashboard
 
 # Save tapeout
-save_tapeout --config_file ${PROJECT_CONFIG_HOME}/_work/project_nlist_dev.xml
+save_tapeout --config_file ${PROJECT_CONFIG_HOME}/project_nlist_dev.xml
 
 # Finish and exit
 exit
