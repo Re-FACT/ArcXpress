@@ -1,7 +1,7 @@
-.. _developer_ci:
+.. _developer_cicd_principles:
 
-Continous Integration
-=====================
+CI/CD Principles
+================
 
 Motivation
 ----------
