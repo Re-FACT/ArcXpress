@@ -1,0 +1,85 @@
+<?xml version="1.0"?>
+<!-- This is designed for Yosys -->
+<synth_strategies>
+  <strategy name="cb" default="true">
+    <designs>
+      <pattern>cbx*</pattern>
+      <pattern>cby*</pattern>
+    </designs>
+    <target_lib>
+      <!-- Yosys only supports 1 liberty file -->
+      <lib>hd</lib>
+    </target_lib>
+    <compile flatten="true" optimization_recipe="${ROOT_PATH}/etc/device/MOSOFA/synth/opt_recipe/sky130/ys_opt.ys"/>
+    <!-- Yosys does not support SDC -->
+    <sdc>
+    </sdc>
+  </strategy>
+  <strategy name="sb">
+    <designs>
+      <pattern>sb*</pattern>
+    </designs>
+    <target_lib>
+      <!-- Yosys only supports 1 liberty file -->
+      <lib>hd</lib>
+    </target_lib>
+    <compile flatten="true" optimization_recipe="${ROOT_PATH}/etc/device/MOSOFA/synth/opt_recipe/sky130/ys_opt.ys"/>
+    <!-- Yosys does not support SDC -->
+    <sdc>
+    </sdc>
+  </strategy>
+  <strategy name="clb">
+  <designs>
+      <pattern>grid_clb</pattern>
+    </designs>
+    <target_lib>
+      <!-- Yosys only supports 1 liberty file -->
+      <lib>hd</lib>
+    </target_lib>
+    <compile flatten="true" optimization_recipe="${ROOT_PATH}/etc/device/MOSOFA/synth/opt_recipe/sky130/ys_opt.ys"/>
+    <!-- Yosys does not support SDC -->
+    <sdc>
+    </sdc>
+  </strategy>
+  <strategy name="io">
+    <designs>
+      <pattern>grid_io_topL_top</pattern>
+      <pattern>grid_io_rightL_right</pattern>
+      <pattern>grid_io_leftL_left</pattern>
+    </designs>
+    <target_lib>
+      <!-- Yosys only supports 1 liberty file -->
+      <lib>hd</lib>
+    </target_lib>
+    <compile flatten="true" optimization_recipe="${ROOT_PATH}/etc/device/MOSOFA/synth/opt_recipe/sky130/ys_opt.ys"/>
+    <!-- Yosys does not support SDC -->
+    <sdc>
+    </sdc>
+  </strategy>
+  <strategy name="io_dchain">
+    <designs>
+      <pattern>grid_io_bottomL_bottom</pattern>
+    </designs>
+    <target_lib>
+      <!-- Yosys only supports 1 liberty file -->
+      <lib>hd</lib>
+    </target_lib>
+    <compile flatten="true" optimization_recipe="${ROOT_PATH}/etc/device/MOSOFA/synth/opt_recipe/sky130/ys_opt.ys"/>
+    <!-- Yosys does not support SDC -->
+    <sdc>
+    </sdc>
+  </strategy>
+  <strategy name="direct_interc">
+    <designs>
+      <pattern>direct_interc</pattern>
+    </designs>
+    <target_lib>
+      <!-- Yosys only supports 1 liberty file -->
+      <lib>hd</lib>
+    </target_lib>
+    <compile flatten="true" optimization_recipe="${ROOT_PATH}/etc/device/MOSOFA/synth/opt_recipe/sky130/ys_opt.ys"/>
+    <!-- Yosys does not support SDC -->
+    <sdc>
+    </sdc>
+  </strategy>
+</synth_strategies>
