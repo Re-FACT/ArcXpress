@@ -127,11 +127,13 @@
       </pdk>
     </netlist_flags>
     <ips>
-      <!-- IP MMFF -->
-      <file type="ip_rtl" default_nettype="wire">${ROOT_PATH}/etc/device/MOSOFA/ips/digital_io_hd.v</file>
+      <!-- IP -->
+      <file type="ip_rtl" default_nettype="wire">${ROOT_PATH}/etc/device/MOSOFA/ips/ibuf/ibuf.v</file>
+      <file type="ip_rtl" default_nettype="wire">${ROOT_PATH}/etc/device/MOSOFA/ips/obuf/obuf.v</file>
+      <file type="ip_rtl" default_nettype="wire">${ROOT_PATH}/etc/device/MOSOFA/ips/pff/pff.v</file>
       <!-- Std cell / IP wrappers -->
-      <file type="ip_rtl">${ROOT_PATH}/etc/device/MOSOFA/custom_modules/efpga_ccff.v</file>
-      <file type="ip_rtl" default_nettype="wire">${ROOT_PATH}/etc/device/MOSOFA/custom_modules/efpga_stdcell_wrapper.v</file>
+      <file type="ip_rtl">${ROOT_PATH}/etc/device/MOSOFA/ips/ccff/efpga_ccff.v</file>
+      <file type="ip_rtl" default_nettype="wire">${ROOT_PATH}/etc/device/MOSOFA/netlist_wrapper/efpga_stdcell_wrapper.v</file>
       <!-- Gate-level IP will be copied to gate-level without any optimization. This may be no longer needed as the direct_interc is synthesis independently during netlist optimizaton from RTl-level netlist -->
       <!-- 
       <file type="ip_gl">${ROOT_PATH}/etc/device/MOSOFA/netlist_wrapper/direct_interc.v</file>
