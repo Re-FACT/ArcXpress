@@ -187,6 +187,20 @@ jobs:
       - name: Extract build directory
         run: tar -xzf build-windows-${{ matrix.config.os }}.tar.gz
 
+      - name: Download sky130 PDK
+        uses: robinraju/release-downloader@v1
+        with:
+          repository: "Re-FACT/Qsyn"
+          tag: "v0.0.0"
+          fileName: "sky130_std_cells.tar.gz"
+          out-file-path: "etc/pdk/sky130"
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Unpack sky130 PDK
+        run: |
+          cd etc/pdk/sky130
+          tar -xzvf sky130_std_cells.tar.gz
+
       - name: Reg test
         run: |
           source myenv/bin/activate
@@ -290,6 +304,20 @@ jobs:
 
       - name: Extract build directory
         run: tar -xzf build-${{ matrix.config.os }}.tar.gz
+
+      - name: Download sky130 PDK
+        uses: robinraju/release-downloader@v1
+        with:
+          repository: "Re-FACT/Qsyn"
+          tag: "v0.0.0"
+          fileName: "sky130_std_cells.tar.gz"
+          out-file-path: "etc/pdk/sky130"
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Unpack sky130 PDK
+        run: |
+          cd etc/pdk/sky130
+          tar -xzvf sky130_std_cells.tar.gz
 
       - name: Reg test
         shell: bash
@@ -441,6 +469,21 @@ jobs:
 
       - name: Extract build directory
         run: tar -xzf build-${{ matrix.config.os }}.tar.gz
+
+      - name: Download sky130 PDK
+        uses: robinraju/release-downloader@v1
+        with:
+          repository: "Re-FACT/Qsyn"
+          tag: "v0.0.0"
+          fileName: "sky130_std_cells.tar.gz"
+          out-file-path: "etc/pdk/sky130"
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Unpack sky130 PDK
+        run: |
+          cd etc/pdk/sky130
+          tar -xzvf sky130_std_cells.tar.gz
+
 
       - name: Reg test
         shell: bash
