@@ -9,6 +9,7 @@
 ax_shell:
   bin: "[BIN_ROOT]/ax_shell"
   runtime_script: run.ax
+  runtime_log: ax.log
   options: "kargs"
   kargs:
     - name: "--file [runtime_script]"
