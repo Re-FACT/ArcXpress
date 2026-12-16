@@ -10,7 +10,7 @@
     </dates>
     <tool_version>1.0.0</tool_version>
   </stamp>
-  <root>etc/pdk/sky130/std_cell</root>
+  <root>${ROOT_PATH}/etc/pdk/sky130/std_cell</root>
   <shrink_factor>1.0</shrink_factor>
   <sclibs>
     <sclib name="hd" height="0.46" cpp="2.72">
