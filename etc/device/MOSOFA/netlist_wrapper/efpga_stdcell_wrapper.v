@@ -53,7 +53,7 @@ output out_o;
   // Otherwise, use the behavior model is sufficient
 `else
   // Behavioral model. Synthesis tool will handle tech map
-  out_o = in_i;
+  assign out_o = in_i;
 `endif
 
 endmodule
@@ -77,7 +77,7 @@ output out_o;
   // Otherwise, use the behavior model is sufficient
 `else
   // Behavioral model. Synthesis tool will handle tech map
-  out_o = in_i;
+  assign out_o = in_i;
 `endif
 
 endmodule
@@ -101,7 +101,7 @@ output out_o;
   // Otherwise, use the behavior model is sufficient
 `else
   // Behavioral model. Synthesis tool will handle tech map
-  out_o = in_i;
+  assign out_o = in_i;
 `endif
 
 endmodule
@@ -127,7 +127,7 @@ output out_o;
   // Otherwise, use the behavior model is sufficient
 `else
   // Behavioral model. Synthesis tool will handle tech map
-  out_o = in0_i | in0_i;
+  assign out_o = in0_i | in0_i;
 `endif
 
 endmodule
@@ -155,7 +155,7 @@ output out_o;
   // Otherwise, use the behavior model is sufficient
 `else
   // Behavioral model. Synthesis tool will handle tech map
-  out_o = sel_i ? in1_i : in0_i;
+  assign out_o = sel_i ? in1_i : in0_i;
 `endif
 
 endmodule
@@ -183,7 +183,7 @@ output out_o;
   // Otherwise, use the behavior model is sufficient
 `else
   // Behavioral model. Synthesis tool will handle tech map
-  out_o = sel_i ? in1_i : in0_i;
+  assign out_o = sel_i ? in1_i : in0_i;
 `endif
 
 endmodule
@@ -211,7 +211,7 @@ output out_o;
   // Otherwise, use the behavior model is sufficient
 `else
   // Behavioral model. Synthesis tool will handle tech map
-  out_o = sel_i ? in1_i : in0_i;
+  assign out_o = sel_i ? in1_i : in0_i;
 `endif
 
 endmodule
@@ -239,7 +239,7 @@ output out_o;
   // Otherwise, use the behavior model is sufficient
 `else
   // Behavioral model. Synthesis tool will handle tech map
-  out_o = sel_i ? in1_i : in0_i;
+  assign out_o = sel_i ? in1_i : in0_i;
 `endif
 
 endmodule
@@ -267,7 +267,7 @@ output out_o;
   // Otherwise, use the behavior model is sufficient
 `else
   // Behavioral model. Synthesis tool will handle tech map
-  out_o = sel_i ? in1_i : in0_i;
+  assign out_o = sel_i ? in1_i : in0_i;
 `endif
 
 endmodule
@@ -295,7 +295,7 @@ output out_o;
   // Otherwise, use the behavior model is sufficient
 `else
   // Behavioral model. Synthesis tool will handle tech map
-  out_o = sel_i ? in1_i : in0_i;
+  assign out_o = sel_i ? in1_i : in0_i;
 `endif
 
 endmodule
@@ -323,7 +323,7 @@ output out_o;
   // Otherwise, use the behavior model is sufficient
 `else
   // Behavioral model. Synthesis tool will handle tech map
-  out_o = sel_i ? in1_i : in0_i;
+  assign out_o = sel_i ? in1_i : in0_i;
 `endif
 
 endmodule
@@ -351,7 +351,7 @@ output out_o;
   // Otherwise, use the behavior model is sufficient
 `else
   // Behavioral model. Synthesis tool will handle tech map
-  out_o = sel_i ? in1_i : in0_i;
+  assign out_o = sel_i ? in1_i : in0_i;
 `endif
 
 endmodule
@@ -379,7 +379,7 @@ output out_o;
   // Otherwise, use the behavior model is sufficient
 `else
   // Behavioral model. Synthesis tool will handle tech map
-  out_o = sel_i ? in1_i : in0_i;
+  assign out_o = sel_i ? in1_i : in0_i;
 `endif
 
 endmodule
