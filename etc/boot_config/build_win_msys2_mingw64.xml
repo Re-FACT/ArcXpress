@@ -20,7 +20,7 @@
   <boot_type>build</boot_type>
   <bin_relpaths>
     <file type="openfpga">${ROOT_PATH}/build/thirdparty/OpenFPGA/openfpga/openfpga</file>
-    <file type="fabric_key_assistant">${ROOT_PATH}/build/libs/OpenFPGA/libs/libfabrickey/fabric_key_assistant</file>
+    <file type="fabric_key_assistant">${ROOT_PATH}/build/thirdparty/OpenFPGA/libs/libfabrickey/fabric_key_assistant</file>
     <file type="pin_table_generator">${ROOT_PATH}/etc/utils/pin_table_gen/pin_table_generator.py</file>
     <file type="netlist_makeup">${ROOT_PATH}/etc/utils/netlist_makeup/netlist_makeup.py</file>
     <file type="ccff_makeup">${ROOT_PATH}/etc/utils/netlist_makeup/ccff_makeup.py</file>
