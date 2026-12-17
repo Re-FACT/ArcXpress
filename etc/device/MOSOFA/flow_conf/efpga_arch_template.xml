@@ -3,9 +3,12 @@
   <flow_settings>
     <synth>
       <pdk name="sky130">
-        <sdc>${ROOT_PATH}/etc/device/MOSOFA/synth/sdc</sdc>
-        <strategy>${ROOT_PATH}/etc/device/MOSOFA/synth/config/sky130_synth_strategies.xml</strategy>
-        <ccff_max_fanout>33</ccff_max_fanout>
+        <tool name="yosys">
+          <sdc></sdc>
+          <strategy>${ROOT_PATH}/etc/device/MOSOFA/synth/config/sky130/sky130_yosys_synth_strategies.xml</strategy>
+          <tool_config>${ROOT_PATH}/etc/device/MOSOFA/synth/config/tool_config.xml</tool_config>
+          <ccff_max_fanout>33</ccff_max_fanout>
+        </tool>
       </pdk>
     </synth>
     <floorplan>
