@@ -27,6 +27,11 @@ class NetlistDevManager {
     ULTIMATE,
     NUM_TYPES /* Count the number of types, also this is an invalid type */
   };
+  enum class e_synth_tool_type { 
+    YOSYS = 0,
+    SNPS_DC,
+    NUM_TYPES /* Count the number of types, also this is an invalid type */
+  }
   /* Define all the file types including input and outputs
    * The file type is used for file tracking during various development process/steps
    * IMPORTANT: the first 4 elements must match the e_file_type of TapeoutManager !!!
@@ -198,6 +203,7 @@ class NetlistDevManager {
   void add_ip_file(const std::string& f_name, const TapeoutManager::e_ip_file_format& f_fmt);
   void add_ip_gl_file(const std::string& f_name);
   bool add_openfpga_script(const e_script_type& script_type, const std::string& f_name);
+  bool set_synth_tool(const std::string& val);
   void set_source_arch_dir(const std::string& arch_dir);
   void set_source_pdk_dir(const std::string& pdk_dir);
   void set_source_netlist_makeup_dir(const std::string& nmakeup_dir);
@@ -231,6 +237,7 @@ class NetlistDevManager {
 
  public: /* -- Validator -- */
   bool valid_fabric_type(const e_fabric_type& fb_type) const;
+  bool valid_synth_tool_type(const e_synth_tool_type& st_type) const;
   bool valid_netlist_type(const e_netlist_type& nlist_type) const;
   bool valid_file_type(const e_file_type& f_type) const;
   bool valid_script_type(const e_script_type& f_type) const;
@@ -252,6 +259,10 @@ class NetlistDevManager {
   e_netlist_type str2netlist_type(const std::string& str, const bool& verbose = false) const;
   std::string netlist_type2str(const e_netlist_type& type, const bool& verbose = false) const;
   std::string netlist_type_all2str() const;
+
+  e_synth_tool_type str2synth_tool_type(const std::string& str, const bool& verbose = false) const;
+  std::string synth_tool_type2str(const e_synth_tool_type& type, const bool& verbose = false) const;
+  std::string synth_tool_type_all2str() const;
 
  private: /* Private utility */
   void init(const std::string& booting_root, const std::string& root_path,
@@ -299,6 +310,7 @@ class NetlistDevManager {
 
  private: /* -- Private Validator -- */
   void check_valid_fabric_type(const e_fabric_type& fb_type) const;
+  void check_valid_synth_tool_type(const e_synth_tool_type& st_type) const;
   void check_valid_file_type(const e_file_type& f_type) const;
   void check_valid_netlist_type(const e_netlist_type& nlist_type) const;
 
@@ -309,6 +321,7 @@ class NetlistDevManager {
   std::string proj_name_;
   std::string family_name_;
   std::string run_name_;
+  e_synth_tool_type synth_tool_type_;
 
   /* Source file lists */
   std::string src_arch_dir_;
@@ -337,6 +350,7 @@ class NetlistDevManager {
 
   /* Constants */
   std::array<std::string, size_t(e_fabric_type::NUM_TYPES)> FABRIC_TYPE_STRING_;
+  std::array<std::string, size_t(e_synth_tool_type::NUM_TYPES)> SYNTH_TOOL_TYPE_STRING_;
   std::array<std::string, size_t(e_netlist_type::NUM_TYPES)> NETLIST_TYPE_STRING_;
   std::array<std::string, size_t(e_file_type::NUM_TYPES)> FILE_NAMES_;
   std::array<std::string, size_t(e_file_type::NUM_TYPES)> FILE_TAGS_;

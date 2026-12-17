@@ -377,6 +377,7 @@ int FabricSynthStrategy::write_yaml_synth_task(const std::string& fname,
     for (std::string curr_design : strategy_designs(pair.first)) {
       s_task[YAML_SYNTH_TASK_CURRENT_DESIGN_].push_back(curr_design);
     }
+    /* TODO: Use synthesis tool and optimization recipe */
     s_task[YAML_SYNTH_TASK_COMPILE_NODE_][YAML_SYNTH_TASK_COMPILE_TYPE_] =
       compile_types_[pair.second];
     s_task[YAML_SYNTH_TASK_COMPILE_NODE_][YAML_SYNTH_TASK_COMPILE_OPTIMIZATION_] =
@@ -389,7 +390,7 @@ int FabricSynthStrategy::write_yaml_synth_task(const std::string& fname,
     for (std::string sdc_f : sdc_files_[pair.second]) {
       s_task[YAML_SYNTH_TASK_SDC_].push_back(replace_reserved_keywords(sdc_f));
     }
-    /* TODO: Make this flexible ? */
+    /* TODO: Follow the latest Qsyn report file format */
     s_task[YAML_SYNTH_TASK_REPORT_AREA_][YAML_SYNTH_TASK_REPORT_FILE_] =
       "./reports/[current_design]/area.rpt";
     s_task[YAML_SYNTH_TASK_REPORT_TIMING_][YAML_SYNTH_TASK_REPORT_FILE_] =

@@ -51,6 +51,7 @@ void NetlistDevManager::init(const std::string& booting_root, const std::string&
   proj_name_ = proj_name;
   family_name_ = family_name;
   run_name_ = run_name;
+  synth_tool_name_ = "yosys";
   PYTHON_COMMAND_ = py_bin_path;
   is_valid_ = false;
   SUBDIR_NAME_ = "netlist";
@@ -84,6 +85,7 @@ void NetlistDevManager::init(const std::string& booting_root, const std::string&
   OPENFPGA_NETLIST_DIR_VAR_NAME_ = "OPENFPGA_VERILOG_OUTPUT_DIR";
 
   FABRIC_TYPE_STRING_ = {"dp", "ultimate"};
+  SYNTH_TOOL_TYPE_STRING_ = {"yosys", "snps_dc"};
   NETLIST_TYPE_STRING_ = {"raw_rtl", "rtl", "gl"};
   FILE_NAMES_ = {"vpr_arch.xml",
                  "openfpga_arch.xml",
@@ -1867,11 +1869,16 @@ int NetlistDevManager::setup_rtl_synth(const bool& verbose) const {
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }
   VTR_LOG("Done\n");
+  /* TODO: Add tool config path when calling Qsyn */
 
   /* Generate configuration file */
   std::string strtg_fpath = src_synth_strategy_file_;
   std::string des_config_fpath = synth_compile_config_file();
   VTR_LOG("Generating synthesis task configuration to '%s'\n", des_config_fpath.c_str());
+  /* TODO: Support 
+   * 1. synthesis tool customization
+   * 2. optimization recipe
+   * 3. report files */
   FabricSynthStrategy syn_strtg(booting_root_, pdk_mgr_->name(), default_corner_);
   /* Generate the task file */
   e_fabric_type fb_type = e_fabric_type::DP;
@@ -2764,6 +2771,63 @@ std::string NetlistDevManager::greset_bitstream_value_file(const size_t& rst_swe
                                                            const bool& verbose) const {
   return global_port_sweep_file(e_file_type::BITSTREAM_XML_FILE,
                                 e_script_type::OPENFPGA_SCRIPT_GRSTBITGEN, rst_sweep_id, verbose);
+}
+
+NetlistDevManager::e_synth_tool_type NetlistDevManager::str2synth_tool_type(const std::string& str,
+                                                                    const bool& verbose) const {
+  for (int itype = size_t(NetlistDevManager::e_synth_tool_type::YOSYS);
+       itype != size_t(NetlistDevManager::e_synth_tool_type::NUM_TYPES); ++itype) {
+    if (str == std::string(SYNTH_TOOL_TYPE_STRING_[itype])) {
+      return static_cast<NetlistDevManager::e_synth_tool_type>(itype);
+    }
+  }
+  VTR_LOGV_ERROR(verbose, "Invalid type of synthesis tool! Expect %s\n",
+                 synth_tool_type_all2str().c_str());
+  return NetlistDevManager::e_synth_tool_type::NUM_TYPES;
+}
+
+std::string NetlistDevManager::synth_tool_type2str(const NetlistDevManager::e_synth_tool_type& type,
+                                               const bool& verbose) const {
+  if (!valid_synth_tool_type(type)) {
+    VTR_LOGV_ERROR(verbose, "Invalid type of synthesis tool! Expect %s\n",
+                   synth_tool_type_all2str().c_str());
+    return std::string();
+  }
+  return std::string(SYNTH_TOOL_TYPE_STRING_[size_t(type)]);
+}
+
+std::string NetlistDevManager::synth_tool_type_all2str() const {
+  std::string full_types = "[";
+  for (int itype = size_t(NetlistDevManager::e_synth_tool_type::YOSYS);
+       itype != size_t(NetlistDevManager::e_synth_tool_type::NUM_TYPES); ++itype) {
+    full_types += std::string(SYNTH_TOOL_TYPE_STRING_[itype]) + std::string("|");
+  }
+  full_types.pop_back();
+  full_types += "]";
+  return full_types;
+}
+
+bool NetlistDevManager::valid_synth_tool_type(const NetlistDevManager::e_synth_tool_type& st_type) const {
+  return st_type != NetlistDevManager::e_synth_tool_type::NUM_TYPES;
+}
+
+void NetlistDevManager::check_valid_synth_tool_type(
+  const NetlistDevManager::e_synth_tool_type& st_type) const {
+  if (!valid_synth_tool_type(st_type)) {
+    VTR_LOG_ERROR("Invalid type for synthesis tool!");
+    exit(openfpga::CMD_EXEC_FATAL_ERROR);
+  }
+}
+
+
+bool NetlistDevManager::set_synth_tool(const std::string& val) {
+  /* Sanity checks */
+  synth_tool_type_ = str2synth_tool_type(val, true);
+  if (!valid_synth_tool_type(synth_tool_type_)) {
+    VTR_LOG_ERROR("Invalid type for synthesis tool!");
+    return false;
+  }
+  return true;
 }
 
 }  // End namespace arcxpress
