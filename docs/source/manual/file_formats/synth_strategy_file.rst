@@ -65,17 +65,13 @@ Compile Options
 
 Define the options when synthesis the fabric netlists.
 
-.. option:: type="<string>"
+.. option:: flatten="<bool>"
 
-  Can be ``ultra`` or ``regular``. Define the compilation command to be used when running synthesis. Take example of Synopsys Design Compiler, the ``ultra`` indicates to use the ``compile_ultra`` command, while the ``regular`` indicates to use the widely used ``compile``
+  Can be ``true`` or ``false``. Specify if the synthesis should flatten the netlist before applying any optimization
 
-.. option:: optimization="<string>
+.. option:: optimization_recipe="<string>"
 
-  Can be [ ``area`` | ``timing`` | ``power`` | ``balanced`` ]. Define the optimization objective when compile the design. Only applicable when regular compilation type is applied.
-
-.. option:: effort="<string>"
-
-  Can be [ ``high`` | ``low`` ]. Define the level of optimization effort to be applied. Only applicable when optimization objective is specified.
+  Specify the path to the optimization recipe to be applied when running synthesis. Different tool may have different commands in optimization, please craft the optimization recipe accordingly.
 
 SDC
 ```

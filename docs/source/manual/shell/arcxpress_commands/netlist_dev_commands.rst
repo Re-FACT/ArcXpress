@@ -51,6 +51,10 @@ Optimize the RTL-level netlists for the eFPGA architecture and generate gate-lev
 
   Specify the corner defined through project file. If not specified, use the default corner.
 
+.. option:: --tool <string>
+
+  Specify the tool to run netlist synthesis. Can be [ ``yosys`` | ``snps_dc`` ]. If not specified, use Yosys. Note that different tool may require different synthesis strategy. When providing the custom synthesis strategy, please ensure it follows the tool requirements.
+
 .. option:: --strategy <string>
 
   Specify the custom synthesis strategy file when the default synthesis strategy cannot satisfy your needs. See details w.r.t. the format of synthesis strategy file in :ref:`file_format_synth_strategy_file`
