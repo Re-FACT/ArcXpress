@@ -16,3 +16,6 @@
 [submodule "test/ezreg"]
 	path = test/ezreg
 	url = https://github.com/Re-FACT/ezreg.git
+[submodule "etc/utils/rf_spydrnet"]
+	path = etc/utils/rf_spydrnet
+	url = https://github.com/Re-FACT/rf_spydrnet
