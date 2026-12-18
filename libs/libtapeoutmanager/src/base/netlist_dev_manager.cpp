@@ -1873,7 +1873,7 @@ int NetlistDevManager::setup_rtl_synth(const std::string& ys_bin, const bool& ve
   std::filesystem::path des_tool_fpath = synth_tool_config_file();
   openfpga::create_directory(des_tool_fpath.parent_path().string(), true, verbose);
   ToolConfigRewriter tool_cfg_rewriter(src_synth_tool_config_file_);
-  tool_cfg_rewriter.set_yosys_bin(ys_bin);
+  tool_cfg_rewriter.set_bin(synth_tool_type2str(e_synth_tool_type::YOSYS), ys_bin);
   tool_cfg_rewriter.write(synth_tool_config_file());
   VTR_LOG("Done\n");
 
