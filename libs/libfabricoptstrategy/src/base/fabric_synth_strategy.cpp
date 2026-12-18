@@ -387,7 +387,7 @@ int FabricSynthStrategy::write_yaml_synth_task(const std::string& fname,
     s_task[YAML_SYNTH_TASK_COMPILE_NODE_][YAML_SYNTH_TASK_COMPILE_TOOL_] =
       tool_name_;
     s_task[YAML_SYNTH_TASK_COMPILE_NODE_][YAML_SYNTH_TASK_COMPILE_OPTIMIZATION_RECIPE_] =
-      compile_opt_recipes_[pair.second].at(tool_name_);
+      replace_reserved_keywords(compile_opt_recipes_[pair.second].at(tool_name_));
     for (std::string tgt_lib : target_libs_[pair.second]) {
       s_task[YAML_SYNTH_TASK_TARGET_LIBRARY_].push_back(replace_reserved_keywords(tgt_lib));
     }
