@@ -6,7 +6,7 @@ module frac_lut4_arith (
     output wire [0:0]  lut4_out,
     output wire [0:0]  cout,
     input  wire [0:15] sram,
-    input  wire [0:1]  mode
+    input  wire [0:1]  mode_i
 );
 
     wire [0:1] lut2_out;
@@ -25,11 +25,11 @@ module frac_lut4_arith (
     wire [0:0] sel3_buf;
 
     // Arithmetic input selection
-    assign arith_in2 = mode[0] ? cin : in[2];
+    assign arith_in2 = mode_i[0] ? cin : in[2];
 
     // LUT mode selection
     OR2_HVT_WRAPPER or2_0 (
-        .in0_i (mode[1]),
+        .in0_i (mode_i[1]),
         .in1_i (in[3]),
         .out_o (sel3)
     );
