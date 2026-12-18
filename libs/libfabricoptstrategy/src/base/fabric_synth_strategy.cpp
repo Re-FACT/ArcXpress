@@ -480,6 +480,11 @@ int FabricSynthStrategy::write_yaml_analyze_task(const std::string& fname,
   /* Use synthesis tool and optimization recipe */
   s_task[YAML_SYNTH_TASK_COMPILE_NODE_][YAML_SYNTH_TASK_COMPILE_TOOL_] =
     tool_name_;
+  /* target lib is required even for analyze only flows */
+  for (std::string tgt_lib : target_libs_[pair.second]) {
+    s_task[YAML_SYNTH_TASK_TARGET_LIBRARY_].push_back(replace_reserved_keywords(tgt_lib));
+  }
+
   /* Report area only for Yosys */
   if (tool_name_ == std::string("yosys")) {
     YAML::Node area_rpt;
