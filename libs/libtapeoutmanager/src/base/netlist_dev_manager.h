@@ -31,7 +31,7 @@ class NetlistDevManager {
     YOSYS = 0,
     SNPS_DC,
     NUM_TYPES /* Count the number of types, also this is an invalid type */
-  }
+  };
   /* Define all the file types including input and outputs
    * The file type is used for file tracking during various development process/steps
    * IMPORTANT: the first 4 elements must match the e_file_type of TapeoutManager !!!
@@ -208,7 +208,6 @@ class NetlistDevManager {
   void set_source_arch_dir(const std::string& arch_dir);
   void set_source_pdk_dir(const std::string& pdk_dir);
   void set_source_netlist_makeup_dir(const std::string& nmakeup_dir);
-  void set_source_synth_sdc_dir(const std::string& sdc_dir);
   void set_source_synth_strategy_file(const std::string& val);
   void set_source_synth_tool_config_file(const std::string& val);
   void set_source_floorplan_strategy_file(const std::string& val);
@@ -331,7 +330,6 @@ class NetlistDevManager {
   std::array<std::string, size_t(e_script_type::NUM_TYPES)> src_openfpga_script_files_;
   std::map<e_file_type, std::string> src_openfpga_setting_files_;
   std::string src_netlist_makeup_dir_;
-  std::string src_synth_sdc_dir_;
   std::string src_synth_tool_config_file_;
   std::string src_synth_strategy_file_;
   std::string src_floorplan_strategy_file_;

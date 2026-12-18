@@ -258,7 +258,7 @@ class TapeoutManager {
   size_t ccff_max_fanout(const std::string& pdk_name) const;
   std::string netlist_makeup_key_root_path(const bool& keep_reserved_word = false) const;
   std::vector<std::string> synth_pdk_names() const;
-  std::string synth_sdc_root_path(const std::string& pdk_name,
+  std::string synth_tool_config_file(const std::string& pdk_name,
                                   const bool& keep_reserved_word = false) const;
   std::string synth_strategy_file(const std::string& pdk_name,
                                   const bool& keep_reserved_word = false) const;
@@ -413,7 +413,7 @@ class TapeoutManager {
   void set_netlist_makeup_key_root_path(const std::string& val);
   bool add_netlist_makeup_config_file(const std::string& pdk_name, const std::string& val);
   bool add_ccff_makeup_buf_config_file(const std::string& pdk_name, const std::string& val);
-  bool set_synth_sdc_root_path(const std::string& pdk_name, const std::string& val);
+  bool set_synth_tool_config_file(const std::string& pdk_name, const std::string& val);
   bool set_synth_strategy_file(const std::string& pdk_name, const std::string& val);
   bool set_floorplan_strategy_file(const std::string& pdk_name, const std::string& val);
   void set_pdk_name(const std::string& val);
@@ -714,7 +714,7 @@ class TapeoutManager {
   std::map<std::string, std::string> netlist_makeup_config_file_;
   std::map<std::string, std::string> ccff_makeup_buf_config_file_;
   /* Synthesis [pdk]->value */
-  std::map<std::string, std::string> synth_sdc_root_;
+  std::map<std::string, std::string> synth_tool_config_file_;
   std::map<std::string, std::string> synth_strategy_file_;
   std::map<std::string, size_t> ccff_max_fanout_;
 

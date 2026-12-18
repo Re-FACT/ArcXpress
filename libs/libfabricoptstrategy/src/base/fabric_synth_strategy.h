@@ -93,9 +93,9 @@ class FabricSynthStrategy {
   std::string default_;
   std::vector<std::vector<std::string>> design_patterns_;
   std::vector<std::vector<std::string>> target_libs_;
-  std::vector<std::map<std::string>> compile_flatten_;
-  std::vector<std::map<std::string>> compile_opt_recipes_;
-  std::vector<std::map<std::vector<std::string>>> sdc_files_;
+  std::vector<std::map<std::string, std::string>> compile_flatten_;
+  std::vector<std::map<std::string, std::string>> compile_opt_recipes_;
+  std::vector<std::map<std::string, std::vector<std::string>>> sdc_files_;
 
   /* Constants for YAML writer */
   std::string YAML_TECH_NODE_;
@@ -113,12 +113,12 @@ class FabricSynthStrategy {
   std::string YAML_SYNTH_TASK_COMPILE_NODE_;
   std::string YAML_SYNTH_TASK_COMPILE_TOOL_;
   std::string YAML_SYNTH_TASK_COMPILE_FLATTEN_;
-  std::string YAML_SYNTH_TASK_COMPILE_TOOL_;
   std::string YAML_SYNTH_TASK_COMPILE_OPTIMIZATION_RECIPE_;
   std::string YAML_SYNTH_TASK_TARGET_LIBRARY_;
   std::string YAML_SYNTH_TASK_SDC_;
   std::string YAML_SYNTH_TASK_REPORT_NODE_;
   std::string YAML_SYNTH_TASK_REPORT_NAME_;
+  std::string YAML_SYNTH_TASK_REPORT_TYPE_;
   std::string YAML_SYNTH_TASK_REPORT_PATH_;
   std::string YAML_SYNTH_TASK_REPORT_COMMANDS_;
   std::string YAML_SYNTH_TASK_REPORT_REMOVE_TS_;

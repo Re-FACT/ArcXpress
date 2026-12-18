@@ -42,8 +42,8 @@ static int read_xml_flow_settings_synth(pugi::xml_node& xml_synth,
 
     pugi::xml_node xml_synth_tool_config =
       get_single_child(xml_syn_pdk, XML_TAPEOUT_FLOWSET_SYNTH_TOOL_CONFIG_NODE_NAME, loc_data);
-    std::string synth_tool_config_str = std::string(xml_synth_strategy.child_value());
-    status = to_mgr.set_synth_tool_config_file(pdk_name, synth_tool_config_str);
+    std::string synth_tool_config_str = std::string(xml_synth_tool_config.child_value());
+    int status = to_mgr.set_synth_tool_config_file(pdk_name, synth_tool_config_str);
     if (!status) {
       num_err++;
     }

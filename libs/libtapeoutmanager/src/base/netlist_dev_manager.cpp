@@ -51,7 +51,7 @@ void NetlistDevManager::init(const std::string& booting_root, const std::string&
   proj_name_ = proj_name;
   family_name_ = family_name;
   run_name_ = run_name;
-  synth_tool_name_ = "yosys";
+  synth_tool_type_ = e_synth_tool_type::YOSYS;
   PYTHON_COMMAND_ = py_bin_path;
   is_valid_ = false;
   SUBDIR_NAME_ = "netlist";
@@ -1549,10 +1549,6 @@ void NetlistDevManager::set_source_netlist_makeup_dir(const std::string& nmakeup
   src_netlist_makeup_dir_ = nmakeup_dir;
 }
 
-void NetlistDevManager::set_source_synth_sdc_dir(const std::string& sdc_dir) {
-  src_synth_sdc_dir_ = sdc_dir;
-}
-
 void NetlistDevManager::set_source_synth_strategy_file(const std::string& val) {
   src_synth_strategy_file_ = val;
 }
@@ -2171,7 +2167,7 @@ int NetlistDevManager::analyze_tile_ppa(const std::string& synth_bin_path, const
   std::string strtg_fpath = src_synth_strategy_file_;
   std::string des_config_fpath = synth_analyze_config_file();
   VTR_LOG("Generating analyze task configuration to '%s'\n", des_config_fpath.c_str());
-  FabricSynthStrategy syn_strtg(booting_root_, pdk_mgr_->name(), default_corner_);
+  FabricSynthStrategy syn_strtg(booting_root_, pdk_mgr_->name(), default_corner_, synth_tool_type2str(synth_tool_type_));
   /* Generate the task file */
   e_fabric_type fb_type = e_fabric_type::DP;
   syn_strtg.set_netlist_input(netlist_dir(fb_type, e_netlist_type::GL));
@@ -2380,7 +2376,7 @@ int NetlistDevManager::coarse_floorplan(const std::string& rpt_fpath,
     VTR_LOGV("Loading default floorplan strategy from: %s\n", src_floorplan_strategy_file_.c_str());
   }
   std::string strtg_fpath = src_synth_strategy_file_;
-  FabricSynthStrategy syn_strtg(booting_root_, pdk_mgr_->name(), default_corner_);
+  FabricSynthStrategy syn_strtg(booting_root_, pdk_mgr_->name(), default_corner_, synth_tool_type2str(synth_tool_type_));
   /* Deposit info required to be a valid general setting */
 
   syn_strtg.set_netlist_input(netlist_dir(fb_type, e_netlist_type::RTL));

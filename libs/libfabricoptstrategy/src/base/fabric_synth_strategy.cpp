@@ -112,7 +112,6 @@ int FabricSynthStrategy::add_strategy(const std::string& val) {
   design_patterns_.emplace_back();
   target_libs_.emplace_back();
   compile_flatten_.emplace_back();
-  compile_opt_targets_.emplace_back();
   compile_opt_recipes_.emplace_back();
   sdc_files_.emplace_back();
   return openfpga::CMD_EXEC_SUCCESS;
@@ -383,57 +382,57 @@ int FabricSynthStrategy::write_yaml_synth_task(const std::string& fname,
     for (std::string curr_design : strategy_designs(pair.first)) {
       s_task[YAML_SYNTH_TASK_CURRENT_DESIGN_].push_back(curr_design);
     }
-    s_task[YAML_SYNTH_TASK_COMPILE_FLATTEN_] = compile_flatten_[pair.second][tool_name];
+    s_task[YAML_SYNTH_TASK_COMPILE_FLATTEN_] = compile_flatten_[pair.second].at(tool_name_);
     /* Use synthesis tool and optimization recipe */
     s_task[YAML_SYNTH_TASK_COMPILE_NODE_][YAML_SYNTH_TASK_COMPILE_TOOL_] =
       tool_name_;
     s_task[YAML_SYNTH_TASK_COMPILE_NODE_][YAML_SYNTH_TASK_COMPILE_OPTIMIZATION_RECIPE_] =
-      compile_opt_recipes_[pair.second][tool_name];
+      compile_opt_recipes_[pair.second].at(tool_name_);
     for (std::string tgt_lib : target_libs_[pair.second]) {
       s_task[YAML_SYNTH_TASK_TARGET_LIBRARY_].push_back(replace_reserved_keywords(tgt_lib));
     }
-    for (std::string sdc_f : sdc_files_[pair.second][tool_name]) {
+    for (std::string sdc_f : sdc_files_[pair.second].at(tool_name_)) {
       s_task[YAML_SYNTH_TASK_SDC_].push_back(replace_reserved_keywords(sdc_f));
     }
     /* TODO: Support subblocks for hierarchical synthesis */
     /* Report area only for Yosys */
-    if (tool_name == std::string("yosys")) {
+    if (tool_name_ == std::string("yosys")) {
       YAML::Node area_rpt;
-      area_rpt[YAML_SYNTH_TASK_REPORT_FILE_] = "area";
+      area_rpt[YAML_SYNTH_TASK_REPORT_NAME_] = "area";
       area_rpt[YAML_SYNTH_TASK_REPORT_TYPE_] = "area_report";
       area_rpt[YAML_SYNTH_TASK_REPORT_PATH_] = "./reports/[current_design]/area.json";
       area_rpt[YAML_SYNTH_TASK_REPORT_COMMANDS_].push_back("stat -liberty [current_target_lib] -json");
       area_rpt[YAML_SYNTH_TASK_REPORT_REMOVE_TS_] = "true";
-      s_task[YAML_SYNTH_TASK_REPORT_NODE].push_back(area_rpt);
-    } else if (tool_name == std::string("snps_dc")) {
+      s_task[YAML_SYNTH_TASK_REPORT_NODE_].push_back(area_rpt);
+    } else if (tool_name_ == std::string("snps_dc")) {
       YAML::Node area_rpt;
-      area_rpt[YAML_SYNTH_TASK_REPORT_FILE_] = "area";
+      area_rpt[YAML_SYNTH_TASK_REPORT_NAME_] = "area";
       area_rpt[YAML_SYNTH_TASK_REPORT_TYPE_] = "area_report";
-      area_rpt[YAML_SYNTH_TASK_REPORT_PATH_] = "./reports/[current_design]/area.rpt
+      area_rpt[YAML_SYNTH_TASK_REPORT_PATH_] = "./reports/[current_design]/area.rpt";
       area_rpt[YAML_SYNTH_TASK_REPORT_COMMANDS_].push_back("report_reference -nosplit -hierarchy");
       area_rpt[YAML_SYNTH_TASK_REPORT_COMMANDS_].push_back("report_area");
       area_rpt[YAML_SYNTH_TASK_REPORT_REMOVE_TS_] = "true";
-      s_task[YAML_SYNTH_TASK_REPORT_NODE].push_back(area_rpt);
+      s_task[YAML_SYNTH_TASK_REPORT_NODE_].push_back(area_rpt);
     }
     /* Report timing */
-    if (tool_name == std::string("snps_dc")) {
+    if (tool_name_ == std::string("snps_dc")) {
       YAML::Node timing_rpt;
-      timing_rpt[YAML_SYNTH_TASK_REPORT_FILE_] = "timing";
+      timing_rpt[YAML_SYNTH_TASK_REPORT_NAME_] = "timing";
       timing_rpt[YAML_SYNTH_TASK_REPORT_TYPE_] = "timing_report";
       timing_rpt[YAML_SYNTH_TASK_REPORT_PATH_] = "./reports/[current_design]/timing.rpt";
       timing_rpt[YAML_SYNTH_TASK_REPORT_COMMANDS_].push_back("report_timing");
       timing_rpt[YAML_SYNTH_TASK_REPORT_REMOVE_TS_] = "true";
-      s_task[YAML_SYNTH_TASK_REPORT_NODE].push_back(timing_rpt);
+      s_task[YAML_SYNTH_TASK_REPORT_NODE_].push_back(timing_rpt);
     }
     /* Report power*/
-    if (tool_name == std::string("snps_dc")) {
+    if (tool_name_ == std::string("snps_dc")) {
       YAML::Node pwr_rpt;
-      pwr_rpt[YAML_SYNTH_TASK_REPORT_FILE_] = "power";
+      pwr_rpt[YAML_SYNTH_TASK_REPORT_NAME_] = "power";
       pwr_rpt[YAML_SYNTH_TASK_REPORT_TYPE_] = "power_report";
       pwr_rpt[YAML_SYNTH_TASK_REPORT_PATH_] = "./reports/[current_design]/power.rpt";
       pwr_rpt[YAML_SYNTH_TASK_REPORT_COMMANDS_].push_back("report_power");
       pwr_rpt[YAML_SYNTH_TASK_REPORT_REMOVE_TS_] = "true";
-      s_task[YAML_SYNTH_TASK_REPORT_NODE].push_back(pwr_rpt);
+      s_task[YAML_SYNTH_TASK_REPORT_NODE_].push_back(pwr_rpt);
     }
 
     /* Add the node */
@@ -480,23 +479,23 @@ int FabricSynthStrategy::write_yaml_analyze_task(const std::string& fname,
   s_task[YAML_SYNTH_TASK_COMPILE_NODE_][YAML_SYNTH_TASK_COMPILE_TOOL_] =
     tool_name_;
   /* Report area only for Yosys */
-  if (tool_name == std::string("yosys")) {
+  if (tool_name_ == std::string("yosys")) {
     YAML::Node area_rpt;
-    area_rpt[YAML_SYNTH_TASK_REPORT_FILE_] = "area";
+    area_rpt[YAML_SYNTH_TASK_REPORT_NAME_] = "area";
     area_rpt[YAML_SYNTH_TASK_REPORT_TYPE_] = "area_report";
     area_rpt[YAML_SYNTH_TASK_REPORT_PATH_] = "./reports/[current_design]/area.json";
     area_rpt[YAML_SYNTH_TASK_REPORT_COMMANDS_].push_back("stat -liberty [current_target_lib] -json");
     area_rpt[YAML_SYNTH_TASK_REPORT_REMOVE_TS_] = "true";
-    s_task[YAML_SYNTH_TASK_REPORT_NODE].push_back(area_rpt);
-  } else if (tool_name == std::string("snps_dc")) {
+    s_task[YAML_SYNTH_TASK_REPORT_NODE_].push_back(area_rpt);
+  } else if (tool_name_ == std::string("snps_dc")) {
     YAML::Node area_rpt;
-    area_rpt[YAML_SYNTH_TASK_REPORT_FILE_] = "area";
+    area_rpt[YAML_SYNTH_TASK_REPORT_NAME_] = "area";
     area_rpt[YAML_SYNTH_TASK_REPORT_TYPE_] = "area_report";
-    area_rpt[YAML_SYNTH_TASK_REPORT_PATH_] = "./reports/[current_design]/area.rpt
+    area_rpt[YAML_SYNTH_TASK_REPORT_PATH_] = "./reports/[current_design]/area.rpt";
     area_rpt[YAML_SYNTH_TASK_REPORT_COMMANDS_].push_back("report_reference -nosplit -hierarchy");
     area_rpt[YAML_SYNTH_TASK_REPORT_COMMANDS_].push_back("report_area");
     area_rpt[YAML_SYNTH_TASK_REPORT_REMOVE_TS_] = "true";
-    s_task[YAML_SYNTH_TASK_REPORT_NODE].push_back(area_rpt);
+    s_task[YAML_SYNTH_TASK_REPORT_NODE_].push_back(area_rpt);
   }
   /* Add the node */
   config[YAML_SYNTH_TASK_NODE_].push_back(s_task);
