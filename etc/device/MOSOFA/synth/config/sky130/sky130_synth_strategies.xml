@@ -58,9 +58,10 @@
   </strategy>
   <strategy name="io">
     <designs>
-      <pattern>grid_io_topL_top</pattern>
-      <pattern>grid_io_rightL_right</pattern>
-      <pattern>grid_io_leftL_left</pattern>
+      <pattern>grid_io_top_top</pattern>
+      <pattern>grid_io_right_right</pattern>
+      <pattern>grid_io_left_left</pattern>
+      <pattern>grid_io_left_left</pattern>
     </designs>
     <target_lib>
       <!-- Yosys only supports 1 liberty file -->
@@ -78,7 +79,7 @@
   </strategy>
   <strategy name="io_dchain">
     <designs>
-      <pattern>grid_io_bottomL_bottom</pattern>
+      <pattern>grid_io_bottom_bottom</pattern>
     </designs>
     <target_lib>
       <!-- Yosys only supports 1 liberty file -->
