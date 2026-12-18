@@ -41,9 +41,15 @@ class FabricSynthStrategy {
   int set_default(const std::string& name);
   int add_design_pattern(const std::string& name, const std::string& val);
   int add_target_lib(const std::string& name, const std::string& val);
-  int set_compile_flatten(const std::string& name, const std::string& val);
-  int set_compile_optimization_recipe(const std::string& name, const std::string& val);
-  int add_sdc(const std::string& name, const std::string& val);
+  int set_compile_flatten(const std::string& strtg_name,
+                          const std::string& tool_name,
+                          const std::string& val);
+  int set_compile_optimization_recipe(const std::string& strtg_name,
+                                      const std::string& tool_name,
+                                      const std::string& val);
+  int add_sdc(const std::string& strtg_name,
+              const std::string& tool_name,
+              const std::string& val);
   void clear_general_settings();
   void clear_strategies();
   void clear();
@@ -87,9 +93,9 @@ class FabricSynthStrategy {
   std::string default_;
   std::vector<std::vector<std::string>> design_patterns_;
   std::vector<std::vector<std::string>> target_libs_;
-  std::vector<std::string> compile_flatten_;
-  std::vector<std::string> compile_opt_recipes_;
-  std::vector<std::vector<std::string>> sdc_files_;
+  std::vector<std::map<std::string>> compile_flatten_;
+  std::vector<std::map<std::string>> compile_opt_recipes_;
+  std::vector<std::map<std::vector<std::string>>> sdc_files_;
 
   /* Constants for YAML writer */
   std::string YAML_TECH_NODE_;

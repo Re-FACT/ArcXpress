@@ -1861,21 +1861,6 @@ int NetlistDevManager::setup_gl_placeholder_dir(const bool& verbose) const {
 int NetlistDevManager::setup_rtl_synth(const bool& verbose) const {
   int num_err = 0;
 
-  /* Copy sdc files */
-  if (!src_synth_sdc_dir_.empty()) {
-    VTR_LOG("Initializing SDC files for netlist synthesis\n");
-    std::filesystem::path src_sdc_dirpath = src_synth_sdc_dir_;
-    std::filesystem::path des_sdc_dirpath = synth_sdc_dir();
-    openfpga::create_directory(des_sdc_dirpath.parent_path().string(), true, verbose);
-    std::filesystem::copy(src_sdc_dirpath, des_sdc_dirpath,
-                          std::filesystem::copy_options::overwrite_existing |
-                            std::filesystem::copy_options::recursive |
-                            std::filesystem::copy_options::copy_symlinks);
-    VTR_LOG("Done\n");
-  } else {
-    VTR_LOG("Skip initializing SDC files for netlist synthesis as not required\n");
-  }
-
   std::string pdk_config_fpath =
     file(e_fabric_type::ULTIMATE, e_file_type::SYNTH_PDK_CONFIG, verbose);
   VTR_LOG("Generating PDK configuration to '%s'\n", pdk_config_fpath.c_str());
@@ -1959,6 +1944,7 @@ int NetlistDevManager::setup_rtl_synth(const bool& verbose) const {
   if (status != openfpga::CMD_EXEC_SUCCESS) {
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }
+
   VTR_LOG("Done\n");
 
   return num_err ? openfpga::CMD_EXEC_FATAL_ERROR : openfpga::CMD_EXEC_SUCCESS;

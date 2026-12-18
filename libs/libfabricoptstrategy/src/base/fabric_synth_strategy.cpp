@@ -89,9 +89,8 @@ void FabricSynthStrategy::clear_strategies() {
   default_.clear();
   design_patterns_.clear();
   target_libs_.clear();
-  compile_types_.clear();
-  compile_opt_targets_.clear();
-  compile_opt_effort_.clear();
+  compile_flatten_.clear();
+  compile_opt_recipes_.clear();
   sdc_files_.clear();
   is_valid_strategies_ = false;
 }
@@ -112,9 +111,9 @@ int FabricSynthStrategy::add_strategy(const std::string& val) {
   name2ids_[val] = new_id;
   design_patterns_.emplace_back();
   target_libs_.emplace_back();
-  compile_types_.emplace_back();
+  compile_flatten_.emplace_back();
   compile_opt_targets_.emplace_back();
-  compile_opt_effort_.emplace_back();
+  compile_opt_recipes_.emplace_back();
   sdc_files_.emplace_back();
   return openfpga::CMD_EXEC_SUCCESS;
 }
@@ -143,28 +142,33 @@ int FabricSynthStrategy::add_target_lib(const std::string& name, const std::stri
   return openfpga::CMD_EXEC_SUCCESS;
 }
 
-int FabricSynthStrategy::set_compile_flatten(const std::string& name, const std::string& val) {
-  if (!valid_strategy(name)) {
+int FabricSynthStrategy::set_compile_flatten(const std::string& strtg_name, 
+                                             const std::string& tool_name,
+                                             const std::string& val) {
+  if (!valid_strategy(strtg_name)) {
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }
-  compile_flatten_[name2ids_.at(name)] = val;
+  compile_flatten_[name2ids_.at(strtg_name)][tool_name] = val;
   return openfpga::CMD_EXEC_SUCCESS;
 }
 
-int FabricSynthStrategy::set_compile_optimization_recipe(const std::string& name,
+int FabricSynthStrategy::set_compile_optimization_recipe(const std::string& strtg_name,
+                                                         const std::string& tool_name,
                                                          const std::string& val) {
-  if (!valid_strategy(name)) {
+  if (!valid_strategy(strtg_name)) {
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }
-  compile_opt_recipes_[name2ids_.at(name)] = val;
+  compile_opt_recipes_[name2ids_.at(strtg_name)][tool_name] = val;
   return openfpga::CMD_EXEC_SUCCESS;
 }
 
-int FabricSynthStrategy::add_sdc(const std::string& name, const std::string& val) {
-  if (!valid_strategy(name)) {
+int FabricSynthStrategy::add_sdc(const std::string& strtg_name,
+                                 const std::string& tool_name,
+                                 const std::string& val) {
+  if (!valid_strategy(strtg_name)) {
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }
-  sdc_files_[name2ids_.at(name)].push_back(val);
+  sdc_files_[name2ids_.at(strtg_name)][tool_name].push_back(val);
   return openfpga::CMD_EXEC_SUCCESS;
 }
 
@@ -197,21 +201,30 @@ bool FabricSynthStrategy::validate_strategies() const {
                     pair.first.c_str());
       return false;
     }
-    if (compile_types_[istrtg].empty()) {
+    if (compile_flatten_[istrtg].empty()) {
       VTR_LOG_ERROR("Missing compilation type for a fabric synthesis strategy '%s'!\n",
                     pair.first.c_str());
       return false;
     }
-    if (compile_opt_targets_[istrtg].empty()) {
+    if (compile_opt_recipes_[istrtg].empty()) {
       VTR_LOG_ERROR(
         "Missing compilation optimization target for a fabric synthesis strategy '%s'!\n",
         pair.first.c_str());
       return false;
     }
-    if (compile_opt_effort_[istrtg].empty()) {
+    /* Check if the current tool name has a valid entry in the compile entry */
+    auto tool_flatten_result = compile_flatten_[istrtg].find(tool_name_);
+    if (tool_flatten_result == compile_flatten_[istrtg].end()) {
       VTR_LOG_ERROR(
-        "Missing compilation optimization effort for a fabric synthesis strategy '%s'!\n",
-        pair.first.c_str());
+        "The required tool '%s' does not have the definition of flatten in the compilation section for a fabric synthesis strategy '%s'!\n",
+        tool_name_.c_str(), pair.first.c_str());
+      return false;
+    }
+    auto tool_opt_result = compile_opt_recipes_[istrtg].find(tool_name_);
+    if (tool_opt_result == compile_opt_recipes_[istrtg].end()) {
+      VTR_LOG_ERROR(
+        "The required tool '%s' does not have the definition of optimization recipe in the compile section for a fabric synthesis strategy '%s'!\n",
+        tool_name_.c_str(), pair.first.c_str());
       return false;
     }
   }
@@ -370,16 +383,16 @@ int FabricSynthStrategy::write_yaml_synth_task(const std::string& fname,
     for (std::string curr_design : strategy_designs(pair.first)) {
       s_task[YAML_SYNTH_TASK_CURRENT_DESIGN_].push_back(curr_design);
     }
-    s_task[YAML_SYNTH_TASK_COMPILE_FLATTEN_] = compile_flatten_[pair.second];
+    s_task[YAML_SYNTH_TASK_COMPILE_FLATTEN_] = compile_flatten_[pair.second][tool_name];
     /* Use synthesis tool and optimization recipe */
     s_task[YAML_SYNTH_TASK_COMPILE_NODE_][YAML_SYNTH_TASK_COMPILE_TOOL_] =
       tool_name_;
     s_task[YAML_SYNTH_TASK_COMPILE_NODE_][YAML_SYNTH_TASK_COMPILE_OPTIMIZATION_RECIPE_] =
-      compile_opt_recipes_[pair.second];
+      compile_opt_recipes_[pair.second][tool_name];
     for (std::string tgt_lib : target_libs_[pair.second]) {
       s_task[YAML_SYNTH_TASK_TARGET_LIBRARY_].push_back(replace_reserved_keywords(tgt_lib));
     }
-    for (std::string sdc_f : sdc_files_[pair.second]) {
+    for (std::string sdc_f : sdc_files_[pair.second][tool_name]) {
       s_task[YAML_SYNTH_TASK_SDC_].push_back(replace_reserved_keywords(sdc_f));
     }
     /* TODO: Support subblocks for hierarchical synthesis */

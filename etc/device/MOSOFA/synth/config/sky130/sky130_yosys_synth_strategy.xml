@@ -10,10 +10,15 @@
       <!-- Yosys only supports 1 liberty file -->
       <lib>hd</lib>
     </target_lib>
-    <compile flatten="true" optimization_recipe="${ROOT_PATH}/etc/device/MOSOFA/synth/opt_recipe/sky130/ys_opt.ys"/>
-    <!-- Yosys does not support SDC -->
-    <sdc>
-    </sdc>
+    <!--Define more compile for synopsys design compiler -->
+    <compile_tools>
+      <tool name="yosys">
+        <compile flatten="true" optimization_recipe="${ROOT_PATH}/etc/device/MOSOFA/synth/opt_recipe/sky130/ys_opt.ys"/>
+        <!-- Yosys does not support SDC -->
+        <sdc>
+        </sdc>
+      </tool>
+    </compile_tools>
   </strategy>
   <strategy name="sb">
     <designs>
@@ -23,10 +28,15 @@
       <!-- Yosys only supports 1 liberty file -->
       <lib>hd</lib>
     </target_lib>
-    <compile flatten="true" optimization_recipe="${ROOT_PATH}/etc/device/MOSOFA/synth/opt_recipe/sky130/ys_opt.ys"/>
-    <!-- Yosys does not support SDC -->
-    <sdc>
-    </sdc>
+    <!--Define more compile for synopsys design compiler -->
+    <compile_tools>
+      <tool name="yosys">
+        <compile flatten="true" optimization_recipe="${ROOT_PATH}/etc/device/MOSOFA/synth/opt_recipe/sky130/ys_opt.ys"/>
+        <!-- Yosys does not support SDC -->
+        <sdc>
+        </sdc>
+      </tool>
+    </compile_tools>
   </strategy>
   <strategy name="clb">
   <designs>
@@ -36,10 +46,15 @@
       <!-- Yosys only supports 1 liberty file -->
       <lib>hd</lib>
     </target_lib>
-    <compile flatten="true" optimization_recipe="${ROOT_PATH}/etc/device/MOSOFA/synth/opt_recipe/sky130/ys_opt.ys"/>
-    <!-- Yosys does not support SDC -->
-    <sdc>
-    </sdc>
+    <!--Define more compile for synopsys design compiler -->
+    <compile_tools>
+      <tool name="yosys">
+        <compile flatten="true" optimization_recipe="${ROOT_PATH}/etc/device/MOSOFA/synth/opt_recipe/sky130/ys_opt.ys"/>
+        <!-- Yosys does not support SDC -->
+        <sdc>
+        </sdc>
+      </tool>
+    </compile_tools>
   </strategy>
   <strategy name="io">
     <designs>
@@ -51,10 +66,15 @@
       <!-- Yosys only supports 1 liberty file -->
       <lib>hd</lib>
     </target_lib>
-    <compile flatten="true" optimization_recipe="${ROOT_PATH}/etc/device/MOSOFA/synth/opt_recipe/sky130/ys_opt.ys"/>
-    <!-- Yosys does not support SDC -->
-    <sdc>
-    </sdc>
+    <!--Define more compile for synopsys design compiler -->
+    <compile_tools>
+      <tool name="yosys">
+        <compile flatten="true" optimization_recipe="${ROOT_PATH}/etc/device/MOSOFA/synth/opt_recipe/sky130/ys_opt.ys"/>
+        <!-- Yosys does not support SDC -->
+        <sdc>
+        </sdc>
+      </tool>
+    </compile_tools>
   </strategy>
   <strategy name="io_dchain">
     <designs>
@@ -64,10 +84,15 @@
       <!-- Yosys only supports 1 liberty file -->
       <lib>hd</lib>
     </target_lib>
-    <compile flatten="true" optimization_recipe="${ROOT_PATH}/etc/device/MOSOFA/synth/opt_recipe/sky130/ys_opt.ys"/>
-    <!-- Yosys does not support SDC -->
-    <sdc>
-    </sdc>
+    <!--Define more compile for synopsys design compiler -->
+    <compile_tools>
+      <tool name="yosys">
+        <compile flatten="true" optimization_recipe="${ROOT_PATH}/etc/device/MOSOFA/synth/opt_recipe/sky130/ys_opt.ys"/>
+        <!-- Yosys does not support SDC -->
+        <sdc>
+        </sdc>
+      </tool>
+    </compile_tools>
   </strategy>
   <strategy name="direct_interc">
     <designs>
@@ -77,9 +102,14 @@
       <!-- Yosys only supports 1 liberty file -->
       <lib>hd</lib>
     </target_lib>
-    <compile flatten="true" optimization_recipe="${ROOT_PATH}/etc/device/MOSOFA/synth/opt_recipe/sky130/ys_opt.ys"/>
-    <!-- Yosys does not support SDC -->
-    <sdc>
-    </sdc>
+    <!--Define more compile for synopsys design compiler -->
+    <compile_tools>
+      <tool name="yosys">
+        <compile flatten="true" optimization_recipe="${ROOT_PATH}/etc/device/MOSOFA/synth/opt_recipe/sky130/ys_opt.ys"/>
+        <!-- Yosys does not support SDC -->
+        <sdc>
+        </sdc>
+      </tool>
+    </compile_tools>
   </strategy>
 </synth_strategies>

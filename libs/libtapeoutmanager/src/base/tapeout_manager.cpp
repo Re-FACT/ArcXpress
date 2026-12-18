@@ -739,17 +739,6 @@ bool TapeoutManager::set_ccff_max_fanout(const std::string& pdk_name, const size
   return true;
 }
 
-bool TapeoutManager::set_synth_sdc_root_path(const std::string& pdk_name, const std::string& val) {
-  auto result = synth_sdc_root_.find(pdk_name);
-  if (result != synth_sdc_root_.end() && result->second != val) {
-    VTR_LOG_WARN("Attempt to redefine synth sdc root for pdk '%s' from val '%s' to val '%s'!\n",
-                 pdk_name.c_str(), result->second.c_str(), val.c_str());
-    return false;
-  }
-  synth_sdc_root_[pdk_name] = val;
-  return true;
-}
-
 bool TapeoutManager::set_synth_strategy_file(const std::string& pdk_name, const std::string& val) {
   auto result = synth_strategy_file_.find(pdk_name);
   if (result != synth_strategy_file_.end() && result->second != val) {

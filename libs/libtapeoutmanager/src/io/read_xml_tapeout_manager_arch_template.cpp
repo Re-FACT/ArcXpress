@@ -40,10 +40,10 @@ static int read_xml_flow_settings_synth(pugi::xml_node& xml_synth,
       get_attribute(xml_syn_pdk, XML_TAPEOUT_FLOWSET_SYNTH_PDK_ATTRIBUTE_NAME, loc_data)
         .as_string();
 
-    pugi::xml_node xml_sdc_root =
-      get_single_child(xml_syn_pdk, XML_TAPEOUT_FLOWSET_SYNTH_SDC_NODE_NAME, loc_data);
-    std::string sdc_root_str = std::string(xml_sdc_root.child_value());
-    bool status = to_mgr.set_synth_sdc_root_path(pdk_name, sdc_root_str);
+    pugi::xml_node xml_synth_tool_config =
+      get_single_child(xml_syn_pdk, XML_TAPEOUT_FLOWSET_SYNTH_TOOL_CONFIG_NODE_NAME, loc_data);
+    std::string synth_tool_config_str = std::string(xml_synth_strategy.child_value());
+    status = to_mgr.set_synth_tool_config_file(pdk_name, synth_tool_config_str);
     if (!status) {
       num_err++;
     }

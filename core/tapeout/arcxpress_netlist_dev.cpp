@@ -30,7 +30,7 @@ static int setup_netlist_dev_manager_synth_aspect(
   nd_mgr.set_source_netlist_makeup_dir(to_mgr.netlist_makeup_key_root_path());
   int num_err = 0;
   num_err += nd_mgr.set_synth_tool(synth_tool) ? 0 : 1;
-  nd_mgr.set_source_synth_sdc_dir(to_mgr.synth_sdc_root_path(pdk_mgr.name()));
+  num_err += nd_mgr.set_synth_tool_config_file(to_mgr.synth_tool_config_file(pdk_mgr.name())) ? 0 : 1;
   if (cust_synth_strtg.empty()) {
     nd_mgr.set_source_synth_strategy_file(to_mgr.synth_strategy_file(pdk_mgr.name()));
   } else {
