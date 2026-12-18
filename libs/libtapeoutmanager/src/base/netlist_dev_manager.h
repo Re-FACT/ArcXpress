@@ -160,7 +160,7 @@ class NetlistDevManager {
   int netlist_makeup(const e_fabric_type& fb_type, const std::string& netlist_makeup_bin_path,
                      const bool& duplicate_netlist_only, const bool& verbose) const;
   int ccff_makeup(const std::string& ccff_makeup_bin_path, const bool& verbose) const;
-  int setup_rtl_synth(const bool& verbose) const;
+  int setup_rtl_synth(const std::string& ys_bin, const bool& verbose) const;
   int synth_rtl(const std::string& synth_bin_path, const bool& dryrun, const size_t& max_jobs,
                 const bool& verbose) const;
   int parse_post_synth_block_report(const std::string& synth_bin_path, const size_t& max_jobs,
@@ -175,7 +175,9 @@ class NetlistDevManager {
   int init_netlist_dir(const e_fabric_type& fb_type, const bool& verbose) const;
   int init_netlist_dir_all(const bool& verbose) const;
   /* Optimize netlists */
-  int optimize_netlist(const std::string& ccff_makeup_bin_path, const std::string& synth_bin_path,
+  int optimize_netlist(const std::string& ccff_makeup_bin_path,
+                       const std::string& yosys_bin_path,
+                       const std::string& synth_bin_path,
                        const std::string& stage_sel, const bool& dryrun, const size_t& max_jobs,
                        const bool& verbose) const;
   /* Analyze netlists */

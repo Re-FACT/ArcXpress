@@ -4,7 +4,7 @@
     <synth>
       <pdk name="sky130">
         <strategy>${ROOT_PATH}/etc/device/MOSOFA/synth/config/sky130/sky130_synth_strategies.xml</strategy>
-        <tool_config>${ROOT_PATH}/etc/device/MOSOFA/synth/config/tool_config.xml</tool_config>
+        <tool_config>${ROOT_PATH}/etc/device/MOSOFA/synth/config/tool_config.yaml</tool_config>
         <ccff_max_fanout>33</ccff_max_fanout>
       </pdk>
     </synth>

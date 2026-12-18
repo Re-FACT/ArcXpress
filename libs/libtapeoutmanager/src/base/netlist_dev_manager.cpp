@@ -31,6 +31,7 @@
 #include "write_xml_openfpga_arch.h"
 #include "write_xml_pdk_manager.h"
 #include "write_xml_pin_constraints.h"
+#include "tool_config_rewriter.h"
 
 namespace arcxpress {  // Begin namespace arcxpress
 
@@ -1854,7 +1855,7 @@ int NetlistDevManager::setup_gl_placeholder_dir(const bool& verbose) const {
   return num_err ? openfpga::CMD_EXEC_FATAL_ERROR : openfpga::CMD_EXEC_SUCCESS;
 }
 
-int NetlistDevManager::setup_rtl_synth(const bool& verbose) const {
+int NetlistDevManager::setup_rtl_synth(const std::string& ys_bin, const bool& verbose) const {
   int num_err = 0;
 
   std::string pdk_config_fpath =
@@ -1871,10 +1872,9 @@ int NetlistDevManager::setup_rtl_synth(const bool& verbose) const {
   std::filesystem::path src_tool_fpath = src_synth_tool_config_file_;
   std::filesystem::path des_tool_fpath = synth_tool_config_file();
   openfpga::create_directory(des_tool_fpath.parent_path().string(), true, verbose);
-  std::filesystem::copy(src_tool_fpath, des_tool_fpath,
-                        std::filesystem::copy_options::overwrite_existing |
-                        std::filesystem::copy_options::recursive |
-                        std::filesystem::copy_options::copy_symlinks);
+  ToolConfigRewriter tool_cfg_rewriter(src_synth_tool_config_file_);
+  tool_cfg_rewriter.set_yosys_bin(ys_bin);
+  tool_cfg_rewriter.write(synth_tool_config_file());
   VTR_LOG("Done\n");
 
   /* Generate configuration file */
@@ -2292,6 +2292,7 @@ int NetlistDevManager::parse_post_synth_tile_report(const std::string& synth_bin
 }
 
 int NetlistDevManager::optimize_netlist(const std::string& ccff_makeup_bin_path,
+                                        const std::string& yosys_bin_path,
                                         const std::string& synth_bin_path,
                                         const std::string& stage_sel, const bool& dryrun,
                                         const size_t& max_jobs, const bool& verbose) const {
@@ -2306,7 +2307,7 @@ int NetlistDevManager::optimize_netlist(const std::string& ccff_makeup_bin_path,
       return openfpga::CMD_EXEC_FATAL_ERROR;
     }
     /* Setup synthesis tasks */
-    status = setup_rtl_synth(verbose);
+    status = setup_rtl_synth(yosys_bin_path, verbose);
     if (status != openfpga::CMD_EXEC_SUCCESS) {
       return openfpga::CMD_EXEC_FATAL_ERROR;
     }

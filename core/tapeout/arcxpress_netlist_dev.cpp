@@ -343,7 +343,9 @@ int netlist_opt(ArcxpressContext& arcxpress_ctx, const openfpga::Command& cmd,
   if (cmd_ctx.option_enable(cmd, opt_j)) {
     max_jobs = std::stoi(cmd_ctx.option_value(cmd, opt_j));
   }
-  status = nd_mgr.optimize_netlist(to_mgr.ccff_makeup_bin_path(), to_mgr.synth_bin_path(),
+  status = nd_mgr.optimize_netlist(to_mgr.ccff_makeup_bin_path(),
+                                   to_mgr.frontend_bin_path(), /* TODO: Should we restrict frontend to be yosys only */
+                                   to_mgr.synth_bin_path(),
                                    stage_sel, dryrun, max_jobs, verbosity == 1);
   if (status != openfpga::CMD_EXEC_SUCCESS) {
     return openfpga::CMD_EXEC_FATAL_ERROR;
