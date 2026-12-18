@@ -8,12 +8,12 @@
 #   - the '[tcl]' is defined through the syntax 'tcl' 
 yosys:
   bin: yosys
-  runtime_script: "run.ys"
+  runtime_script: "run.tcl"
   runtime_log: "run.log"
   options: "kargs"
   kargs:
     - name: "-s [runtime_script]"
-    - name: "-s [runtime_log]"
+    - name: "-l [runtime_log]"
 snps_dc:
   bin: dc_shell
   runtime_script: "run.ys"
