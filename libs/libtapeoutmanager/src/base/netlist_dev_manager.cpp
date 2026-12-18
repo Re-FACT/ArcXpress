@@ -1957,7 +1957,7 @@ int NetlistDevManager::synth_rtl(const std::string& synth_bin_path, const bool& 
   std::string syn_cmd(std::string(PYTHON_COMMAND_) + std::string(" ") + synth_bin_path);
   syn_cmd += std::string(" --config ") + synth_compile_config_file();
   syn_cmd += std::string(" --tool_config ") + synth_tool_config_file();
-  syn_cmd += std::string(" --dc_rundir ") + synth_runtime_dir();
+  syn_cmd += std::string(" --qsyn_rundir ") + synth_runtime_dir();
   syn_cmd += std::string(" --pdk_config ") + pdk_config_fpath;
   syn_cmd += std::string(" --jobs ") + std::to_string(max_jobs);
   syn_cmd += std::string(" --mux_modules ") +
@@ -2008,7 +2008,7 @@ int NetlistDevManager::parse_post_synth_block_report(const std::string& synth_bi
   std::string syn_cmd(std::string(PYTHON_COMMAND_) + std::string(" ") + synth_bin_path);
   syn_cmd += std::string(" --config ") + synth_compile_config_file();
   syn_cmd += std::string(" --tool_config ") + synth_tool_config_file();
-  syn_cmd += std::string(" --dc_rundir ") + synth_runtime_dir();
+  syn_cmd += std::string(" --qsyn_rundir ") + synth_runtime_dir();
   syn_cmd += std::string(" --pdk_config ") + pdk_config_fpath;
   syn_cmd += std::string(" --jobs ") + std::to_string(max_jobs);
   syn_cmd += std::string(" --parse_report_only ");
@@ -2212,7 +2212,7 @@ int NetlistDevManager::analyze_tile_ppa(const std::string& synth_bin_path, const
   std::string syn_cmd(std::string(PYTHON_COMMAND_) + std::string(" ") + synth_bin_path);
   syn_cmd += std::string(" --config ") + synth_analyze_config_file();
   syn_cmd += std::string(" --tool_config ") + synth_tool_config_file();
-  syn_cmd += std::string(" --dc_rundir ") + synth_runtime_dir();
+  syn_cmd += std::string(" --qsyn_rundir ") + synth_runtime_dir();
   syn_cmd += std::string(" --pdk_config ") + pdk_config_fpath;
   syn_cmd += std::string(" --jobs ") + std::to_string(max_jobs);
   if (dryrun) {
@@ -2259,7 +2259,7 @@ int NetlistDevManager::parse_post_synth_tile_report(const std::string& synth_bin
   std::string syn_cmd(std::string(PYTHON_COMMAND_) + std::string(" ") + synth_bin_path);
   syn_cmd += std::string(" --config ") + synth_analyze_config_file();
   syn_cmd += std::string(" --tool_config ") + synth_tool_config_file();
-  syn_cmd += std::string(" --dc_rundir ") + synth_runtime_dir();
+  syn_cmd += std::string(" --qsyn_rundir ") + synth_runtime_dir();
   syn_cmd += std::string(" --pdk_config ") + pdk_config_fpath;
   syn_cmd += std::string(" --jobs ") + std::to_string(max_jobs);
   syn_cmd += std::string(" --parse_report_only ");
