@@ -21,7 +21,6 @@ FabricSynthStrategy::FabricSynthStrategy(const std::string& root_path, const std
 
   YAML_TECH_NODE_ = "technology";
   YAML_TECH_NAME_ = "name";
-  YAML_TECH_ROOT_ = "root";
   YAML_TECH_CORNER_ = "corner";
   YAML_NETLIST_NODE_ = "netlist";
   YAML_NETLIST_INPUT_ = "input";
@@ -341,7 +340,6 @@ int FabricSynthStrategy::add_yaml_tech_info(YAML::Node& config) const {
   int num_err = 0;
   config[YAML_TECH_NODE_][YAML_TECH_NAME_] = tech_name_;
   /* Dummy string. It will be ignored whatever */
-  config[YAML_TECH_NODE_][YAML_TECH_ROOT_] = "${PDK_ROOT}";
   config[YAML_TECH_NODE_][YAML_TECH_CORNER_] = corner_;
 
   return num_err;

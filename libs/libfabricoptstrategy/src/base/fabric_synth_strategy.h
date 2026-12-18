@@ -100,7 +100,6 @@ class FabricSynthStrategy {
   /* Constants for YAML writer */
   std::string YAML_TECH_NODE_;
   std::string YAML_TECH_NAME_;
-  std::string YAML_TECH_ROOT_;
   std::string YAML_TECH_CORNER_;
   std::string YAML_NETLIST_NODE_;
   std::string YAML_NETLIST_INPUT_;
