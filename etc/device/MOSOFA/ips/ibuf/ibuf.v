@@ -1,13 +1,13 @@
 `default_nettype none
 
-module ibuf (a2f_i, 
+module ibuf (soc_in_i, 
             fpga_in_o
            );
 
-input  wire a2f_i;      // ASIC-to-FPGA
-output wire fpga_in_o;     // FPGA side input
+input  wire soc_in_i;      // SoC-to-eFPGA
+output wire fpga_in_o;     // eFPGA side input
 
- assign fpga_in_o = a2f_i;
+ assign fpga_in_o = soc_in_i;
 
 endmodule
 
