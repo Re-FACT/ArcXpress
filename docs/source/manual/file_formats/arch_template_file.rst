@@ -37,14 +37,6 @@ If user defines a PDK which is not supported here, custom synthesis settings wil
 
   Specify the name of the PDK which can be found in the PDK configuration file. The dedicated synthesis settings can only be available when the name of PDK matches.
 
-.. option:: <tool name="<string>"/>
-
-  Specify the name of the synthesis tool. Currently support [ ``yosys`` | ``snps_dc`` ], denoting Yosys and Synopsys Design Compiler. For each synthesis tool, a dedicated set of synthesis strategy is applied. When user specify the tool name and run netlist optimization, the synthesis strategies will be applied.
-
-.. option:: sdc
-
-  The root directory that contains all the SDC files required by netlist synthesis
-
 .. option:: strategy
 
   The synthesis strategy file required to run netlist synthesis. See details in :ref:`file_format_synth_strategy_file`
