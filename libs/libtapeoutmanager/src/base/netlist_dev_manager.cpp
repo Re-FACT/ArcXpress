@@ -1936,6 +1936,7 @@ int NetlistDevManager::setup_rtl_synth(const std::string& ys_bin, const bool& ve
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }
 
+  VTR_LOG_ERROR("All sanity checks passed. Writing synthesis strategy to '%s'...\n", des_config_fpath.c_str());
   status = syn_strtg.write_yaml_synth_task(des_config_fpath, verbose);
   if (status != openfpga::CMD_EXEC_SUCCESS) {
     return openfpga::CMD_EXEC_FATAL_ERROR;

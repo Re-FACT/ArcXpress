@@ -391,8 +391,12 @@ int FabricSynthStrategy::write_yaml_synth_task(const std::string& fname,
     for (std::string tgt_lib : target_libs_[pair.second]) {
       s_task[YAML_SYNTH_TASK_TARGET_LIBRARY_].push_back(replace_reserved_keywords(tgt_lib));
     }
-    for (std::string sdc_f : sdc_files_[pair.second].at(tool_name_)) {
-      s_task[YAML_SYNTH_TASK_SDC_].push_back(replace_reserved_keywords(sdc_f));
+    /* Optionally include sdc files */
+    auto sdc_result = sdc_files_[pair.second].find(tool_name_);
+    if (sdc_result != sdc_files_[pair.second].end()) {
+      for (std::string sdc_f : sdc_files_[pair.second].at(tool_name_)) {
+        s_task[YAML_SYNTH_TASK_SDC_].push_back(replace_reserved_keywords(sdc_f));
+      }
     }
     /* TODO: Support subblocks for hierarchical synthesis */
     /* Report area only for Yosys */
