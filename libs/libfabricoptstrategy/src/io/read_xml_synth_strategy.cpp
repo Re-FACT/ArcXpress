@@ -79,23 +79,16 @@ static int read_xml_strategy(pugi::xml_node& xml_node, const pugiutil::loc_data&
   /* compile options */
   pugi::xml_node xml_compile =
     get_single_child(xml_node, XML_SYNTHSTRATEGY_STRATEGY_NODE_COMPILE, loc_data);
-  std::string cmpl_type =
-    get_attribute(xml_compile, XML_SYNTHSTRATEGY_STRATEGY_COMPILE_ATTR_TYPE, loc_data).as_string();
-  status = syn_strtg.set_compile_type(s_name, cmpl_type);
+  std::string cmpl_flatten =
+    get_attribute(xml_compile, XML_SYNTHSTRATEGY_STRATEGY_COMPILE_ATTR_FLATTEN, loc_data).as_string();
+  status = syn_strtg.set_compile_flatten(s_name, cmpl_flatten);
   if (status != openfpga::CMD_EXEC_SUCCESS) {
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }
-  std::string cmpl_opt =
-    get_attribute(xml_compile, XML_SYNTHSTRATEGY_STRATEGY_COMPILE_ATTR_OPTIMIZATION, loc_data)
+  std::string cmpl_opt_recipe =
+    get_attribute(xml_compile, XML_SYNTHSTRATEGY_STRATEGY_COMPILE_ATTR_OPTIMIZATION_RECIPE, loc_data)
       .as_string();
-  status = syn_strtg.set_compile_optimization_target(s_name, cmpl_opt);
-  if (status != openfpga::CMD_EXEC_SUCCESS) {
-    return openfpga::CMD_EXEC_FATAL_ERROR;
-  }
-  std::string cmpl_effort =
-    get_attribute(xml_compile, XML_SYNTHSTRATEGY_STRATEGY_COMPILE_ATTR_EFFORT, loc_data)
-      .as_string();
-  status = syn_strtg.set_compile_optimization_effort(s_name, cmpl_effort);
+  status = syn_strtg.set_compile_optimization_recipe(s_name, cmpl_opt_recipe);
   if (status != openfpga::CMD_EXEC_SUCCESS) {
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }

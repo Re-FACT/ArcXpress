@@ -132,6 +132,7 @@ class NetlistDevManager {
   std::string synth_sdc_dir() const;
   std::string synth_runtime_dir() const;
   std::string synth_compile_config_file() const;
+  std::string synth_tool_config_file() const;
   std::string synth_analyze_config_file() const;
   std::string report_timing_dirpath(const e_fabric_type& fb_type,
                                     const e_netlist_type& nlist_type) const;
@@ -209,6 +210,7 @@ class NetlistDevManager {
   void set_source_netlist_makeup_dir(const std::string& nmakeup_dir);
   void set_source_synth_sdc_dir(const std::string& sdc_dir);
   void set_source_synth_strategy_file(const std::string& val);
+  void set_source_synth_tool_config_file(const std::string& val);
   void set_source_floorplan_strategy_file(const std::string& val);
   void add_pdk_verilog(const std::string& f_name);
   bool add_netlist_flag(const std::string& flag, const std::string& val);
@@ -330,6 +332,7 @@ class NetlistDevManager {
   std::map<e_file_type, std::string> src_openfpga_setting_files_;
   std::string src_netlist_makeup_dir_;
   std::string src_synth_sdc_dir_;
+  std::string src_synth_tool_config_file_;
   std::string src_synth_strategy_file_;
   std::string src_floorplan_strategy_file_;
   std::vector<std::string> ip_files_;
@@ -400,6 +403,7 @@ class NetlistDevManager {
   std::string NETLIST_FPGA_CORE_FILENAME_;
   std::string NETLIST_INCLUDE_FILENAME_;
   std::string OPENFPGA_LOG_FILENAME_;
+  std::string SYNTH_TOOL_CONFIG_FILENAME_;
   std::string SYNTH_COMPILE_CONFIG_FILENAME_;
   std::string SYNTH_ANALYZE_CONFIG_FILENAME_;
   std::string ARCH_TIMING_FILE_PREFIX_;

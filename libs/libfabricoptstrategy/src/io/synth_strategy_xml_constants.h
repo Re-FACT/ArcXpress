@@ -14,9 +14,8 @@ constexpr const char* XML_SYNTHSTRATEGY_STRATEGY_DESIGNS_NODE_PATTERN = "pattern
 constexpr const char* XML_SYNTHSTRATEGY_STRATEGY_NODE_TARGETLIB = "target_lib";
 constexpr const char* XML_SYNTHSTRATEGY_STRATEGY_TARGETLIB_NODE_LIB = "lib";
 constexpr const char* XML_SYNTHSTRATEGY_STRATEGY_NODE_COMPILE = "compile";
-constexpr const char* XML_SYNTHSTRATEGY_STRATEGY_COMPILE_ATTR_TYPE = "type";
-constexpr const char* XML_SYNTHSTRATEGY_STRATEGY_COMPILE_ATTR_OPTIMIZATION = "optimization";
-constexpr const char* XML_SYNTHSTRATEGY_STRATEGY_COMPILE_ATTR_EFFORT = "effort";
+constexpr const char* XML_SYNTHSTRATEGY_STRATEGY_COMPILE_ATTR_FLATTEN = "flatten";
+constexpr const char* XML_SYNTHSTRATEGY_STRATEGY_COMPILE_ATTR_OPTIMIZATION_RECIPE = "optimization_recipe";
 constexpr const char* XML_SYNTHSTRATEGY_STRATEGY_NODE_SDC = "sdc";
 constexpr const char* XML_SYNTHSTRATEGY_STRATEGY_SDC_NODE_FILE = "file";
 
