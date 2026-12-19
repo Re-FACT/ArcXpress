@@ -319,7 +319,7 @@ int netlist_opt(ArcxpressContext& arcxpress_ctx, const openfpga::Command& cmd,
     cust_synth_strtg = cmd_ctx.option_value(cmd, opt_strtg);
   }
   /* Get synthesis tool */
-  std::string synth_tool;
+  std::string synth_tool = nd_mgr.default_synth_tool();
   if (cmd_ctx.option_enable(cmd, opt_tool)) {
     synth_tool = cmd_ctx.option_value(cmd, opt_tool);
   }
@@ -414,7 +414,7 @@ int analyze_tile_area(ArcxpressContext& arcxpress_ctx, const openfpga::Command& 
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }
   /* Get synthesis tool */
-  std::string synth_tool;
+  std::string synth_tool = nd_mgr.default_synth_tool();
   if (cmd_ctx.option_enable(cmd, opt_tool)) {
     synth_tool = cmd_ctx.option_value(cmd, opt_tool);
   }

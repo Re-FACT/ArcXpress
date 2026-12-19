@@ -2837,10 +2837,14 @@ bool NetlistDevManager::set_synth_tool(const std::string& val) {
   /* Sanity checks */
   synth_tool_type_ = str2synth_tool_type(val, true);
   if (!valid_synth_tool_type(synth_tool_type_)) {
-    VTR_LOG_ERROR("Invalid type for synthesis tool!");
+    VTR_LOG_ERROR("Invalid type '%s' for synthesis tool!", val.c_str());
     return false;
   }
   return true;
+}
+
+std::string NetlistDevManager::default_synth_tool() const {
+  return synth_tool_type2str(e_synth_tool_type::YOSYS);
 }
 
 }  // End namespace arcxpress

@@ -108,6 +108,7 @@ class NetlistDevManager {
   std::vector<size_t> greset_sweep_ids() const;
 
  public: /* -- Accessors -- */
+  std::string default_synth_tool() const;
   std::string opt_stage_all_str() const;
   /* Print the path to the file and show the content */
   int show_file(const e_fabric_type& fb_type, const e_file_type& f_type, const bool& verbose) const;
