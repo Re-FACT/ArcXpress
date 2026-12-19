@@ -27,7 +27,8 @@ static int write_xml_flow_settings_synth(pugi::xml_node& flset_node, const Tapeo
     pugi::xml_node pdk_node = synth_node.append_child(XML_TAPEOUT_FLOWSET_SYNTH_PDK_NODE_NAME);
     pdk_node.append_attribute(XML_TAPEOUT_FLOWSET_SYNTH_PDK_ATTRIBUTE_NAME) = pdk_name.c_str();
 
-    pugi::xml_node tool_cfg_node = pdk_node.append_child(XML_TAPEOUT_FLOWSET_SYNTH_TOOL_CONFIG_NODE_NAME);
+    pugi::xml_node tool_cfg_node =
+      pdk_node.append_child(XML_TAPEOUT_FLOWSET_SYNTH_TOOL_CONFIG_NODE_NAME);
     tool_cfg_node.text().set(to_mgr.synth_tool_config_file(pdk_name, keep_reserved_word).c_str());
 
     pugi::xml_node strategy_node =

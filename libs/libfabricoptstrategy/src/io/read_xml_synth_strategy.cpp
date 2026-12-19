@@ -25,22 +25,23 @@
 namespace arcxpress {  // Begin namespace arcxpress
 
 static int read_xml_strategy_tool(pugi::xml_node& xml_node, const pugiutil::loc_data& loc_data,
-                             FabricSynthStrategy& syn_strtg, 
-                             const std::string& strtg_name,
-                             const bool& verbose) {
+                                  FabricSynthStrategy& syn_strtg, const std::string& strtg_name,
+                                  const bool& verbose) {
   std::string tool_name =
     get_attribute(xml_node, XML_SYNTHSTRATEGY_STRATEGY_TOOL_ATTR_NAME, loc_data).as_string();
 
   pugi::xml_node xml_compile =
     get_single_child(xml_node, XML_SYNTHSTRATEGY_STRATEGY_NODE_COMPILE, loc_data);
   std::string cmpl_flatten =
-    get_attribute(xml_compile, XML_SYNTHSTRATEGY_STRATEGY_COMPILE_ATTR_FLATTEN, loc_data).as_string();
+    get_attribute(xml_compile, XML_SYNTHSTRATEGY_STRATEGY_COMPILE_ATTR_FLATTEN, loc_data)
+      .as_string();
   int status = syn_strtg.set_compile_flatten(strtg_name, tool_name, cmpl_flatten);
   if (status != openfpga::CMD_EXEC_SUCCESS) {
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }
   std::string cmpl_opt_recipe =
-    get_attribute(xml_compile, XML_SYNTHSTRATEGY_STRATEGY_COMPILE_ATTR_OPTIMIZATION_RECIPE, loc_data)
+    get_attribute(xml_compile, XML_SYNTHSTRATEGY_STRATEGY_COMPILE_ATTR_OPTIMIZATION_RECIPE,
+                  loc_data)
       .as_string();
   status = syn_strtg.set_compile_optimization_recipe(strtg_name, tool_name, cmpl_opt_recipe);
   if (status != openfpga::CMD_EXEC_SUCCESS) {

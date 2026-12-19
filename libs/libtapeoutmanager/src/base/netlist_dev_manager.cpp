@@ -24,6 +24,7 @@
 #include "report_floorplan.h"
 #include "run_floorplan_flow.h"
 #include "tableprinter.h"
+#include "tool_config_rewriter.h"
 #include "verilog_port_types.h"
 #include "verilog_writer_utils.h"
 #include "vtr_assert.h"
@@ -31,7 +32,6 @@
 #include "write_xml_openfpga_arch.h"
 #include "write_xml_pdk_manager.h"
 #include "write_xml_pin_constraints.h"
-#include "tool_config_rewriter.h"
 
 namespace arcxpress {  // Begin namespace arcxpress
 
@@ -1881,11 +1881,12 @@ int NetlistDevManager::setup_rtl_synth(const std::string& ys_bin, const bool& ve
   std::string strtg_fpath = src_synth_strategy_file_;
   std::string des_config_fpath = synth_compile_config_file();
   VTR_LOG("Generating synthesis task configuration to '%s'\n", des_config_fpath.c_str());
-  /* TODO: Support 
+  /* TODO: Support
    * 1. synthesis tool customization
    * 2. optimization recipe
    * 3. report files */
-  FabricSynthStrategy syn_strtg(booting_root_, pdk_mgr_->name(), default_corner_, synth_tool_type2str(synth_tool_type_));
+  FabricSynthStrategy syn_strtg(booting_root_, pdk_mgr_->name(), default_corner_,
+                                synth_tool_type2str(synth_tool_type_));
   /* Generate the task file */
   e_fabric_type fb_type = e_fabric_type::DP;
   syn_strtg.set_netlist_input(netlist_dir(fb_type, e_netlist_type::RTL));
@@ -1936,7 +1937,8 @@ int NetlistDevManager::setup_rtl_synth(const std::string& ys_bin, const bool& ve
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }
 
-  VTR_LOG_ERROR("All sanity checks passed. Writing synthesis strategy to '%s'...\n", des_config_fpath.c_str());
+  VTR_LOG_ERROR("All sanity checks passed. Writing synthesis strategy to '%s'...\n",
+                des_config_fpath.c_str());
   status = syn_strtg.write_yaml_synth_task(des_config_fpath, verbose);
   if (status != openfpga::CMD_EXEC_SUCCESS) {
     return openfpga::CMD_EXEC_FATAL_ERROR;
@@ -2168,7 +2170,8 @@ int NetlistDevManager::analyze_tile_ppa(const std::string& synth_bin_path, const
   std::string strtg_fpath = src_synth_strategy_file_;
   std::string des_config_fpath = synth_analyze_config_file();
   VTR_LOG("Generating analyze task configuration to '%s'\n", des_config_fpath.c_str());
-  FabricSynthStrategy syn_strtg(booting_root_, pdk_mgr_->name(), default_corner_, synth_tool_type2str(synth_tool_type_));
+  FabricSynthStrategy syn_strtg(booting_root_, pdk_mgr_->name(), default_corner_,
+                                synth_tool_type2str(synth_tool_type_));
   /* Generate the task file */
   e_fabric_type fb_type = e_fabric_type::DP;
   syn_strtg.set_netlist_input(netlist_dir(fb_type, e_netlist_type::GL));
@@ -2378,7 +2381,8 @@ int NetlistDevManager::coarse_floorplan(const std::string& rpt_fpath,
     VTR_LOGV("Loading default floorplan strategy from: %s\n", src_floorplan_strategy_file_.c_str());
   }
   std::string strtg_fpath = src_synth_strategy_file_;
-  FabricSynthStrategy syn_strtg(booting_root_, pdk_mgr_->name(), default_corner_, synth_tool_type2str(synth_tool_type_));
+  FabricSynthStrategy syn_strtg(booting_root_, pdk_mgr_->name(), default_corner_,
+                                synth_tool_type2str(synth_tool_type_));
   /* Deposit info required to be a valid general setting */
 
   syn_strtg.set_netlist_input(netlist_dir(fb_type, e_netlist_type::RTL));
@@ -2786,8 +2790,8 @@ std::string NetlistDevManager::greset_bitstream_value_file(const size_t& rst_swe
                                 e_script_type::OPENFPGA_SCRIPT_GRSTBITGEN, rst_sweep_id, verbose);
 }
 
-NetlistDevManager::e_synth_tool_type NetlistDevManager::str2synth_tool_type(const std::string& str,
-                                                                    const bool& verbose) const {
+NetlistDevManager::e_synth_tool_type NetlistDevManager::str2synth_tool_type(
+  const std::string& str, const bool& verbose) const {
   for (int itype = size_t(NetlistDevManager::e_synth_tool_type::YOSYS);
        itype != size_t(NetlistDevManager::e_synth_tool_type::NUM_TYPES); ++itype) {
     if (str == std::string(SYNTH_TOOL_TYPE_STRING_[itype])) {
@@ -2800,7 +2804,7 @@ NetlistDevManager::e_synth_tool_type NetlistDevManager::str2synth_tool_type(cons
 }
 
 std::string NetlistDevManager::synth_tool_type2str(const NetlistDevManager::e_synth_tool_type& type,
-                                               const bool& verbose) const {
+                                                   const bool& verbose) const {
   if (!valid_synth_tool_type(type)) {
     VTR_LOGV_ERROR(verbose, "Invalid type of synthesis tool! Expect %s\n",
                    synth_tool_type_all2str().c_str());
@@ -2820,7 +2824,8 @@ std::string NetlistDevManager::synth_tool_type_all2str() const {
   return full_types;
 }
 
-bool NetlistDevManager::valid_synth_tool_type(const NetlistDevManager::e_synth_tool_type& st_type) const {
+bool NetlistDevManager::valid_synth_tool_type(
+  const NetlistDevManager::e_synth_tool_type& st_type) const {
   return st_type != NetlistDevManager::e_synth_tool_type::NUM_TYPES;
 }
 
@@ -2831,7 +2836,6 @@ void NetlistDevManager::check_valid_synth_tool_type(
     exit(openfpga::CMD_EXEC_FATAL_ERROR);
   }
 }
-
 
 bool NetlistDevManager::set_synth_tool(const std::string& val) {
   /* Sanity checks */

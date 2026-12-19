@@ -674,7 +674,7 @@ size_t TapeoutManager::ccff_max_fanout(const std::string& pdk_name) const {
 }
 
 std::string TapeoutManager::synth_tool_config_file(const std::string& pdk_name,
-                                                const bool& keep_reserved_word) const {
+                                                   const bool& keep_reserved_word) const {
   auto result = synth_tool_config_file_.find(pdk_name);
   if (result == synth_tool_config_file_.end()) {
     VTR_LOG_ERROR("The provided pdk '%s' is not supported\n", pdk_name.c_str());
@@ -740,11 +740,13 @@ bool TapeoutManager::set_ccff_max_fanout(const std::string& pdk_name, const size
   return true;
 }
 
-bool TapeoutManager::set_synth_tool_config_file(const std::string& pdk_name, const std::string& val) {
+bool TapeoutManager::set_synth_tool_config_file(const std::string& pdk_name,
+                                                const std::string& val) {
   auto result = synth_tool_config_file_.find(pdk_name);
   if (result != synth_tool_config_file_.end() && result->second != val) {
-    VTR_LOG_WARN("Attempt to redefine synth tool configuration for pdk '%s' from val '%s' to val '%s'!\n",
-                 pdk_name.c_str(), result->second.c_str(), val.c_str());
+    VTR_LOG_WARN(
+      "Attempt to redefine synth tool configuration for pdk '%s' from val '%s' to val '%s'!\n",
+      pdk_name.c_str(), result->second.c_str(), val.c_str());
     return false;
   }
   synth_tool_config_file_[pdk_name] = val;

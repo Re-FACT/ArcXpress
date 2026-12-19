@@ -27,7 +27,7 @@ class NetlistDevManager {
     ULTIMATE,
     NUM_TYPES /* Count the number of types, also this is an invalid type */
   };
-  enum class e_synth_tool_type { 
+  enum class e_synth_tool_type {
     YOSYS = 0,
     SNPS_DC,
     NUM_TYPES /* Count the number of types, also this is an invalid type */
@@ -176,11 +176,9 @@ class NetlistDevManager {
   int init_netlist_dir(const e_fabric_type& fb_type, const bool& verbose) const;
   int init_netlist_dir_all(const bool& verbose) const;
   /* Optimize netlists */
-  int optimize_netlist(const std::string& ccff_makeup_bin_path,
-                       const std::string& yosys_bin_path,
-                       const std::string& synth_bin_path,
-                       const std::string& stage_sel, const bool& dryrun, const size_t& max_jobs,
-                       const bool& verbose) const;
+  int optimize_netlist(const std::string& ccff_makeup_bin_path, const std::string& yosys_bin_path,
+                       const std::string& synth_bin_path, const std::string& stage_sel,
+                       const bool& dryrun, const size_t& max_jobs, const bool& verbose) const;
   /* Analyze netlists */
   int coarse_analyze_netlist(const std::string& synth_bin_path, const bool& dryrun,
                              const size_t& max_jobs, const bool& verbose) const;

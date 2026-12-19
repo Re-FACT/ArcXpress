@@ -259,7 +259,7 @@ class TapeoutManager {
   std::string netlist_makeup_key_root_path(const bool& keep_reserved_word = false) const;
   std::vector<std::string> synth_pdk_names() const;
   std::string synth_tool_config_file(const std::string& pdk_name,
-                                  const bool& keep_reserved_word = false) const;
+                                     const bool& keep_reserved_word = false) const;
   std::string synth_strategy_file(const std::string& pdk_name,
                                   const bool& keep_reserved_word = false) const;
   std::vector<std::string> floorplan_pdk_names() const;

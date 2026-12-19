@@ -140,9 +140,8 @@ int FabricSynthStrategy::add_target_lib(const std::string& name, const std::stri
   return openfpga::CMD_EXEC_SUCCESS;
 }
 
-int FabricSynthStrategy::set_compile_flatten(const std::string& strtg_name, 
-                                             const std::string& tool_name,
-                                             const std::string& val) {
+int FabricSynthStrategy::set_compile_flatten(const std::string& strtg_name,
+                                             const std::string& tool_name, const std::string& val) {
   if (!valid_strategy(strtg_name)) {
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }
@@ -160,8 +159,7 @@ int FabricSynthStrategy::set_compile_optimization_recipe(const std::string& strt
   return openfpga::CMD_EXEC_SUCCESS;
 }
 
-int FabricSynthStrategy::add_sdc(const std::string& strtg_name,
-                                 const std::string& tool_name,
+int FabricSynthStrategy::add_sdc(const std::string& strtg_name, const std::string& tool_name,
                                  const std::string& val) {
   if (!valid_strategy(strtg_name)) {
     return openfpga::CMD_EXEC_FATAL_ERROR;
@@ -214,14 +212,16 @@ bool FabricSynthStrategy::validate_strategies() const {
     auto tool_flatten_result = compile_flatten_[istrtg].find(tool_name_);
     if (tool_flatten_result == compile_flatten_[istrtg].end()) {
       VTR_LOG_ERROR(
-        "The required tool '%s' does not have the definition of flatten in the compilation section for a fabric synthesis strategy '%s'!\n",
+        "The required tool '%s' does not have the definition of flatten in the compilation section "
+        "for a fabric synthesis strategy '%s'!\n",
         tool_name_.c_str(), pair.first.c_str());
       return false;
     }
     auto tool_opt_result = compile_opt_recipes_[istrtg].find(tool_name_);
     if (tool_opt_result == compile_opt_recipes_[istrtg].end()) {
       VTR_LOG_ERROR(
-        "The required tool '%s' does not have the definition of optimization recipe in the compile section for a fabric synthesis strategy '%s'!\n",
+        "The required tool '%s' does not have the definition of optimization recipe in the compile "
+        "section for a fabric synthesis strategy '%s'!\n",
         tool_name_.c_str(), pair.first.c_str());
       return false;
     }
@@ -382,8 +382,7 @@ int FabricSynthStrategy::write_yaml_synth_task(const std::string& fname,
     }
     s_task[YAML_SYNTH_TASK_COMPILE_FLATTEN_] = compile_flatten_[pair.second].at(tool_name_);
     /* Use synthesis tool and optimization recipe */
-    s_task[YAML_SYNTH_TASK_COMPILE_NODE_][YAML_SYNTH_TASK_COMPILE_TOOL_] =
-      tool_name_;
+    s_task[YAML_SYNTH_TASK_COMPILE_NODE_][YAML_SYNTH_TASK_COMPILE_TOOL_] = tool_name_;
     s_task[YAML_SYNTH_TASK_COMPILE_NODE_][YAML_SYNTH_TASK_COMPILE_OPTIMIZATION_RECIPE_] =
       replace_reserved_keywords(compile_opt_recipes_[pair.second].at(tool_name_));
     for (std::string tgt_lib : target_libs_[pair.second]) {
@@ -403,7 +402,8 @@ int FabricSynthStrategy::write_yaml_synth_task(const std::string& fname,
       area_rpt[YAML_SYNTH_TASK_REPORT_NAME_] = "area";
       area_rpt[YAML_SYNTH_TASK_REPORT_TYPE_] = "area_report";
       area_rpt[YAML_SYNTH_TASK_REPORT_PATH_] = "./reports/[current_design]/area.json";
-      area_rpt[YAML_SYNTH_TASK_REPORT_COMMANDS_].push_back("stat -liberty [current_target_lib] -json");
+      area_rpt[YAML_SYNTH_TASK_REPORT_COMMANDS_].push_back(
+        "stat -liberty [current_target_lib] -json");
       area_rpt[YAML_SYNTH_TASK_REPORT_REMOVE_TS_] = "true";
       s_task[YAML_SYNTH_TASK_REPORT_NODE_].push_back(area_rpt);
     } else if (tool_name_ == std::string("snps_dc")) {
@@ -478,8 +478,7 @@ int FabricSynthStrategy::write_yaml_analyze_task(const std::string& fname,
     s_task[YAML_SYNTH_TASK_CURRENT_DESIGN_].push_back(pair.first);
   }
   /* Use synthesis tool and optimization recipe */
-  s_task[YAML_SYNTH_TASK_COMPILE_NODE_][YAML_SYNTH_TASK_COMPILE_TOOL_] =
-    tool_name_;
+  s_task[YAML_SYNTH_TASK_COMPILE_NODE_][YAML_SYNTH_TASK_COMPILE_TOOL_] = tool_name_;
   /* Report area only for Yosys */
   if (tool_name_ == std::string("yosys")) {
     YAML::Node area_rpt;
