@@ -206,6 +206,20 @@ jobs:
           source myenv/bin/activate
           make reg_test REG_TEST_TYPE=mosofa_sky130_basic
 
+      - name: Upload runtime logs for debugging
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: failed_reg_artifacts-${{ matrix.config.os }}-${{ github.run_attempt }}
+          # Captures every file inside any folder starting with '_work'
+          path: |
+            test/tasks/**/*.log
+            test/tasks/**/*.ax
+            test/tasks/**/*.yaml
+            test/tasks/**/*.xml
+            test/tasks/**/*.csv
+          if-no-files-found: warn
+
   # Test the compilation compatibility
   ubuntu_build:
     name: ${{ matrix.config.name }}
@@ -324,6 +338,20 @@ jobs:
         run: |
           make checkout_regtest
           make reg_test REG_TEST_TYPE=mosofa_sky130_basic
+
+      - name: Upload runtime logs for debugging
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: failed_reg_artifacts-${{ matrix.config.os }}-${{ github.run_attempt }}
+          # Captures every file inside any folder starting with '_work'
+          path: |
+            test/tasks/**/*.log
+            test/tasks/**/*.ax
+            test/tasks/**/*.yaml
+            test/tasks/**/*.xml
+            test/tasks/**/*.csv
+          if-no-files-found: warn
 
   # Test the compilation compatibility
   macos_build:
@@ -484,10 +512,23 @@ jobs:
           cd etc/pdk/sky130
           tar -xzvf sky130_std_cells.tar.gz
 
-
       - name: Reg test
         shell: bash
         run: |
           source myenv/bin/activate
           make checkout_regtest
           make reg_test REG_TEST_TYPE=mosofa_sky130_basic
+
+      - name: Upload runtime logs for debugging
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: failed_reg_artifacts-${{ matrix.config.os }}-${{ github.run_attempt }}
+          # Captures every file inside any folder starting with '_work'
+          path: |
+            test/tasks/**/*.log
+            test/tasks/**/*.ax
+            test/tasks/**/*.yaml
+            test/tasks/**/*.xml
+            test/tasks/**/*.csv
+          if-no-files-found: warn
