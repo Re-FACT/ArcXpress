@@ -1,0 +1,6 @@
+reset_buf_type: sky130_fd_sc_hd__buf_4
+clock_buf_type: sky130_fd_sc_hd__clkbuf_4
+group_head_buf_type: sky130_fd_sc_hd__buf_1 
+reset_pin_name: RESET_BD
+clock_pin_name: CLK
+d_pin_name: D

@@ -1,0 +1,6 @@
+PyYAML
+envyaml
+humanize
+coloredlogs
+# Python linter and formatter
+html-table

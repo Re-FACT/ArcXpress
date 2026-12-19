@@ -1,0 +1,99 @@
+<?xml version="1.0"?>
+<!-- This is designed for Yosys -->
+<synth_strategies>
+  <strategy name="cb" default="true">
+    <designs>
+      <pattern>cbx*</pattern>
+      <pattern>cby*</pattern>
+    </designs>
+    <target_lib>
+      <!-- Yosys only supports 1 liberty file -->
+      <lib>hd</lib>
+    </target_lib>
+    <!--Define more compile for synopsys design compiler -->
+    <compile_tools>
+      <tool name="yosys">
+        <compile flatten="false" optimization_recipe="${ROOT_PATH}/etc/device/MOSOFA/synth/opt_recipe/sky130/ys_opt.ys"/>
+        <!-- Yosys does not support SDC -->
+        <sdc>
+        </sdc>
+      </tool>
+    </compile_tools>
+  </strategy>
+  <strategy name="sb">
+    <designs>
+      <pattern>sb*</pattern>
+    </designs>
+    <target_lib>
+      <!-- Yosys only supports 1 liberty file -->
+      <lib>hd</lib>
+    </target_lib>
+    <!--Define more compile for synopsys design compiler -->
+    <compile_tools>
+      <tool name="yosys">
+        <compile flatten="false" optimization_recipe="${ROOT_PATH}/etc/device/MOSOFA/synth/opt_recipe/sky130/ys_opt.ys"/>
+        <!-- Yosys does not support SDC -->
+        <sdc>
+        </sdc>
+      </tool>
+    </compile_tools>
+  </strategy>
+  <strategy name="clb">
+  <designs>
+      <pattern>grid_clb</pattern>
+    </designs>
+    <target_lib>
+      <!-- Yosys only supports 1 liberty file -->
+      <lib>hd</lib>
+    </target_lib>
+    <!--Define more compile for synopsys design compiler -->
+    <compile_tools>
+      <tool name="yosys">
+        <compile flatten="false" optimization_recipe="${ROOT_PATH}/etc/device/MOSOFA/synth/opt_recipe/sky130/ys_opt.ys"/>
+        <!-- Yosys does not support SDC -->
+        <sdc>
+        </sdc>
+      </tool>
+    </compile_tools>
+  </strategy>
+  <strategy name="io">
+    <designs>
+      <pattern>grid_io_top_top</pattern>
+      <pattern>grid_io_right_right</pattern>
+      <pattern>grid_io_left_left</pattern>
+      <pattern>grid_io_left_left</pattern>
+      <pattern>grid_io_bottom_bottom</pattern>
+    </designs>
+    <target_lib>
+      <!-- Yosys only supports 1 liberty file -->
+      <lib>hd</lib>
+    </target_lib>
+    <!--Define more compile for synopsys design compiler -->
+    <compile_tools>
+      <tool name="yosys">
+        <compile flatten="false" optimization_recipe="${ROOT_PATH}/etc/device/MOSOFA/synth/opt_recipe/sky130/ys_opt.ys"/>
+        <!-- Yosys does not support SDC -->
+        <sdc>
+        </sdc>
+      </tool>
+    </compile_tools>
+  </strategy>
+  <strategy name="direct_interc">
+    <designs>
+      <pattern>direct_interc</pattern>
+    </designs>
+    <target_lib>
+      <!-- Yosys only supports 1 liberty file -->
+      <lib>hd</lib>
+    </target_lib>
+    <!--Define more compile for synopsys design compiler -->
+    <compile_tools>
+      <tool name="yosys">
+        <compile flatten="false" optimization_recipe="${ROOT_PATH}/etc/device/MOSOFA/synth/opt_recipe/sky130/ys_opt.ys"/>
+        <!-- Yosys does not support SDC -->
+        <sdc>
+        </sdc>
+      </tool>
+    </compile_tools>
+  </strategy>
+</synth_strategies>

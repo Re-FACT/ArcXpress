@@ -658,7 +658,7 @@ size_t TapeoutManager::route_chan_width() const { return route_chan_width_; }
 
 std::vector<std::string> TapeoutManager::synth_pdk_names() const {
   std::vector<std::string> ret;
-  for (auto pair : synth_sdc_root_) {
+  for (auto pair : synth_strategy_file_) {
     ret.push_back(pair.first);
   }
   return ret;
@@ -673,10 +673,10 @@ size_t TapeoutManager::ccff_max_fanout(const std::string& pdk_name) const {
   return result->second;
 }
 
-std::string TapeoutManager::synth_sdc_root_path(const std::string& pdk_name,
-                                                const bool& keep_reserved_word) const {
-  auto result = synth_sdc_root_.find(pdk_name);
-  if (result == synth_sdc_root_.end()) {
+std::string TapeoutManager::synth_tool_config_file(const std::string& pdk_name,
+                                                   const bool& keep_reserved_word) const {
+  auto result = synth_tool_config_file_.find(pdk_name);
+  if (result == synth_tool_config_file_.end()) {
     VTR_LOG_ERROR("The provided pdk '%s' is not supported\n", pdk_name.c_str());
     return std::string();
   }
@@ -685,6 +685,7 @@ std::string TapeoutManager::synth_sdc_root_path(const std::string& pdk_name,
   }
   return replace_reserved_keywords(result->second);
 }
+
 std::string TapeoutManager::synth_strategy_file(const std::string& pdk_name,
                                                 const bool& keep_reserved_word) const {
   auto result = synth_strategy_file_.find(pdk_name);
@@ -739,14 +740,16 @@ bool TapeoutManager::set_ccff_max_fanout(const std::string& pdk_name, const size
   return true;
 }
 
-bool TapeoutManager::set_synth_sdc_root_path(const std::string& pdk_name, const std::string& val) {
-  auto result = synth_sdc_root_.find(pdk_name);
-  if (result != synth_sdc_root_.end() && result->second != val) {
-    VTR_LOG_WARN("Attempt to redefine synth sdc root for pdk '%s' from val '%s' to val '%s'!\n",
-                 pdk_name.c_str(), result->second.c_str(), val.c_str());
+bool TapeoutManager::set_synth_tool_config_file(const std::string& pdk_name,
+                                                const std::string& val) {
+  auto result = synth_tool_config_file_.find(pdk_name);
+  if (result != synth_tool_config_file_.end() && result->second != val) {
+    VTR_LOG_WARN(
+      "Attempt to redefine synth tool configuration for pdk '%s' from val '%s' to val '%s'!\n",
+      pdk_name.c_str(), result->second.c_str(), val.c_str());
     return false;
   }
-  synth_sdc_root_[pdk_name] = val;
+  synth_tool_config_file_[pdk_name] = val;
   return true;
 }
 

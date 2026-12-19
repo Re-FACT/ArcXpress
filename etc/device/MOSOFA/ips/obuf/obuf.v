@@ -1,11 +1,11 @@
 `default_nettype none
 
-module obuf (f2a_o, fpga_out_i);
+module obuf (soc_out_o, fpga_out_i);
 
-input  wire fpga_out_i;    // Output pin from FPGA internal fabric
-output wire f2a_o;     // FPGA-to-ASIC
+input  wire fpga_out_i;    // Output pin from eFPGA internal fabric
+output wire soc_out_o;     // eFPGA-to-SoC
 
-  assign f2a_o = fpga_out_i;
+  assign soc_out_o = fpga_out_i;
 
 endmodule
 

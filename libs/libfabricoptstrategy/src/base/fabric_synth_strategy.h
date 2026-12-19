@@ -17,7 +17,7 @@ class FabricSynthStrategy {
  public: /*  -- Ranges -- */
  public: /* -- Constructors -- */
   FabricSynthStrategy(const std::string& root_path, const std::string& tech_name,
-                      const std::string& corner);
+                      const std::string& corner, const std::string& tool_name);
 
  public: /* -- Aggregators -- */
   std::vector<std::string> strategy_designs(const std::string& strtg_name) const;
@@ -41,10 +41,11 @@ class FabricSynthStrategy {
   int set_default(const std::string& name);
   int add_design_pattern(const std::string& name, const std::string& val);
   int add_target_lib(const std::string& name, const std::string& val);
-  int set_compile_type(const std::string& name, const std::string& val);
-  int set_compile_optimization_target(const std::string& name, const std::string& val);
-  int set_compile_optimization_effort(const std::string& name, const std::string& val);
-  int add_sdc(const std::string& name, const std::string& val);
+  int set_compile_flatten(const std::string& strtg_name, const std::string& tool_name,
+                          const std::string& val);
+  int set_compile_optimization_recipe(const std::string& strtg_name, const std::string& tool_name,
+                                      const std::string& val);
+  int add_sdc(const std::string& strtg_name, const std::string& tool_name, const std::string& val);
   void clear_general_settings();
   void clear_strategies();
   void clear();
@@ -73,6 +74,7 @@ class FabricSynthStrategy {
   std::string root_path_;
   std::string tech_name_;
   std::string corner_;
+  std::string tool_name_;
 
   /* Netlists */
   std::string netlist_input_;
@@ -87,15 +89,13 @@ class FabricSynthStrategy {
   std::string default_;
   std::vector<std::vector<std::string>> design_patterns_;
   std::vector<std::vector<std::string>> target_libs_;
-  std::vector<std::string> compile_types_;
-  std::vector<std::string> compile_opt_targets_;
-  std::vector<std::string> compile_opt_effort_;
-  std::vector<std::vector<std::string>> sdc_files_;
+  std::vector<std::map<std::string, std::string>> compile_flatten_;
+  std::vector<std::map<std::string, std::string>> compile_opt_recipes_;
+  std::vector<std::map<std::string, std::vector<std::string>>> sdc_files_;
 
   /* Constants for YAML writer */
   std::string YAML_TECH_NODE_;
   std::string YAML_TECH_NAME_;
-  std::string YAML_TECH_ROOT_;
   std::string YAML_TECH_CORNER_;
   std::string YAML_NETLIST_NODE_;
   std::string YAML_NETLIST_INPUT_;
@@ -106,16 +106,17 @@ class FabricSynthStrategy {
   std::string YAML_SYNTH_TASK_NAME_;
   std::string YAML_SYNTH_TASK_CURRENT_DESIGN_;
   std::string YAML_SYNTH_TASK_COMPILE_NODE_;
-  std::string YAML_SYNTH_TASK_COMPILE_TYPE_;
-  std::string YAML_SYNTH_TASK_COMPILE_OPTIMIZATION_;
-  std::string YAML_SYNTH_TASK_COMPILE_EFFORT_;
+  std::string YAML_SYNTH_TASK_COMPILE_TOOL_;
+  std::string YAML_SYNTH_TASK_COMPILE_FLATTEN_;
+  std::string YAML_SYNTH_TASK_COMPILE_OPTIMIZATION_RECIPE_;
   std::string YAML_SYNTH_TASK_TARGET_LIBRARY_;
   std::string YAML_SYNTH_TASK_SDC_;
-  std::string YAML_SYNTH_TASK_REPORT_AREA_;
-  std::string YAML_SYNTH_TASK_REPORT_TIMING_;
-  std::string YAML_SYNTH_TASK_REPORT_POWER_;
-  std::string YAML_SYNTH_TASK_REPORT_FILE_;
-  std::string YAML_SYNTH_TASK_REPORT_HIERARCHY_;
+  std::string YAML_SYNTH_TASK_REPORT_NODE_;
+  std::string YAML_SYNTH_TASK_REPORT_NAME_;
+  std::string YAML_SYNTH_TASK_REPORT_TYPE_;
+  std::string YAML_SYNTH_TASK_REPORT_PATH_;
+  std::string YAML_SYNTH_TASK_REPORT_COMMANDS_;
+  std::string YAML_SYNTH_TASK_REPORT_REMOVE_TS_;
 
   std::string ANALYZE_TASK_NAME_;
 

@@ -59,16 +59,16 @@ def generate_pin_table_to_csv(io_coord_xml_file, naming_rule_file, csv_filename)
                 gpio_type = "N/A"
                 # Complete the pin name
                 if (
-                    pad_name.startswith("gfpga_pad_pinput_A2F")
-                    or pad_name.startswith("gfpga_pad_pinput_extmode_A2F")
-                    or pad_name.startswith("gfpga_pad_pinput_extmode56_A2F")
-                    or pad_name.startswith("gfpga_pad_pinput_dchain_A2F")
-                    or pad_name.startswith("gfpga_pad_pinput_dchain_extmode_A2F")
+                    pad_name.startswith("gfpga_pad_ibuf_A2F")
+                    or pad_name.startswith("gfpga_pad_ibuf_extmode_A2F")
+                    or pad_name.startswith("gfpga_pad_ibuf_extmode56_A2F")
+                    or pad_name.startswith("gfpga_pad_ibuf_dchain_A2F")
+                    or pad_name.startswith("gfpga_pad_ibuf_dchain_extmode_A2F")
                 ):
                     gpio_type = "in"
                     mapped_pin_name += gpio_type.upper() + "[" + str(input_count) + "]"
                     input_count += 1
-                elif pad_name.startswith("gfpga_pad_poutput_F2A"):
+                elif pad_name.startswith("gfpga_pad_obuf_F2A"):
                     gpio_type = "out"
                     mapped_pin_name += gpio_type.upper() + "[" + str(output_count) + "]"
                     output_count += 1

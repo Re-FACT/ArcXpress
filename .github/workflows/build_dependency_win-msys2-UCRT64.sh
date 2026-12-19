@@ -15,9 +15,9 @@ pacman -S --noconfirm --needed \
     automake \
     libtool \
     bison \
-    ccache \
     base-devel \
     mingw-w64-ucrt-x86_64-pkgconf \
+    mingw-w64-ucrt-x86_64-ccache \
     mingw-w64-ucrt-x86_64-autotools \
     mingw-w64-ucrt-x86_64-cmake \
     mingw-w64-ucrt-x86_64-toolchain \
