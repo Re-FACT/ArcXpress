@@ -203,6 +203,7 @@ checkout_build:
 # Checkout the submodules required to build source codes
 	@+${MAKE} checkout_build_submodule SUBMODULE=thirdparty/OpenFPGA
 	@+${MAKE} checkout_build_submodule SUBMODULE=thirdparty/Yosuf
+	@+${MAKE} checkout_regtest_submodule SUBMODULE=etc/utils/rf_spydrnet
 
 checkout_regtest:
 # Checkout the submodules required to build source codes
