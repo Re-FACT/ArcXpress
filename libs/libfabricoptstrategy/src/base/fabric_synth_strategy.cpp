@@ -486,7 +486,7 @@ int FabricSynthStrategy::write_yaml_analyze_task(const std::string& fname,
     area_rpt[YAML_SYNTH_TASK_REPORT_NAME_] = "area";
     area_rpt[YAML_SYNTH_TASK_REPORT_TYPE_] = "area_report";
     area_rpt[YAML_SYNTH_TASK_REPORT_PATH_] = "./reports/[current_design]/area.json";
-    area_rpt[YAML_SYNTH_TASK_REPORT_COMMANDS_].push_back("stat -liberty [current_target_lib] -json");
+    area_rpt[YAML_SYNTH_TASK_REPORT_COMMANDS_].push_back("stat -liberty [current_link_lib] -json");
     area_rpt[YAML_SYNTH_TASK_REPORT_REMOVE_TS_] = "true";
     s_task[YAML_SYNTH_TASK_REPORT_NODE_].push_back(area_rpt);
   } else if (tool_name_ == std::string("snps_dc")) {
