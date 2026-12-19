@@ -13,7 +13,7 @@
     <!--Define more compile for synopsys design compiler -->
     <compile_tools>
       <tool name="yosys">
-        <compile flatten="true" optimization_recipe="${ROOT_PATH}/etc/device/MOSOFA/synth/opt_recipe/sky130/ys_opt.ys"/>
+        <compile flatten="false" optimization_recipe="${ROOT_PATH}/etc/device/MOSOFA/synth/opt_recipe/sky130/ys_opt.ys"/>
         <!-- Yosys does not support SDC -->
         <sdc>
         </sdc>
@@ -31,7 +31,7 @@
     <!--Define more compile for synopsys design compiler -->
     <compile_tools>
       <tool name="yosys">
-        <compile flatten="true" optimization_recipe="${ROOT_PATH}/etc/device/MOSOFA/synth/opt_recipe/sky130/ys_opt.ys"/>
+        <compile flatten="false" optimization_recipe="${ROOT_PATH}/etc/device/MOSOFA/synth/opt_recipe/sky130/ys_opt.ys"/>
         <!-- Yosys does not support SDC -->
         <sdc>
         </sdc>
@@ -49,7 +49,7 @@
     <!--Define more compile for synopsys design compiler -->
     <compile_tools>
       <tool name="yosys">
-        <compile flatten="true" optimization_recipe="${ROOT_PATH}/etc/device/MOSOFA/synth/opt_recipe/sky130/ys_opt.ys"/>
+        <compile flatten="false" optimization_recipe="${ROOT_PATH}/etc/device/MOSOFA/synth/opt_recipe/sky130/ys_opt.ys"/>
         <!-- Yosys does not support SDC -->
         <sdc>
         </sdc>
@@ -71,7 +71,7 @@
     <!--Define more compile for synopsys design compiler -->
     <compile_tools>
       <tool name="yosys">
-        <compile flatten="true" optimization_recipe="${ROOT_PATH}/etc/device/MOSOFA/synth/opt_recipe/sky130/ys_opt.ys"/>
+        <compile flatten="false" optimization_recipe="${ROOT_PATH}/etc/device/MOSOFA/synth/opt_recipe/sky130/ys_opt.ys"/>
         <!-- Yosys does not support SDC -->
         <sdc>
         </sdc>
@@ -89,7 +89,7 @@
     <!--Define more compile for synopsys design compiler -->
     <compile_tools>
       <tool name="yosys">
-        <compile flatten="true" optimization_recipe="${ROOT_PATH}/etc/device/MOSOFA/synth/opt_recipe/sky130/ys_opt.ys"/>
+        <compile flatten="false" optimization_recipe="${ROOT_PATH}/etc/device/MOSOFA/synth/opt_recipe/sky130/ys_opt.ys"/>
         <!-- Yosys does not support SDC -->
         <sdc>
         </sdc>
