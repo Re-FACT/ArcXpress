@@ -33,17 +33,17 @@ Netlist synthesis settings can be defined under the node ``synth``.
 For each PDK, dedicated synthesis settings can be defined under the node ``pdk``.
 If user defines a PDK which is not supported here, custom synthesis settings will be required. User should provide through command-line options
 
-.. option:: name="<string>"
+.. option:: <pdk name="<string>"/>
 
   Specify the name of the PDK which can be found in the PDK configuration file. The dedicated synthesis settings can only be available when the name of PDK matches.
-
-.. option:: sdc
-
-  The root directory that contains all the SDC files required by netlist synthesis
 
 .. option:: strategy
 
   The synthesis strategy file required to run netlist synthesis. See details in :ref:`file_format_synth_strategy_file`
+
+.. option:: tool_config
+
+  The tool configuration file required to run netlist synthesis. See details in :ref:`file_format_synth_tool_config_file`
 
 .. option:: ccff_max_fanout
 

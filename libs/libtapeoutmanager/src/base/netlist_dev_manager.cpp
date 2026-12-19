@@ -24,6 +24,7 @@
 #include "report_floorplan.h"
 #include "run_floorplan_flow.h"
 #include "tableprinter.h"
+#include "tool_config_rewriter.h"
 #include "verilog_port_types.h"
 #include "verilog_writer_utils.h"
 #include "vtr_assert.h"
@@ -51,6 +52,7 @@ void NetlistDevManager::init(const std::string& booting_root, const std::string&
   proj_name_ = proj_name;
   family_name_ = family_name;
   run_name_ = run_name;
+  synth_tool_type_ = e_synth_tool_type::YOSYS;
   PYTHON_COMMAND_ = py_bin_path;
   is_valid_ = false;
   SUBDIR_NAME_ = "netlist";
@@ -84,6 +86,7 @@ void NetlistDevManager::init(const std::string& booting_root, const std::string&
   OPENFPGA_NETLIST_DIR_VAR_NAME_ = "OPENFPGA_VERILOG_OUTPUT_DIR";
 
   FABRIC_TYPE_STRING_ = {"dp", "ultimate"};
+  SYNTH_TOOL_TYPE_STRING_ = {"yosys", "snps_dc"};
   NETLIST_TYPE_STRING_ = {"raw_rtl", "rtl", "gl"};
   FILE_NAMES_ = {"vpr_arch.xml",
                  "openfpga_arch.xml",
@@ -237,6 +240,7 @@ void NetlistDevManager::init(const std::string& booting_root, const std::string&
   NETLIST_FPGA_CORE_FILENAME_ = "fpga_core.v";
   NETLIST_INCLUDE_FILENAME_ = "efpga_circuits.v";
   OPENFPGA_LOG_FILENAME_ = "openfpga.log";
+  SYNTH_TOOL_CONFIG_FILENAME_ = "tool_config.yaml";
   SYNTH_COMPILE_CONFIG_FILENAME_ = "synth_task.yaml";
   SYNTH_ANALYZE_CONFIG_FILENAME_ = "analyze_task.yaml";
   ARCH_TIMING_FILE_PREFIX_ = "arch_timing_";
@@ -374,6 +378,13 @@ std::string NetlistDevManager::synth_compile_config_file() const {
   std::filesystem::path dirpath = project_home_dir() / std::filesystem::path(SYNTH_DIR_NAME_) /
                                   std::filesystem::path(SYNTH_CONFIG_DIR_NAME_) /
                                   std::filesystem::path(SYNTH_COMPILE_CONFIG_FILENAME_);
+  return dirpath.string();
+}
+
+std::string NetlistDevManager::synth_tool_config_file() const {
+  std::filesystem::path dirpath = project_home_dir() / std::filesystem::path(SYNTH_DIR_NAME_) /
+                                  std::filesystem::path(SYNTH_CONFIG_DIR_NAME_) /
+                                  std::filesystem::path(SYNTH_TOOL_CONFIG_FILENAME_);
   return dirpath.string();
 }
 
@@ -1539,12 +1550,12 @@ void NetlistDevManager::set_source_netlist_makeup_dir(const std::string& nmakeup
   src_netlist_makeup_dir_ = nmakeup_dir;
 }
 
-void NetlistDevManager::set_source_synth_sdc_dir(const std::string& sdc_dir) {
-  src_synth_sdc_dir_ = sdc_dir;
-}
-
 void NetlistDevManager::set_source_synth_strategy_file(const std::string& val) {
   src_synth_strategy_file_ = val;
+}
+
+void NetlistDevManager::set_source_synth_tool_config_file(const std::string& val) {
+  src_synth_tool_config_file_ = val;
 }
 
 void NetlistDevManager::set_source_floorplan_strategy_file(const std::string& val) {
@@ -1844,19 +1855,8 @@ int NetlistDevManager::setup_gl_placeholder_dir(const bool& verbose) const {
   return num_err ? openfpga::CMD_EXEC_FATAL_ERROR : openfpga::CMD_EXEC_SUCCESS;
 }
 
-int NetlistDevManager::setup_rtl_synth(const bool& verbose) const {
+int NetlistDevManager::setup_rtl_synth(const std::string& ys_bin, const bool& verbose) const {
   int num_err = 0;
-
-  /* Copy sdc files */
-  VTR_LOG("Initializing SDC files for netlist synthesis\n");
-  std::filesystem::path src_sdc_dirpath = src_synth_sdc_dir_;
-  std::filesystem::path des_sdc_dirpath = synth_sdc_dir();
-  openfpga::create_directory(des_sdc_dirpath.parent_path().string(), true, verbose);
-  std::filesystem::copy(src_sdc_dirpath, des_sdc_dirpath,
-                        std::filesystem::copy_options::overwrite_existing |
-                          std::filesystem::copy_options::recursive |
-                          std::filesystem::copy_options::copy_symlinks);
-  VTR_LOG("Done\n");
 
   std::string pdk_config_fpath =
     file(e_fabric_type::ULTIMATE, e_file_type::SYNTH_PDK_CONFIG, verbose);
@@ -1867,12 +1867,26 @@ int NetlistDevManager::setup_rtl_synth(const bool& verbose) const {
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }
   VTR_LOG("Done\n");
+  /* Add tool config path when calling Qsyn */
+  VTR_LOG("Initializing tool configuration for netlist synthesis\n");
+  std::filesystem::path src_tool_fpath = src_synth_tool_config_file_;
+  std::filesystem::path des_tool_fpath = synth_tool_config_file();
+  openfpga::create_directory(des_tool_fpath.parent_path().string(), true, verbose);
+  ToolConfigRewriter tool_cfg_rewriter(src_synth_tool_config_file_);
+  tool_cfg_rewriter.set_bin(synth_tool_type2str(e_synth_tool_type::YOSYS), ys_bin);
+  tool_cfg_rewriter.write(synth_tool_config_file());
+  VTR_LOG("Done\n");
 
   /* Generate configuration file */
   std::string strtg_fpath = src_synth_strategy_file_;
   std::string des_config_fpath = synth_compile_config_file();
   VTR_LOG("Generating synthesis task configuration to '%s'\n", des_config_fpath.c_str());
-  FabricSynthStrategy syn_strtg(booting_root_, pdk_mgr_->name(), default_corner_);
+  /* TODO: Support
+   * 1. synthesis tool customization
+   * 2. optimization recipe
+   * 3. report files */
+  FabricSynthStrategy syn_strtg(booting_root_, pdk_mgr_->name(), default_corner_,
+                                synth_tool_type2str(synth_tool_type_));
   /* Generate the task file */
   e_fabric_type fb_type = e_fabric_type::DP;
   syn_strtg.set_netlist_input(netlist_dir(fb_type, e_netlist_type::RTL));
@@ -1923,10 +1937,13 @@ int NetlistDevManager::setup_rtl_synth(const bool& verbose) const {
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }
 
+  VTR_LOG("All sanity checks passed. Writing synthesis strategy to '%s'...\n",
+          des_config_fpath.c_str());
   status = syn_strtg.write_yaml_synth_task(des_config_fpath, verbose);
   if (status != openfpga::CMD_EXEC_SUCCESS) {
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }
+
   VTR_LOG("Done\n");
 
   return num_err ? openfpga::CMD_EXEC_FATAL_ERROR : openfpga::CMD_EXEC_SUCCESS;
@@ -1941,8 +1958,9 @@ int NetlistDevManager::synth_rtl(const std::string& synth_bin_path, const bool& 
   VTR_LOG("Run netlist synthesis...\n");
   std::string syn_cmd(std::string(PYTHON_COMMAND_) + std::string(" ") + synth_bin_path);
   syn_cmd += std::string(" --config ") + synth_compile_config_file();
-  syn_cmd += std::string(" --dc_rundir ") + synth_runtime_dir();
-  syn_cmd += std::string(" --custom_pdk ") + pdk_config_fpath;
+  syn_cmd += std::string(" --tool_config ") + synth_tool_config_file();
+  syn_cmd += std::string(" --qsyn_rundir ") + synth_runtime_dir();
+  syn_cmd += std::string(" --pdk_config ") + pdk_config_fpath;
   syn_cmd += std::string(" --jobs ") + std::to_string(max_jobs);
   syn_cmd += std::string(" --mux_modules ") +
              file(e_fabric_type::ULTIMATE, e_file_type::MUX_MODULE_FILE, verbose);
@@ -1991,8 +2009,9 @@ int NetlistDevManager::parse_post_synth_block_report(const std::string& synth_bi
   VTR_LOG("Generating block-level QoR summary...\n");
   std::string syn_cmd(std::string(PYTHON_COMMAND_) + std::string(" ") + synth_bin_path);
   syn_cmd += std::string(" --config ") + synth_compile_config_file();
-  syn_cmd += std::string(" --dc_rundir ") + synth_runtime_dir();
-  syn_cmd += std::string(" --custom_pdk ") + pdk_config_fpath;
+  syn_cmd += std::string(" --tool_config ") + synth_tool_config_file();
+  syn_cmd += std::string(" --qsyn_rundir ") + synth_runtime_dir();
+  syn_cmd += std::string(" --pdk_config ") + pdk_config_fpath;
   syn_cmd += std::string(" --jobs ") + std::to_string(max_jobs);
   syn_cmd += std::string(" --parse_report_only ");
   syn_cmd += std::string(" --report_summary ") +
@@ -2151,7 +2170,8 @@ int NetlistDevManager::analyze_tile_ppa(const std::string& synth_bin_path, const
   std::string strtg_fpath = src_synth_strategy_file_;
   std::string des_config_fpath = synth_analyze_config_file();
   VTR_LOG("Generating analyze task configuration to '%s'\n", des_config_fpath.c_str());
-  FabricSynthStrategy syn_strtg(booting_root_, pdk_mgr_->name(), default_corner_);
+  FabricSynthStrategy syn_strtg(booting_root_, pdk_mgr_->name(), default_corner_,
+                                synth_tool_type2str(synth_tool_type_));
   /* Generate the task file */
   e_fabric_type fb_type = e_fabric_type::DP;
   syn_strtg.set_netlist_input(netlist_dir(fb_type, e_netlist_type::GL));
@@ -2194,8 +2214,9 @@ int NetlistDevManager::analyze_tile_ppa(const std::string& synth_bin_path, const
   VTR_LOG("Running tile-level PPA analyze...\n");
   std::string syn_cmd(std::string(PYTHON_COMMAND_) + std::string(" ") + synth_bin_path);
   syn_cmd += std::string(" --config ") + synth_analyze_config_file();
-  syn_cmd += std::string(" --dc_rundir ") + synth_runtime_dir();
-  syn_cmd += std::string(" --custom_pdk ") + pdk_config_fpath;
+  syn_cmd += std::string(" --tool_config ") + synth_tool_config_file();
+  syn_cmd += std::string(" --qsyn_rundir ") + synth_runtime_dir();
+  syn_cmd += std::string(" --pdk_config ") + pdk_config_fpath;
   syn_cmd += std::string(" --jobs ") + std::to_string(max_jobs);
   if (dryrun) {
     syn_cmd += std::string(" --file_generation_only ");
@@ -2240,8 +2261,9 @@ int NetlistDevManager::parse_post_synth_tile_report(const std::string& synth_bin
   VTR_LOG("Generating tile-level QoR summary...\n");
   std::string syn_cmd(std::string(PYTHON_COMMAND_) + std::string(" ") + synth_bin_path);
   syn_cmd += std::string(" --config ") + synth_analyze_config_file();
-  syn_cmd += std::string(" --dc_rundir ") + synth_runtime_dir();
-  syn_cmd += std::string(" --custom_pdk ") + pdk_config_fpath;
+  syn_cmd += std::string(" --tool_config ") + synth_tool_config_file();
+  syn_cmd += std::string(" --qsyn_rundir ") + synth_runtime_dir();
+  syn_cmd += std::string(" --pdk_config ") + pdk_config_fpath;
   syn_cmd += std::string(" --jobs ") + std::to_string(max_jobs);
   syn_cmd += std::string(" --parse_report_only ");
   syn_cmd += std::string(" --report_summary ") +
@@ -2274,6 +2296,7 @@ int NetlistDevManager::parse_post_synth_tile_report(const std::string& synth_bin
 }
 
 int NetlistDevManager::optimize_netlist(const std::string& ccff_makeup_bin_path,
+                                        const std::string& yosys_bin_path,
                                         const std::string& synth_bin_path,
                                         const std::string& stage_sel, const bool& dryrun,
                                         const size_t& max_jobs, const bool& verbose) const {
@@ -2288,7 +2311,7 @@ int NetlistDevManager::optimize_netlist(const std::string& ccff_makeup_bin_path,
       return openfpga::CMD_EXEC_FATAL_ERROR;
     }
     /* Setup synthesis tasks */
-    status = setup_rtl_synth(verbose);
+    status = setup_rtl_synth(yosys_bin_path, verbose);
     if (status != openfpga::CMD_EXEC_SUCCESS) {
       return openfpga::CMD_EXEC_FATAL_ERROR;
     }
@@ -2358,7 +2381,8 @@ int NetlistDevManager::coarse_floorplan(const std::string& rpt_fpath,
     VTR_LOGV("Loading default floorplan strategy from: %s\n", src_floorplan_strategy_file_.c_str());
   }
   std::string strtg_fpath = src_synth_strategy_file_;
-  FabricSynthStrategy syn_strtg(booting_root_, pdk_mgr_->name(), default_corner_);
+  FabricSynthStrategy syn_strtg(booting_root_, pdk_mgr_->name(), default_corner_,
+                                synth_tool_type2str(synth_tool_type_));
   /* Deposit info required to be a valid general setting */
 
   syn_strtg.set_netlist_input(netlist_dir(fb_type, e_netlist_type::RTL));
@@ -2764,6 +2788,67 @@ std::string NetlistDevManager::greset_bitstream_value_file(const size_t& rst_swe
                                                            const bool& verbose) const {
   return global_port_sweep_file(e_file_type::BITSTREAM_XML_FILE,
                                 e_script_type::OPENFPGA_SCRIPT_GRSTBITGEN, rst_sweep_id, verbose);
+}
+
+NetlistDevManager::e_synth_tool_type NetlistDevManager::str2synth_tool_type(
+  const std::string& str, const bool& verbose) const {
+  for (int itype = size_t(NetlistDevManager::e_synth_tool_type::YOSYS);
+       itype != size_t(NetlistDevManager::e_synth_tool_type::NUM_TYPES); ++itype) {
+    if (str == std::string(SYNTH_TOOL_TYPE_STRING_[itype])) {
+      return static_cast<NetlistDevManager::e_synth_tool_type>(itype);
+    }
+  }
+  VTR_LOGV_ERROR(verbose, "Invalid type of synthesis tool! Expect %s\n",
+                 synth_tool_type_all2str().c_str());
+  return NetlistDevManager::e_synth_tool_type::NUM_TYPES;
+}
+
+std::string NetlistDevManager::synth_tool_type2str(const NetlistDevManager::e_synth_tool_type& type,
+                                                   const bool& verbose) const {
+  if (!valid_synth_tool_type(type)) {
+    VTR_LOGV_ERROR(verbose, "Invalid type of synthesis tool! Expect %s\n",
+                   synth_tool_type_all2str().c_str());
+    return std::string();
+  }
+  return std::string(SYNTH_TOOL_TYPE_STRING_[size_t(type)]);
+}
+
+std::string NetlistDevManager::synth_tool_type_all2str() const {
+  std::string full_types = "[";
+  for (int itype = size_t(NetlistDevManager::e_synth_tool_type::YOSYS);
+       itype != size_t(NetlistDevManager::e_synth_tool_type::NUM_TYPES); ++itype) {
+    full_types += std::string(SYNTH_TOOL_TYPE_STRING_[itype]) + std::string("|");
+  }
+  full_types.pop_back();
+  full_types += "]";
+  return full_types;
+}
+
+bool NetlistDevManager::valid_synth_tool_type(
+  const NetlistDevManager::e_synth_tool_type& st_type) const {
+  return st_type != NetlistDevManager::e_synth_tool_type::NUM_TYPES;
+}
+
+void NetlistDevManager::check_valid_synth_tool_type(
+  const NetlistDevManager::e_synth_tool_type& st_type) const {
+  if (!valid_synth_tool_type(st_type)) {
+    VTR_LOG_ERROR("Invalid type for synthesis tool!");
+    exit(openfpga::CMD_EXEC_FATAL_ERROR);
+  }
+}
+
+bool NetlistDevManager::set_synth_tool(const std::string& val) {
+  /* Sanity checks */
+  synth_tool_type_ = str2synth_tool_type(val, true);
+  if (!valid_synth_tool_type(synth_tool_type_)) {
+    VTR_LOG_ERROR("Invalid type '%s' for synthesis tool!", val.c_str());
+    return false;
+  }
+  return true;
+}
+
+std::string NetlistDevManager::default_synth_tool() const {
+  return synth_tool_type2str(e_synth_tool_type::YOSYS);
 }
 
 }  // End namespace arcxpress

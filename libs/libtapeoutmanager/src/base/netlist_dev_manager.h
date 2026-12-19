@@ -27,6 +27,11 @@ class NetlistDevManager {
     ULTIMATE,
     NUM_TYPES /* Count the number of types, also this is an invalid type */
   };
+  enum class e_synth_tool_type {
+    YOSYS = 0,
+    SNPS_DC,
+    NUM_TYPES /* Count the number of types, also this is an invalid type */
+  };
   /* Define all the file types including input and outputs
    * The file type is used for file tracking during various development process/steps
    * IMPORTANT: the first 4 elements must match the e_file_type of TapeoutManager !!!
@@ -103,6 +108,7 @@ class NetlistDevManager {
   std::vector<size_t> greset_sweep_ids() const;
 
  public: /* -- Accessors -- */
+  std::string default_synth_tool() const;
   std::string opt_stage_all_str() const;
   /* Print the path to the file and show the content */
   int show_file(const e_fabric_type& fb_type, const e_file_type& f_type, const bool& verbose) const;
@@ -127,6 +133,7 @@ class NetlistDevManager {
   std::string synth_sdc_dir() const;
   std::string synth_runtime_dir() const;
   std::string synth_compile_config_file() const;
+  std::string synth_tool_config_file() const;
   std::string synth_analyze_config_file() const;
   std::string report_timing_dirpath(const e_fabric_type& fb_type,
                                     const e_netlist_type& nlist_type) const;
@@ -154,7 +161,7 @@ class NetlistDevManager {
   int netlist_makeup(const e_fabric_type& fb_type, const std::string& netlist_makeup_bin_path,
                      const bool& duplicate_netlist_only, const bool& verbose) const;
   int ccff_makeup(const std::string& ccff_makeup_bin_path, const bool& verbose) const;
-  int setup_rtl_synth(const bool& verbose) const;
+  int setup_rtl_synth(const std::string& ys_bin, const bool& verbose) const;
   int synth_rtl(const std::string& synth_bin_path, const bool& dryrun, const size_t& max_jobs,
                 const bool& verbose) const;
   int parse_post_synth_block_report(const std::string& synth_bin_path, const size_t& max_jobs,
@@ -169,9 +176,9 @@ class NetlistDevManager {
   int init_netlist_dir(const e_fabric_type& fb_type, const bool& verbose) const;
   int init_netlist_dir_all(const bool& verbose) const;
   /* Optimize netlists */
-  int optimize_netlist(const std::string& ccff_makeup_bin_path, const std::string& synth_bin_path,
-                       const std::string& stage_sel, const bool& dryrun, const size_t& max_jobs,
-                       const bool& verbose) const;
+  int optimize_netlist(const std::string& ccff_makeup_bin_path, const std::string& yosys_bin_path,
+                       const std::string& synth_bin_path, const std::string& stage_sel,
+                       const bool& dryrun, const size_t& max_jobs, const bool& verbose) const;
   /* Analyze netlists */
   int coarse_analyze_netlist(const std::string& synth_bin_path, const bool& dryrun,
                              const size_t& max_jobs, const bool& verbose) const;
@@ -198,11 +205,12 @@ class NetlistDevManager {
   void add_ip_file(const std::string& f_name, const TapeoutManager::e_ip_file_format& f_fmt);
   void add_ip_gl_file(const std::string& f_name);
   bool add_openfpga_script(const e_script_type& script_type, const std::string& f_name);
+  bool set_synth_tool(const std::string& val);
   void set_source_arch_dir(const std::string& arch_dir);
   void set_source_pdk_dir(const std::string& pdk_dir);
   void set_source_netlist_makeup_dir(const std::string& nmakeup_dir);
-  void set_source_synth_sdc_dir(const std::string& sdc_dir);
   void set_source_synth_strategy_file(const std::string& val);
+  void set_source_synth_tool_config_file(const std::string& val);
   void set_source_floorplan_strategy_file(const std::string& val);
   void add_pdk_verilog(const std::string& f_name);
   bool add_netlist_flag(const std::string& flag, const std::string& val);
@@ -231,6 +239,7 @@ class NetlistDevManager {
 
  public: /* -- Validator -- */
   bool valid_fabric_type(const e_fabric_type& fb_type) const;
+  bool valid_synth_tool_type(const e_synth_tool_type& st_type) const;
   bool valid_netlist_type(const e_netlist_type& nlist_type) const;
   bool valid_file_type(const e_file_type& f_type) const;
   bool valid_script_type(const e_script_type& f_type) const;
@@ -252,6 +261,10 @@ class NetlistDevManager {
   e_netlist_type str2netlist_type(const std::string& str, const bool& verbose = false) const;
   std::string netlist_type2str(const e_netlist_type& type, const bool& verbose = false) const;
   std::string netlist_type_all2str() const;
+
+  e_synth_tool_type str2synth_tool_type(const std::string& str, const bool& verbose = false) const;
+  std::string synth_tool_type2str(const e_synth_tool_type& type, const bool& verbose = false) const;
+  std::string synth_tool_type_all2str() const;
 
  private: /* Private utility */
   void init(const std::string& booting_root, const std::string& root_path,
@@ -299,6 +312,7 @@ class NetlistDevManager {
 
  private: /* -- Private Validator -- */
   void check_valid_fabric_type(const e_fabric_type& fb_type) const;
+  void check_valid_synth_tool_type(const e_synth_tool_type& st_type) const;
   void check_valid_file_type(const e_file_type& f_type) const;
   void check_valid_netlist_type(const e_netlist_type& nlist_type) const;
 
@@ -309,6 +323,7 @@ class NetlistDevManager {
   std::string proj_name_;
   std::string family_name_;
   std::string run_name_;
+  e_synth_tool_type synth_tool_type_;
 
   /* Source file lists */
   std::string src_arch_dir_;
@@ -316,7 +331,7 @@ class NetlistDevManager {
   std::array<std::string, size_t(e_script_type::NUM_TYPES)> src_openfpga_script_files_;
   std::map<e_file_type, std::string> src_openfpga_setting_files_;
   std::string src_netlist_makeup_dir_;
-  std::string src_synth_sdc_dir_;
+  std::string src_synth_tool_config_file_;
   std::string src_synth_strategy_file_;
   std::string src_floorplan_strategy_file_;
   std::vector<std::string> ip_files_;
@@ -337,6 +352,7 @@ class NetlistDevManager {
 
   /* Constants */
   std::array<std::string, size_t(e_fabric_type::NUM_TYPES)> FABRIC_TYPE_STRING_;
+  std::array<std::string, size_t(e_synth_tool_type::NUM_TYPES)> SYNTH_TOOL_TYPE_STRING_;
   std::array<std::string, size_t(e_netlist_type::NUM_TYPES)> NETLIST_TYPE_STRING_;
   std::array<std::string, size_t(e_file_type::NUM_TYPES)> FILE_NAMES_;
   std::array<std::string, size_t(e_file_type::NUM_TYPES)> FILE_TAGS_;
@@ -386,6 +402,7 @@ class NetlistDevManager {
   std::string NETLIST_FPGA_CORE_FILENAME_;
   std::string NETLIST_INCLUDE_FILENAME_;
   std::string OPENFPGA_LOG_FILENAME_;
+  std::string SYNTH_TOOL_CONFIG_FILENAME_;
   std::string SYNTH_COMPILE_CONFIG_FILENAME_;
   std::string SYNTH_ANALYZE_CONFIG_FILENAME_;
   std::string ARCH_TIMING_FILE_PREFIX_;

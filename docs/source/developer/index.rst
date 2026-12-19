@@ -4,8 +4,6 @@
 .. toctree::
    :maxdepth: 2
 
-   ci
-
    code_owners
 
    version_number
@@ -15,4 +13,10 @@
    :caption: Contributor Guidelines
 
    contributor_guidelines/index
+ 
+.. toctree::
+   :maxdepth: 2
+   :caption: CI/CD
+
+   cicd/index
 

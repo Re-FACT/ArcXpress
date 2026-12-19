@@ -24,6 +24,46 @@
 
 namespace arcxpress {  // Begin namespace arcxpress
 
+static int read_xml_strategy_tool(pugi::xml_node& xml_node, const pugiutil::loc_data& loc_data,
+                                  FabricSynthStrategy& syn_strtg, const std::string& strtg_name,
+                                  const bool& verbose) {
+  std::string tool_name =
+    get_attribute(xml_node, XML_SYNTHSTRATEGY_STRATEGY_TOOL_ATTR_NAME, loc_data).as_string();
+
+  pugi::xml_node xml_compile =
+    get_single_child(xml_node, XML_SYNTHSTRATEGY_STRATEGY_NODE_COMPILE, loc_data);
+  std::string cmpl_flatten =
+    get_attribute(xml_compile, XML_SYNTHSTRATEGY_STRATEGY_COMPILE_ATTR_FLATTEN, loc_data)
+      .as_string();
+  int status = syn_strtg.set_compile_flatten(strtg_name, tool_name, cmpl_flatten);
+  if (status != openfpga::CMD_EXEC_SUCCESS) {
+    return openfpga::CMD_EXEC_FATAL_ERROR;
+  }
+  std::string cmpl_opt_recipe =
+    get_attribute(xml_compile, XML_SYNTHSTRATEGY_STRATEGY_COMPILE_ATTR_OPTIMIZATION_RECIPE,
+                  loc_data)
+      .as_string();
+  status = syn_strtg.set_compile_optimization_recipe(strtg_name, tool_name, cmpl_opt_recipe);
+  if (status != openfpga::CMD_EXEC_SUCCESS) {
+    return openfpga::CMD_EXEC_FATAL_ERROR;
+  }
+  /* sdc */
+  pugi::xml_node xml_sdc =
+    get_single_child(xml_node, XML_SYNTHSTRATEGY_STRATEGY_NODE_SDC, loc_data);
+  for (pugi::xml_node xml_file : xml_sdc.children()) {
+    /* Error out if the XML child has an invalid name! */
+    if (xml_file.name() != std::string(XML_SYNTHSTRATEGY_STRATEGY_SDC_NODE_FILE)) {
+      bad_tag(xml_file, loc_data, xml_sdc, {XML_SYNTHSTRATEGY_STRATEGY_SDC_NODE_FILE});
+    }
+    std::string sdc_f_str = std::string(xml_file.child_value());
+    status = syn_strtg.add_sdc(strtg_name, tool_name, sdc_f_str);
+    if (status != openfpga::CMD_EXEC_SUCCESS) {
+      return openfpga::CMD_EXEC_FATAL_ERROR;
+    }
+  }
+  return openfpga::CMD_EXEC_SUCCESS;
+}
+
 static int read_xml_strategy(pugi::xml_node& xml_node, const pugiutil::loc_data& loc_data,
                              FabricSynthStrategy& syn_strtg, size_t& num_defaults,
                              const bool& verbose) {
@@ -76,45 +116,22 @@ static int read_xml_strategy(pugi::xml_node& xml_node, const pugiutil::loc_data&
       return openfpga::CMD_EXEC_FATAL_ERROR;
     }
   }
-  /* compile options */
-  pugi::xml_node xml_compile =
-    get_single_child(xml_node, XML_SYNTHSTRATEGY_STRATEGY_NODE_COMPILE, loc_data);
-  std::string cmpl_type =
-    get_attribute(xml_compile, XML_SYNTHSTRATEGY_STRATEGY_COMPILE_ATTR_TYPE, loc_data).as_string();
-  status = syn_strtg.set_compile_type(s_name, cmpl_type);
-  if (status != openfpga::CMD_EXEC_SUCCESS) {
-    return openfpga::CMD_EXEC_FATAL_ERROR;
-  }
-  std::string cmpl_opt =
-    get_attribute(xml_compile, XML_SYNTHSTRATEGY_STRATEGY_COMPILE_ATTR_OPTIMIZATION, loc_data)
-      .as_string();
-  status = syn_strtg.set_compile_optimization_target(s_name, cmpl_opt);
-  if (status != openfpga::CMD_EXEC_SUCCESS) {
-    return openfpga::CMD_EXEC_FATAL_ERROR;
-  }
-  std::string cmpl_effort =
-    get_attribute(xml_compile, XML_SYNTHSTRATEGY_STRATEGY_COMPILE_ATTR_EFFORT, loc_data)
-      .as_string();
-  status = syn_strtg.set_compile_optimization_effort(s_name, cmpl_effort);
-  if (status != openfpga::CMD_EXEC_SUCCESS) {
-    return openfpga::CMD_EXEC_FATAL_ERROR;
-  }
-  /* sdc */
-  pugi::xml_node xml_sdc =
-    get_single_child(xml_node, XML_SYNTHSTRATEGY_STRATEGY_NODE_SDC, loc_data);
-  for (pugi::xml_node xml_file : xml_sdc.children()) {
+  /* compile options by tools */
+  int num_err = 0;
+  pugi::xml_node xml_cmpl_tools =
+    get_single_child(xml_node, XML_SYNTHSTRATEGY_STRATEGY_NODE_COMPILE_TOOLS, loc_data);
+  for (pugi::xml_node xml_tool : xml_cmpl_tools.children()) {
     /* Error out if the XML child has an invalid name! */
-    if (xml_file.name() != std::string(XML_SYNTHSTRATEGY_STRATEGY_SDC_NODE_FILE)) {
-      bad_tag(xml_file, loc_data, xml_sdc, {XML_SYNTHSTRATEGY_STRATEGY_SDC_NODE_FILE});
+    if (xml_tool.name() != std::string(XML_SYNTHSTRATEGY_STRATEGY_NODE_TOOL)) {
+      bad_tag(xml_tool, loc_data, xml_cmpl_tools, {XML_SYNTHSTRATEGY_STRATEGY_NODE_TOOL});
     }
-    std::string sdc_f_str = std::string(xml_file.child_value());
-    status = syn_strtg.add_sdc(s_name, sdc_f_str);
-    if (status != openfpga::CMD_EXEC_SUCCESS) {
-      return openfpga::CMD_EXEC_FATAL_ERROR;
+    int status = read_xml_strategy_tool(xml_tool, loc_data, syn_strtg, s_name, verbose);
+    if (status == openfpga::CMD_EXEC_FATAL_ERROR) {
+      num_err++;
     }
   }
 
-  return openfpga::CMD_EXEC_SUCCESS;
+  return num_err ? openfpga::CMD_EXEC_FATAL_ERROR : openfpga::CMD_EXEC_SUCCESS;
 }
 
 /********************************************************************

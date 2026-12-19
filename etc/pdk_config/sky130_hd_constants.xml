@@ -10,7 +10,7 @@
     </dates>
     <tool_version>1.0.0</tool_version>
   </stamp>
-  <root>etc/pdk/sky130/std_cell</root>
+  <root>${ROOT_PATH}/etc/pdk/sky130/std_cell</root>
   <shrink_factor>1.0</shrink_factor>
   <sclibs>
     <sclib name="hd" height="0.46" cpp="2.72">
@@ -40,7 +40,7 @@
       <file type="gds">sky130_fd_sc_hd/gds/sky130_fd_sc_hd.gds</file>
       <file type="cdl">sky130_fd_sc_hd/cdl/sky130_fd_sc_hd.cdl</file>
       <file type="lef">sky130_fd_sc_hd/gds/sky130_fd_sc_hd.lef</file>
-      <file type="verilog">sky130_fd_sc_hd/gds/sky130_fd_sc_hd.v</file>
+      <file type="verilog">sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v</file>
     </sclib>
   </sclibs>
   <techfile>

@@ -24,9 +24,12 @@ namespace arcxpress {
 
 static int setup_netlist_dev_manager_synth_aspect(
   const TapeoutManager& to_mgr, const PdkManager& pdk_mgr, NetlistDevManager& nd_mgr,
-  const std::string& selected_corner, const std::string& cust_synth_strtg = std::string()) {
+  const std::string& selected_corner, const std::string& synth_tool,
+  const std::string& cust_synth_strtg = std::string()) {
   nd_mgr.set_source_netlist_makeup_dir(to_mgr.netlist_makeup_key_root_path());
-  nd_mgr.set_source_synth_sdc_dir(to_mgr.synth_sdc_root_path(pdk_mgr.name()));
+  int num_err = 0;
+  num_err += nd_mgr.set_synth_tool(synth_tool) ? 0 : 1;
+  nd_mgr.set_source_synth_tool_config_file(to_mgr.synth_tool_config_file(pdk_mgr.name()));
   if (cust_synth_strtg.empty()) {
     nd_mgr.set_source_synth_strategy_file(to_mgr.synth_strategy_file(pdk_mgr.name()));
   } else {
@@ -55,7 +58,7 @@ static int setup_netlist_dev_manager_synth_aspect(
   /* Default corner: Consider the SCLIB corner tag here as synthesis only requires this one */
   nd_mgr.set_default_corner(
     to_mgr.corner_tag(selected_corner, TapeoutManager::e_corner_tag_type::SCLIB));
-  return openfpga::CMD_EXEC_SUCCESS;
+  return num_err ? openfpga::CMD_EXEC_FATAL_ERROR : openfpga::CMD_EXEC_SUCCESS;
 }
 
 /* Load essential files to arch development manager */
@@ -247,6 +250,7 @@ int netlist_opt(ArcxpressContext& arcxpress_ctx, const openfpga::Command& cmd,
   }
 #endif
   openfpga::CommandOptionId opt_run = cmd.option("run");
+  openfpga::CommandOptionId opt_tool = cmd.option("tool");
   openfpga::CommandOptionId opt_stage = cmd.option("stage");
   openfpga::CommandOptionId opt_dryrun = cmd.option("dryrun");
   openfpga::CommandOptionId opt_corner = cmd.option("corner");
@@ -313,8 +317,13 @@ int netlist_opt(ArcxpressContext& arcxpress_ctx, const openfpga::Command& cmd,
   if (cmd_ctx.option_enable(cmd, opt_strtg)) {
     cust_synth_strtg = cmd_ctx.option_value(cmd, opt_strtg);
   }
-  status =
-    setup_netlist_dev_manager_synth_aspect(to_mgr, pdk_mgr, nd_mgr, syn_corner, cust_synth_strtg);
+  /* Get synthesis tool */
+  std::string synth_tool = nd_mgr.default_synth_tool();
+  if (cmd_ctx.option_enable(cmd, opt_tool)) {
+    synth_tool = cmd_ctx.option_value(cmd, opt_tool);
+  }
+  status = setup_netlist_dev_manager_synth_aspect(to_mgr, pdk_mgr, nd_mgr, syn_corner, synth_tool,
+                                                  cust_synth_strtg);
   if (status != openfpga::CMD_EXEC_SUCCESS) {
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }
@@ -333,8 +342,10 @@ int netlist_opt(ArcxpressContext& arcxpress_ctx, const openfpga::Command& cmd,
   if (cmd_ctx.option_enable(cmd, opt_j)) {
     max_jobs = std::stoi(cmd_ctx.option_value(cmd, opt_j));
   }
-  status = nd_mgr.optimize_netlist(to_mgr.ccff_makeup_bin_path(), to_mgr.synth_bin_path(),
-                                   stage_sel, dryrun, max_jobs, verbosity == 1);
+  status = nd_mgr.optimize_netlist(
+    to_mgr.ccff_makeup_bin_path(),
+    to_mgr.frontend_bin_path(), /* TODO: Should we restrict frontend to be yosys only */
+    to_mgr.synth_bin_path(), stage_sel, dryrun, max_jobs, verbosity == 1);
   if (status != openfpga::CMD_EXEC_SUCCESS) {
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }
@@ -351,6 +362,7 @@ int netlist_opt(ArcxpressContext& arcxpress_ctx, const openfpga::Command& cmd,
 int analyze_tile_area(ArcxpressContext& arcxpress_ctx, const openfpga::Command& cmd,
                       const openfpga::CommandContext& cmd_ctx) {
   openfpga::CommandOptionId opt_run = cmd.option("run");
+  openfpga::CommandOptionId opt_tool = cmd.option("tool");
   openfpga::CommandOptionId opt_dryrun = cmd.option("dryrun");
   openfpga::CommandOptionId opt_corner = cmd.option("corner");
   openfpga::CommandOptionId opt_j = cmd.option("jobs");
@@ -400,8 +412,13 @@ int analyze_tile_area(ArcxpressContext& arcxpress_ctx, const openfpga::Command& 
     to_mgr.show_corners();
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }
+  /* Get synthesis tool */
+  std::string synth_tool = nd_mgr.default_synth_tool();
+  if (cmd_ctx.option_enable(cmd, opt_tool)) {
+    synth_tool = cmd_ctx.option_value(cmd, opt_tool);
+  }
 
-  status = setup_netlist_dev_manager_synth_aspect(to_mgr, pdk_mgr, nd_mgr, syn_corner);
+  status = setup_netlist_dev_manager_synth_aspect(to_mgr, pdk_mgr, nd_mgr, syn_corner, synth_tool);
   if (status != openfpga::CMD_EXEC_SUCCESS) {
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }
@@ -517,7 +534,8 @@ int coarse_floorplan(ArcxpressContext& arcxpress_ctx, const openfpga::Command& c
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }
 
-  status = setup_netlist_dev_manager_synth_aspect(to_mgr, pdk_mgr, nd_mgr, syn_corner);
+  status = setup_netlist_dev_manager_synth_aspect(to_mgr, pdk_mgr, nd_mgr, syn_corner,
+                                                  std::string("yosys"));
   if (status != openfpga::CMD_EXEC_SUCCESS) {
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }

@@ -54,6 +54,11 @@ static openfpga::ShellCommandId add_arcxpress_netlist_optimization_command(
     shell_cmd.add_option("run", false, "Specify the name of run to start with");
   shell_cmd.set_option_require_value(opt_run, openfpga::OPT_STRING);
 
+  openfpga::CommandOptionId opt_tool = shell_cmd.add_option(
+    "tool", false,
+    "Specify the name of synthesis tool to use. Can be [yosys|snps_dc]. By default, yosys is used");
+  shell_cmd.set_option_require_value(opt_tool, openfpga::OPT_STRING);
+
   openfpga::CommandOptionId opt_stage =
     shell_cmd.add_option("stage", false, "Specify the stage of the optimization to be run");
   shell_cmd.set_option_require_value(opt_stage, openfpga::OPT_STRING);
@@ -101,6 +106,11 @@ static openfpga::ShellCommandId add_arcxpress_coarse_analyze_netlist_command(
   openfpga::CommandOptionId opt_run =
     shell_cmd.add_option("run", false, "Specify the name of run to start with");
   shell_cmd.set_option_require_value(opt_run, openfpga::OPT_STRING);
+
+  openfpga::CommandOptionId opt_tool = shell_cmd.add_option(
+    "tool", false,
+    "Specify the name of synthesis tool to use. Can be [yosys|snps_dc]. By default, yosys is used");
+  shell_cmd.set_option_require_value(opt_tool, openfpga::OPT_STRING);
 
   shell_cmd.add_option("dryrun", false, "Specify if area analysis should be dryrun only");
 

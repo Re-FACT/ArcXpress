@@ -194,10 +194,23 @@ checkout_build_submodule:
 	git submodule update --init --depth 1 ${SUBMODULE}
 	currDir=$${PWD} && cd ${SUBMODULE} && make checkout_build && cd $${currDir}
 
+checkout_regtest_submodule: 
+# Checkout a submodule for regression test only. Specify the path to the submodule through option SUBMODULE=<string>. For example, SUBMODULE=thirdpart/OpenFPGA
+	git submodule init ${SUBMODULE}
+	git submodule update --init --depth 1 ${SUBMODULE}
+
 checkout_build:
 # Checkout the submodules required to build source codes
 	@+${MAKE} checkout_build_submodule SUBMODULE=thirdparty/OpenFPGA
 	@+${MAKE} checkout_build_submodule SUBMODULE=thirdparty/Yosuf
+	@+${MAKE} checkout_regtest_submodule SUBMODULE=etc/utils/rf_spydrnet
+
+checkout_regtest:
+# Checkout the submodules required to build source codes
+	@+${MAKE} checkout_regtest_submodule SUBMODULE=etc/utils/Qver
+	@+${MAKE} checkout_regtest_submodule SUBMODULE=etc/utils/Qsyn
+	@+${MAKE} checkout_regtest_submodule SUBMODULE=etc/benchmarks/ubm
+	@+${MAKE} checkout_regtest_submodule SUBMODULE=test/ezreg
 
 prebuild:
 # Run cmake to generate Makefile under the build directory, before compilation

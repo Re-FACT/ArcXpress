@@ -3,7 +3,7 @@ module pff (
     input  wire       d_i,
     input  wire       clr_i,     // Reset / Set control signal
     input  wire       en_i,      // Clock enable
-    input  wire [4:0] mode_i,    // 5-bit configuration mode input
+    input  wire [0:4] mode_i,    // 5-bit configuration mode input
     output reg        q_o
 );
 
@@ -22,25 +22,19 @@ module pff (
     // Effective clock selection (inverts clock for falling-edge modes)
     wire eff_clock = clk_edge ? ~clk_i : clk_i;
 
-    // 1. Asynchronous Reset/Set Behavior
-    always @(posedge eff_clock or posedge active_ctrl) begin
-        if (sync_mode == 1'b0) begin
-            if (active_ctrl) begin
-                q_o <= target_val;
-            end else if (active_en) begin
-                q_o <= d_i;
-            end
-        end
-    end
+    // Control only acts asynchronously when sync_mode is 0
+    wire async_ctrl = active_ctrl & ~sync_mode;
 
-    // 2. Synchronous Reset/Set Behavior
-    always @(posedge eff_clock) begin
-        if (sync_mode == 1'b1) begin
-            if (active_ctrl) begin
-                q_o <= target_val;
-            end else if (active_en) begin
-                q_o <= d_i;
-            end
+    // Single always block drives q_o (async or sync reset/set, selected by sync_mode)
+    always @(posedge eff_clock or posedge async_ctrl) begin
+        if (async_ctrl) begin
+            // Asynchronous reset/set
+            q_o <= target_val;
+        end else if (active_ctrl) begin
+            // Synchronous reset/set (only reachable when sync_mode == 1)
+            q_o <= target_val;
+        end else if (active_en) begin
+            q_o <= d_i;
         end
     end
 
