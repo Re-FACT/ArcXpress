@@ -89,7 +89,7 @@ jobs:
           python3 -m venv myenv
           source myenv/bin/activate
           python3 -m pip install --upgrade pip
-          python3 -m pip install -r requirements.txt
+          python3 -m pip install -r regtest_requirements.txt
           echo "==== Checking python packages ===="
           python -c "import yaml; print('Installed')"      
 
@@ -177,7 +177,7 @@ jobs:
           python3 -m venv myenv
           source myenv/bin/activate
           python3 -m pip install --upgrade pip
-          python3 -m pip install -r requirements.txt
+          python3 -m pip install -r regtest_requirements.txt
 
       - name: Download build artifact
         uses: actions/download-artifact@v8
@@ -369,7 +369,7 @@ jobs:
           python3 -m venv myenv
           source myenv/bin/activate
           python3 -m pip install --upgrade pip setuptools
-          python3 -m pip install -r requirements.txt
+          python3 -m pip install -r regtest_requirements.txt
           echo "==== Checking python packages ===="
           python -c "import yaml; print('Installed')"      
           echo "---- Sleep 10 seconds before copy file consider system glitching ----"
@@ -442,7 +442,7 @@ jobs:
           python3 -m venv myenv
           source myenv/bin/activate
           python3 -m pip install --upgrade pip setuptools
-          python3 -m pip install -r requirements.txt
+          python3 -m pip install -r regtest_requirements.txt
           echo "==== Checking python packages ===="
           python -c "import yaml; print('Installed')"      
           echo "---- Sleep 10 seconds before copy file consider system glitching ----"
