@@ -71,8 +71,8 @@ int ArchPlanner::use_default() const { return 0; }
 int ArchPlanner::use_default_num_io() const { return -1; }
 
 void ArchPlanner::reset() {
-  num_input_per_tile_ = {{TOP, 12}, {RIGHT, 12}, {BOTTOM, 108}, {LEFT, 12}};
-  num_output_per_tile_ = {{TOP, 12}, {RIGHT, 12}, {BOTTOM, 108}, {LEFT, 12}};
+  num_input_per_tile_ = {{TOP, 12}, {RIGHT, 12}, {BOTTOM, 12}, {LEFT, 12}};
+  num_output_per_tile_ = {{TOP, 12}, {RIGHT, 12}, {BOTTOM, 12}, {LEFT, 12}};
 
   dp_core_height_ = 6;
   dp_core_width_ = 6;
