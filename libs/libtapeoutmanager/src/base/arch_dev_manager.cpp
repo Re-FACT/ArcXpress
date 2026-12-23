@@ -590,7 +590,7 @@ int ArchDevManager::runtime_exec_openfpga(const e_fabric_type& fb_type,
     openfpga_runtime_script_file(fb_type, runtime_type, corner, verbose);
   /* Run openfpga */
   std::string openfpga_cmd = openfpga_bin_path + " -batch -f " + runtime_openfpga_script +
-                             std::string("--log_mode file") + std::string(" --log_file ") +
+                             std::string(" --log_mode file") + std::string(" --log_file ") +
                              OPENFPGA_LOG_FILENAME_;
   ;
   /* Change directory */
