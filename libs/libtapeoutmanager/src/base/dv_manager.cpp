@@ -585,8 +585,8 @@ int DvManager::runtime_exec_openfpga(const BenchmarkId& bm_id, const e_script_ty
     openfpga_runtime_script_file(bm_id, runtime_type, corner, verbose);
   /* Run openfpga */
   std::string openfpga_cmd = openfpga_bin_path + " -batch -f " + runtime_openfpga_script +
-                             std::string(" --log_mode file") + 
-                             std::string(" --log_file ") + OPENFPGA_LOG_FILENAME_;
+                             std::string(" --log_mode file") + std::string(" --log_file ") +
+                             OPENFPGA_LOG_FILENAME_;
   /* Change directory */
   std::filesystem::path curr_dir = std::filesystem::current_path();
   std::filesystem::path runtime_dir = std::filesystem::path(runtime_openfpga_script).parent_path();

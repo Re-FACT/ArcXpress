@@ -204,7 +204,6 @@ std::string QorManager::qorso_log_file(const size_t& task_id) const {
     .string();
 }
 
-
 std::string QorManager::qorso_task_root_dynamic_power(const std::string& bm_name) const {
   std::filesystem::path ret =
     std::filesystem::path(root_path_) / std::filesystem::path(QORSO_DIR_NAME_) /

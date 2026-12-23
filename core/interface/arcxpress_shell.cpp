@@ -16,8 +16,8 @@
 #include "arcxpress_vpr_command.h"
 #include "command_echo.h"
 #include "command_parser.h"
-#include "signal_handler_manager.h"
 #include "openfpga_logging.h"
+#include "signal_handler_manager.h"
 
 ArcXpressShell::ArcXpressShell() {
   shell_.set_name("ArcXpress");
@@ -118,10 +118,10 @@ int ArcXpressShell::start(int argc, char** argv) {
   start_cmd.set_option_short_name(opt_log_file, "l");
 
   /* '--log_mode': launch the script mode */
-  openfpga::CommandOptionId opt_log_mode = start_cmd.add_option(
-    "log_mode", false,
-    "Specify the log mode. Can be [ file | both ]. Select to output only to "
-    "log file or both terminal and log file. By default, both are selected.");
+  openfpga::CommandOptionId opt_log_mode =
+    start_cmd.add_option("log_mode", false,
+                         "Specify the log mode. Can be [ file | both ]. Select to output only to "
+                         "log file or both terminal and log file. By default, both are selected.");
   start_cmd.set_option_require_value(opt_log_mode, openfpga::OPT_STRING);
 
   /* '--version', -v': print version information */
@@ -155,21 +155,18 @@ int ArcXpressShell::start(int argc, char** argv) {
     /* Parse succeed. Initialize and branch on options */
     std::string session_log_file = std::string("");
     if (true == start_cmd_context.option_enable(start_cmd, opt_log_file)) {
-      session_log_file =
-        start_cmd_context.option_value(start_cmd, opt_log_file);
+      session_log_file = start_cmd_context.option_value(start_cmd, opt_log_file);
     }
     std::string session_log_mode = std::string("both");
     if (true == start_cmd_context.option_enable(start_cmd, opt_log_mode)) {
-      session_log_mode =
-        start_cmd_context.option_value(start_cmd, opt_log_mode);
+      session_log_mode = start_cmd_context.option_value(start_cmd, opt_log_mode);
     }
     /* Initialize logging mode */
     if (!openfpga::setup_logging(session_log_file, session_log_mode)) {
       return 1;
     }
     VTR_LOG("Initialized logging (file='%s', mode='%s')\n",
-            session_log_file.empty() ? "none" : session_log_file.c_str(),
-            session_log_mode.c_str());
+            session_log_file.empty() ? "none" : session_log_file.c_str(), session_log_mode.c_str());
 
     if (arcxpress::arcxpress_init(arcxpress_ctx_, formatted_root_path, formatted_boot_cfg_path) ==
         openfpga::CMD_EXEC_FATAL_ERROR) {
