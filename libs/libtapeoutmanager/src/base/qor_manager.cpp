@@ -197,7 +197,7 @@ std::string QorManager::qorso_task_root(const size_t& task_id) const {
   return ret.string();
 }
 
-std::string QorManager::qorso_config_file(const size_t& task_id) const {
+std::string QorManager::qorso_log_file(const size_t& task_id) const {
   std::filesystem::path task_root_dir = qorso_task_root(task_id);
   return std::filesystem::path(task_root_dir / std::filesystem::path(QORSO_LOG_DIR_NAME_) /
                                std::filesystem::path(QORSO_LOG_FILENAME_))

@@ -97,6 +97,7 @@ class QorManager {
   int run_qorso_task(const std::string& qorso_bin_path, const size_t& max_jobs,
                      const size_t& task_id, const bool& dryrun, const bool& verbose) const;
 
+  std::string qorso_log_file(const size_t& task_id) const;
   std::string qorso_config_file(const size_t& task_id) const;
   std::string qorso_custom_sdc_dir(const size_t& task_id) const;
   std::string qorso_gclk_custom_sdc_file(const size_t& task_id) const;

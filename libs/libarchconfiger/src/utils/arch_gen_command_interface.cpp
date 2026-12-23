@@ -127,14 +127,14 @@ bool ArchGenCommandInterface::parse(const std::string& cmd_name, int argc, char*
   }
 
   std::string session_log_file = std::string("");
-  if (true == exec_cmd_context.option_enable(exec_cmd, opt_log_file)) {
+  if (true == exec_cmd_ctx.option_enable(exec_cmd, opt_log_file)) {
     session_log_file =
-      exec_cmd_context.option_value(exec_cmd, opt_log_file);
+      exec_cmd_ctx.option_value(exec_cmd, opt_log_file);
   }
   std::string session_log_mode = std::string("both");
-  if (true == exec_cmd_context.option_enable(exec_cmd, opt_log_mode)) {
+  if (true == exec_cmd_ctx.option_enable(exec_cmd, opt_log_mode)) {
     session_log_mode =
-      exec_cmd_context.option_value(exec_cmd, opt_log_mode);
+      exec_cmd_ctx.option_value(exec_cmd, opt_log_mode);
   }
   /* Initialize logging mode */
   if (!openfpga::setup_logging(session_log_file, session_log_mode)) {
