@@ -191,6 +191,7 @@ void ArchDevManager::init(const std::string& root_path, const std::string& proj_
                          "set_io_num"};
   OPENFPGA_LOG_FILENAME_ = "openfpga.log";
   ARCH_GEN_LOG_FILENAME_ = "arch_gen.log";
+  FKEY_ASSIST_LOG_FILENAME_ = "fabric_key_assistant.log;
   MD5_FILENAME_ = "results_md5.yaml";
   ARCH_TIMING_FILE_PREFIX_ = "arch_timing_";
   ARCH_TIMING_FILE_POSTFIX_ = ".yaml";
@@ -588,7 +589,7 @@ int ArchDevManager::runtime_exec_openfpga(const e_fabric_type& fb_type,
     openfpga_runtime_script_file(fb_type, runtime_type, corner, verbose);
   /* Run openfpga */
   std::string openfpga_cmd = openfpga_bin_path + " -batch -f " + runtime_openfpga_script +
-                             std::string(" > ") + OPENFPGA_LOG_FILENAME_;
+                             + std::string("--log_mode file") + std::string(" --log_file ") + OPENFPGA_LOG_FILENAME_;
   ;
   /* Change directory */
   std::filesystem::path curr_dir = std::filesystem::current_path();
@@ -800,6 +801,8 @@ int ArchDevManager::generate_io_coordinate(const e_fabric_type& fb_type,
     fka_cmd += std::string(" --reference ") + ref_fkey_file;
     fka_cmd += std::string(" --input ") + crafted_fkey_file;
     fka_cmd += std::string(" --output ") + final_fkey_file;
+    fka_cmd += std::string(" --log_mode file") + FKEY_ASSIST_LOG_FILENAME_;
+    fka_cmd += std::string(" --log_file ") + fkey_cmd_log_file;
 
     int fka_run_status = system_wrapper(fka_cmd);
     if (fka_run_status != openfpga::CMD_EXEC_SUCCESS) {
@@ -1886,7 +1889,8 @@ int ArchDevManager::exec_arch_gen(const bool& verbose) {
     arch_cfg_cmd += std::string(" --sync_dp_dimension ");
   }
 
-  arch_cfg_cmd += std::string(" > ") + ARCH_GEN_LOG_FILENAME_;
+  arch_cfg_cmd += std::string(" --log_mode file ");
+  arch_cfg_cmd += std::string(" --log_file ") + ARCH_GEN_LOG_FILENAME_;
   VTR_LOGV(verbose, "Run command:\n\t%s\n", arch_cfg_cmd.c_str());
 
   /* Change directory */

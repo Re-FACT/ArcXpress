@@ -402,6 +402,12 @@ class NetlistDevManager {
   std::string NETLIST_FPGA_CORE_FILENAME_;
   std::string NETLIST_INCLUDE_FILENAME_;
   std::string OPENFPGA_LOG_FILENAME_;
+  std::string QSYN_SYNTH_LOG_FILENAME_;
+  std::string QSYN_BLKQOR_LOG_FILENAME_;
+  std::string QSYN_ANALYZE_LOG_FILENAME_;
+  std::string QSYN_TILEQOR_LOG_FILENAME_;
+  std::string NETLIST_MAKEUP_LOG_FILENAME_;
+  std::string CCFF_MAKEUP_LOG_FILENAME_;
   std::string SYNTH_TOOL_CONFIG_FILENAME_;
   std::string SYNTH_COMPILE_CONFIG_FILENAME_;
   std::string SYNTH_ANALYZE_CONFIG_FILENAME_;
