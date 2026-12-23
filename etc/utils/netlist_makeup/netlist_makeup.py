@@ -48,6 +48,8 @@ import time
 from datetime import timedelta
 from datetime import datetime
 import netlist_makeup_config
+import sys
+from pathlib import Path
 
 #####################################################################
 # Error codes
@@ -57,8 +59,27 @@ error_codes = {"SUCCESS": 0, "ERROR": 1, "FILE_ERROR": 2}
 #####################################################################
 # Initialize logger
 #####################################################################
-logging.basicConfig(format="%(levelname)s: %(message)s", level=logging.INFO)
+def setup_logging(log_file=None, log_mode="both"):
+    handlers = []
 
+    # Terminal output
+    if not log_file or log_mode == "both":
+        handlers.append(logging.StreamHandler(sys.stdout))
+
+    # File output
+    if log_file:
+        log_path = Path(log_file)
+        try:
+            log_path.parent.mkdir(parents=True, exist_ok=True)
+            handlers.append(logging.FileHandler(log_path, mode="w"))
+        except OSError as e:
+            print(f"Failed to create log file '{log_path}': {e}", file=sys.stderr)
+            sys.exit(error_codes["FILE_ERROR"])
+        handlers.append(logging.FileHandler(log_file, mode="w"))
+
+    logging.basicConfig(
+        level=logging.INFO, format="[%(levelname)s] %(message)s", handlers=handlers, force=True
+    )
 
 class netlist_makeup:
     lib = None
@@ -1476,10 +1497,23 @@ if __name__ == "__main__":
         default=None,
         help="The YAML config file determinate which function will run",
     )
+    parser.add_argument(
+        "--log_file",
+        type=str,
+        default=None,
+        help="Specify a log file to which all the messages will be outputted to. If not specified, no log file will be created",
+    )
+    parser.add_argument(
+        "--log_mode",
+        choices=["file", "both"],
+        default="both",
+        help="Output to file only or both terminal and file. Can be [ file | both ]. In file mode, all the outputs will be save in the log file and nothing shown in terminal.",
+    )
 
     # Log runtime
     start_time = time.time()
     args = parser.parse_args()
+    setup_logging(args.log_file, args.log_mode)
 
     makeup_setting = netlist_makeup_config.NetlistMakeupConfig()
 
