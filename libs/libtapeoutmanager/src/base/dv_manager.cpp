@@ -136,6 +136,7 @@ void DvManager::init(const std::string& root_path, const std::string& proj_name,
   FULL_TB_DIR_NAME_ = "full_testbench";
   OPENFPGA_RUNDIR_NAME_ = "openfpga_tasks";
 
+  QVER_LOG_FILENAME_ = "qver.log";
   OPENFPGA_LOG_FILENAME_ = "openfpga.log";
   OPENFPGA_SCRIPT_FILENAME_ = "run.openfpga";
   MD5_FILENAME_ = "results_md5.yaml";
@@ -584,7 +585,8 @@ int DvManager::runtime_exec_openfpga(const BenchmarkId& bm_id, const e_script_ty
     openfpga_runtime_script_file(bm_id, runtime_type, corner, verbose);
   /* Run openfpga */
   std::string openfpga_cmd = openfpga_bin_path + " -batch -f " + runtime_openfpga_script +
-                             std::string(" > ") + OPENFPGA_LOG_FILENAME_;
+                             std::string(" --log_mode file") + 
+                             std::string(" --log_file ") + OPENFPGA_LOG_FILENAME_;
   /* Change directory */
   std::filesystem::path curr_dir = std::filesystem::current_path();
   std::filesystem::path runtime_dir = std::filesystem::path(runtime_openfpga_script).parent_path();
@@ -1123,6 +1125,8 @@ int DvManager::run_cocotb_preconfig_task_benchmark(
   py_cmd += std::string(" --params MAKEFILE_INC_HOME:") +
             std::filesystem::path(cocotb_makefile_incl_fpath).parent_path().string();
   py_cmd += std::string(" --clean_previous_run ");
+  py_cmd += std::string(" --log_mode both ");
+  py_cmd += std::string(" --log_file ") + QVER_LOG_FILENAME_;
 
   VTR_LOGV(verbose, "Running command:\n\t%s\n", py_cmd.c_str());
 
