@@ -6,6 +6,7 @@
 #include "command_parser.h"
 #include "format_arg.h"
 #include "openfpga_tokenizer.h"
+#include "openfpga_logging.h"
 #include "side_manager.h"
 #include "vtr_log.h"
 #include "write_xml_arch_ckbuf_loc_map.h"
@@ -101,6 +102,21 @@ bool ArchGenCommandInterface::parse(const std::string& cmd_name, int argc, char*
     exec_cmd.add_option("sync_dp_dimension", false,
                         "Force the dp fabric has the same dimension as the ultimate fabric");
 
+  /* '--log_file', -l': launch the script mode */
+  openfpga::CommandOptionId opt_log_file =
+    exec_cmd.add_option("log_file", false,
+                         "Specify the log file to which all the output "
+                         "messages are written. By default, it is disabled");
+  exec_cmd.set_option_require_value(opt_log_file, openfpga::OPT_STRING);
+  exec_cmd.set_option_short_name(opt_log_file, "l");
+
+  /* '--log_mode': launch the script mode */
+  openfpga::CommandOptionId opt_log_mode = exec_cmd.add_option(
+    "log_mode", false,
+    "Specify the log mode. Can be [ file | both ]. Select to output only to "
+    "log file or both terminal and log file. By default, both are selected.");
+  exec_cmd.set_option_require_value(opt_log_mode, openfpga::OPT_STRING);
+
   std::vector<std::string> cmd_opts =
     openfpga::format_argv(exec_cmd.name(), argc, (const char**)(argv));
   openfpga::CommandContext exec_cmd_ctx(exec_cmd);
@@ -109,6 +125,26 @@ bool ArchGenCommandInterface::parse(const std::string& cmd_name, int argc, char*
     openfpga::print_command_options(exec_cmd);
     return false;
   }
+
+  std::string session_log_file = std::string("");
+  if (true == exec_cmd_context.option_enable(exec_cmd, opt_log_file)) {
+    session_log_file =
+      exec_cmd_context.option_value(exec_cmd, opt_log_file);
+  }
+  std::string session_log_mode = std::string("both");
+  if (true == exec_cmd_context.option_enable(exec_cmd, opt_log_mode)) {
+    session_log_mode =
+      exec_cmd_context.option_value(exec_cmd, opt_log_mode);
+  }
+  /* Initialize logging mode */
+  if (!openfpga::setup_logging(session_log_file, session_log_mode)) {
+    return false;
+  }
+
+  VTR_LOG("Initialized logging (file='%s', mode='%s')\n",
+          session_log_file.empty() ? "none" : session_log_file.c_str(),
+          session_log_mode.c_str());
+
   /* Load input parameters */
   params_.height = std::stoi(exec_cmd_ctx.option_value(exec_cmd, opt_height));
   params_.width = std::stoi(exec_cmd_ctx.option_value(exec_cmd, opt_width));
