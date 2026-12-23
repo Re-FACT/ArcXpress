@@ -191,6 +191,7 @@ void ArchDevManager::init(const std::string& root_path, const std::string& proj_
                          "set_io_num"};
   OPENFPGA_LOG_FILENAME_ = "openfpga.log";
   ARCH_GEN_LOG_FILENAME_ = "arch_gen.log";
+  PIN_TABLE_GEN_LOG_FILENAME_ = "pin_table_gen.log";
   FKEY_ASSIST_LOG_FILENAME_ = "fabric_key_assistant.log;
   MD5_FILENAME_ = "results_md5.yaml";
   ARCH_TIMING_FILE_PREFIX_ = "arch_timing_";
@@ -863,6 +864,8 @@ int ArchDevManager::generate_pin_table(const e_fabric_type& fb_type,
   ptg_cmd += std::string(" --io_coord_file ") + io_coord_file;
   ptg_cmd += std::string(" --naming_rules ") + pin_table_naming_rule_file;
   ptg_cmd += std::string(" --csv_file ") + pin_table_file;
+  ptg_cmd += std::string(" --log_mode both ");
+  ptg_cmd += std::string(" --log_file ") + PIN_TABLE_GEN_LOG_FILENAME_;
 
   if (!system(NULL)) {
     VTR_LOG_ERROR("No process is available to run pin table generation for fabric '%s'!\n",

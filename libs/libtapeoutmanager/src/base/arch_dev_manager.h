@@ -276,6 +276,7 @@ class ArchDevManager {
   std::string VPR_ROUTE_CHAN_W_VAR_NAME_;
   std::string OPENFPGA_LOG_FILENAME_;
   std::string ARCH_GEN_LOG_FILENAME_;
+  std::string PIN_TABLE_GEN_LOG_FILENAME_;
   std::string FKEY_ASSIST_LOG_FILENAME_;
   std::string MD5_FILENAME_;
   std::string ARCH_TIMING_FILE_PREFIX_;
