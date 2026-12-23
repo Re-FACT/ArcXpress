@@ -191,12 +191,14 @@ class QorManager {
   /* Directory names */
   std::string QORSO_DIR_NAME_;
   std::string QORSO_CONFIG_DIR_NAME_;
+  std::string QORSO_LOG_DIR_NAME_;
   std::string QORSO_SDC_DIR_NAME_;
   std::string QORSO_CUSTOM_SDC_DIR_NAME_;
   std::string QORSO_WAVEFORM_DIR_NAME_;
   std::string QORSO_DYNAMIC_POWER_TASK_NAME_;
   std::string QORSO_STA_TASK_NAME_;
   std::string QORSO_CONFIG_FILENAME_;
+  std::string QORSO_LOG_FILENAME_;
   std::string PDK_DIR_NAME_;
   std::string NETLIST_DIR_NAME_;
   std::string FABRIC_NETLIST_FILENAME_;
