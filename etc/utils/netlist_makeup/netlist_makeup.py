@@ -56,6 +56,7 @@ from pathlib import Path
 #####################################################################
 error_codes = {"SUCCESS": 0, "ERROR": 1, "FILE_ERROR": 2}
 
+
 #####################################################################
 # Initialize logger
 #####################################################################
@@ -80,6 +81,7 @@ def setup_logging(log_file=None, log_mode="both"):
     logging.basicConfig(
         level=logging.INFO, format="[%(levelname)s] %(message)s", handlers=handlers, force=True
     )
+
 
 class netlist_makeup:
     lib = None

@@ -20,6 +20,7 @@ from pathlib import Path
 #####################################################################
 error_codes = {"SUCCESS": 0, "MD5_ERROR": 1, "OPTION_ERROR": 2, "FILE_ERROR": 3}
 
+
 #####################################################################
 # Initialize logger
 #####################################################################
@@ -44,7 +45,6 @@ def setup_logging(log_file=None, log_mode="both"):
     logging.basicConfig(
         level=logging.INFO, format="[%(levelname)s] %(message)s", handlers=handlers, force=True
     )
-
 
 
 #####################################################################

@@ -17,6 +17,7 @@ import pin_table_naming_manager
 #####################################################################
 error_codes = {"SUCCESS": 0, "ERROR": 1, "FILE_ERROR": 3}
 
+
 #####################################################################
 # Initialize logger
 #####################################################################
@@ -41,6 +42,7 @@ def setup_logging(log_file=None, log_mode="both"):
     logging.basicConfig(
         level=logging.INFO, format="[%(levelname)s] %(message)s", handlers=handlers, force=True
     )
+
 
 # Constants
 CLK_ASSOCIATED = "clk"
