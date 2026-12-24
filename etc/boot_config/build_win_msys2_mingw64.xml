@@ -37,6 +37,6 @@
     <file type="python">${ROOT_PATH}/build/msys2_python/ucrt64/bin/python3.14.exe</file>
     <file type="python_site_packages">${ROOT_PATH}/build/msys2_python/ucrt64/vendor/site_packages</file>
     <file type="python_cocotb_config">${ROOT_PATH}/build/msys2_python/ucrt64/vendor/site_packages/bin</file>
-    <file type="libpython_loc">${ROOT_PATH}/build/msys2_python/ucrt64/lib/libpython3.14.dll.a</file>
+    <file type="libpython_loc">${ROOT_PATH}/build/msys2_python/ucrt64/bin/libpython3.14.dll</file>
   </bin_relpaths>
 </boot_config>
