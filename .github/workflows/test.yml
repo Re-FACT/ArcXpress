@@ -216,18 +216,41 @@ jobs:
           source myenv/bin/activate
           make reg_test REG_TEST_TYPE=mosofa_sky130_basic
 
+      - name: Diagnose symbolic links
+        if: failure()
+        shell: msys2 {0}
+        run: |
+          echo "========== Symbolic links =========="
+      
+          find test/tasks -type l -ls || true
+      
+          echo "========== Problematic directory =========="
+      
+          ls -la test/tasks/mosofa/sky130/arch_default/_work/arch_setup/mosofa_example_tapeout/mosofa_example_netlist/iter0/ || true
+      
+      - name: Collect runtime logs
+        if: failure()
+        shell: msys2 {0}
+        run: |
+          mkdir -p _artifacts
+      
+          find test/tasks -type f \
+            \( -name "*.log" \
+            -o -name "*.ax" \
+            -o -name "*.yaml" \
+            -o -name "*.xml" \
+            -o -name "*.csv" \) \
+            -exec cp --parents {} _artifacts/ \;
+      
+          echo "========== Collected artifacts =========="
+          find _artifacts -type f
+
       - name: Upload runtime logs for debugging
         if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: failed_reg_artifacts-${{ matrix.config.os }}-${{ github.run_attempt }}
-          # Captures every file inside any folder starting with '_work'
-          path: |
-            test/tasks/**/*.log
-            test/tasks/**/*.ax
-            test/tasks/**/*.yaml
-            test/tasks/**/*.xml
-            test/tasks/**/*.csv
+          path: _artifacts/
           if-no-files-found: warn
 
   # Test the compilation compatibility
