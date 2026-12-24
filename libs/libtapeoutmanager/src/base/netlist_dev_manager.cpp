@@ -550,7 +550,10 @@ std::string NetlistDevManager::file(const e_fabric_type& fb_type, const e_file_t
 }
 
 std::string NetlistDevManager::openfpga_script_file(const e_script_type& runtime_type) const {
-  return std::filesystem::path(src_openfpga_script_files_[size_t(runtime_type)]).lexically_normal().make_preferred().string();
+  return std::filesystem::path(src_openfpga_script_files_[size_t(runtime_type)])
+    .lexically_normal()
+    .make_preferred()
+    .string();
 }
 
 std::string NetlistDevManager::openfpga_runtime_file(const e_fabric_type& fb_type,
@@ -672,7 +675,8 @@ int NetlistDevManager::copy_file_with_mkdir(const std::string& src_file,
   int num_err = 0;
   bool to_create_sym_link = sym_link;
 #ifdef _WIN32
-// Windows does not handle symbolic links well. Force to copy and duplicate files. This makes the flow runs without errors but at the cost of additional disk space
+  // Windows does not handle symbolic links well. Force to copy and duplicate files. This makes the
+  // flow runs without errors but at the cost of additional disk space
   to_create_sym_link = false;
 #endif
   if (!std::filesystem::exists(src_file)) {
@@ -1287,7 +1291,8 @@ int NetlistDevManager::generate_netlist_all(const BenchmarkPacket& bm_pkt,
     int status = generate_netlist(fb_type, bm_pkt, openfpga_bin_path, netlist_makeup_bin_path,
                                   enable_netlist_makeup, verbose);
     if (status != openfpga::CMD_EXEC_SUCCESS) {
-      VTR_LOG_ERROR("Failed in generating RTL netlists for fabric type: %s\n", fabric_type2str(fb_type).c_str());
+      VTR_LOG_ERROR("Failed in generating RTL netlists for fabric type: %s\n",
+                    fabric_type2str(fb_type).c_str());
       return openfpga::CMD_EXEC_FATAL_ERROR;
     }
   }

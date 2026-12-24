@@ -156,7 +156,8 @@ int QorManager::copy_file_with_mkdir(const std::string& src_file, const std::str
   int num_err = 0;
   bool to_create_sym_link = sym_link;
 #ifdef _WIN32
-// Windows does not handle symbolic links well. Force to copy and duplicate files. This makes the flow runs without errors but at the cost of additional disk space
+  // Windows does not handle symbolic links well. Force to copy and duplicate files. This makes the
+  // flow runs without errors but at the cost of additional disk space
   to_create_sym_link = false;
 #endif
 
