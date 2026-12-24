@@ -868,6 +868,8 @@ int ArchDevManager::generate_pin_table(const e_fabric_type& fb_type,
   ptg_cmd += std::string(" --log_mode both ");
   ptg_cmd += std::string(" --log_file ") + PIN_TABLE_GEN_LOG_FILENAME_;
 
+  VTR_LOGV(verbose, "Run command:\n\t%s\n", ptg_cmd.c_str());
+
   if (!system(NULL)) {
     VTR_LOG_ERROR("No process is available to run pin table generation for fabric '%s'!\n",
                   fabric_type2str(fb_type).c_str());
