@@ -779,13 +779,6 @@ bool ArchEvalManager::required_script_type(const TapeoutManager::e_script_type& 
 int ArchEvalManager::copy_file_with_mkdir(const std::string& src_file, const std::string& des_file,
                                           const bool& sym_link, const bool& verbose) const {
   int num_err = 0;
-  bool to_create_sym_link = sym_link;
-#ifdef _WIN32
-  // Windows does not handle symbolic links well. Force to copy and duplicate files. This makes the
-  // flow runs without errors but at the cost of additional disk space
-  to_create_sym_link = false;
-#endif
-
   if (!std::filesystem::exists(src_file)) {
     VTR_LOG_ERROR("Source file '%s' does not exist!\n", src_file.c_str());
     num_err++;
@@ -797,7 +790,7 @@ int ArchEvalManager::copy_file_with_mkdir(const std::string& src_file, const std
   /* Create directory for des */
   std::filesystem::path des_dirpath = des_file;
   openfpga::create_directory(des_dirpath.parent_path().string(), true, verbose);
-  if (!to_create_sym_link) {
+  if (!sym_link) {
     std::filesystem::copy_options cp_opts = std::filesystem::copy_options::overwrite_existing;
     if (std::filesystem::is_directory(src_file)) {
       cp_opts = std::filesystem::copy_options::overwrite_existing |
