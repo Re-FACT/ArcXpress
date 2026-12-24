@@ -34,15 +34,9 @@
     <file type="cocotb_force_bitstream">${ROOT_PATH}/etc/utils/Qver/scripts/cocotb_force_bitstream.py</file>
     <file type="cocotb_makefile_inc">${ROOT_PATH}/etc/utils/cocotb_makeinc/makefile_vcs.inc</file>
     <file type="benchmark_simulation_cocotb_makefile_inc">${ROOT_PATH}/etc/utils/cocotb_makeinc/makefile_benchmark_sim.inc</file>
-    <file type="python">${ROOT_PATH}/build/python3.9.25/bin/python3.9</file>
-    <file type="python_site_packages">${ROOT_PATH}/build/python3.9.25/vendor/site_packages</file>
-    <file type="python_cocotb_config">${ROOT_PATH}/build/python3.9.25/vendor/site_packages/bin</file>
-    <file type="libpython_loc">${ROOT_PATH}/build/PythonSharedExternal-prefix/src/PythonSharedExternal-build/libpython3.9.so.1.0</file>
-    <!-- TODO: May need to reconsider the actual path after installing the prebuilt package
-    <file type="python">/mingw64/bin/python3.14</file>
-    <file type="python_site_packages">/mingw64/lib/python3.14/site-packages</file>
-    <file type="python_cocotb_config">/mingw64/lib/python3.14/site-packages/bin</file>
-    <file type="libpython_loc">/mingw64/lib/libpython3.dll.a</file>
--->
+    <file type="python">${ROOT_PATH}/build/msys2_python/ucrt64/bin/python3.14.exe</file>
+    <file type="python_site_packages">${ROOT_PATH}/build/msys2_python/ucrt64/vendor/site_packages</file>
+    <file type="python_cocotb_config">${ROOT_PATH}/build/msys2_python/ucrt64/vendor/site_packages/bin</file>
+    <file type="libpython_loc">${ROOT_PATH}/build/msys2_python/ucrt64/lib/libpython3.14.dll.a</file>
   </bin_relpaths>
 </boot_config>
