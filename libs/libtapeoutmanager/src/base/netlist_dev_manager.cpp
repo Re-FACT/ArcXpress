@@ -240,6 +240,12 @@ void NetlistDevManager::init(const std::string& booting_root, const std::string&
   NETLIST_FPGA_CORE_FILENAME_ = "fpga_core.v";
   NETLIST_INCLUDE_FILENAME_ = "efpga_circuits.v";
   OPENFPGA_LOG_FILENAME_ = "openfpga.log";
+  QSYN_SYNTH_LOG_FILENAME_ = "qsyn_block_synth.log";
+  QSYN_BLKQOR_LOG_FILENAME_ = "qsyn_block_qor.log";
+  QSYN_ANALYZE_LOG_FILENAME_ = "qsyn_tile_analyze.log";
+  QSYN_TILEQOR_LOG_FILENAME_ = "qsyn_tile_qor.log";
+  NETLIST_MAKEUP_LOG_FILENAME_ = "netlist_makeup.log";
+  CCFF_MAKEUP_LOG_FILENAME_ = "ccff_makeup.log";
   SYNTH_TOOL_CONFIG_FILENAME_ = "tool_config.yaml";
   SYNTH_COMPILE_CONFIG_FILENAME_ = "synth_task.yaml";
   SYNTH_ANALYZE_CONFIG_FILENAME_ = "analyze_task.yaml";
@@ -930,7 +936,8 @@ int NetlistDevManager::runtime_exec_openfpga(const e_fabric_type& fb_type,
     openfpga_runtime_script_file(fb_type, runtime_type, verbose);
   /* Run openfpga */
   std::string openfpga_cmd = openfpga_bin_path + " -batch -f " + runtime_openfpga_script +
-                             std::string(" > ") + OPENFPGA_LOG_FILENAME_;
+                             std::string(" --log_mode file") + std::string(" --log_file ") +
+                             OPENFPGA_LOG_FILENAME_;
   /* Change directory */
   std::filesystem::path curr_dir = std::filesystem::current_path();
   std::filesystem::path runtime_dir = std::filesystem::path(runtime_openfpga_script).parent_path();
@@ -991,7 +998,8 @@ int NetlistDevManager::runtime_exec_sweep_openfpga(const e_fabric_type& fb_type,
     openfpga_runtime_sweep_script_file(fb_type, runtime_type, sweep_id, verbose);
   /* Run openfpga */
   std::string openfpga_cmd = openfpga_bin_path + " -batch -f " + runtime_openfpga_script +
-                             std::string(" > ") + OPENFPGA_LOG_FILENAME_;
+                             std::string(" --log_mode file") + std::string(" --log_file ") +
+                             OPENFPGA_LOG_FILENAME_;
   /* Change directory */
   std::filesystem::path curr_dir = std::filesystem::current_path();
   std::filesystem::path runtime_dir = std::filesystem::path(runtime_openfpga_script).parent_path();
@@ -1193,6 +1201,8 @@ int NetlistDevManager::netlist_makeup(const e_fabric_type& fb_type,
     VTR_LOGV(verbose, "Netlist makeup will run under a custom configuration\n");
     nmkup_cmd += std::string(" --config_file ") + netlist_makeup_config_file_;
   }
+  nmkup_cmd += std::string(" --log_file ") + NETLIST_MAKEUP_LOG_FILENAME_;
+  nmkup_cmd += std::string(" --log_mode both ");
 
   VTR_LOGV(verbose, "Running command:\n\t%s\n", nmkup_cmd.c_str());
 
@@ -1208,6 +1218,7 @@ int NetlistDevManager::netlist_makeup(const e_fabric_type& fb_type,
   }
 
   VTR_LOG("Done\n");
+  VTR_LOG("Detailed log can be found at\n\t%s\n", NETLIST_MAKEUP_LOG_FILENAME_.c_str());
   return openfpga::CMD_EXEC_SUCCESS;
 }
 
@@ -1823,6 +1834,8 @@ int NetlistDevManager::ccff_makeup(const std::string& ccff_makeup_bin_path,
   cmkup_cmd += std::string(" --output_dir ") + ccff_dirpath.string();
   cmkup_cmd += std::string(" --fanout ") + std::to_string(ccff_max_fanout_);
   cmkup_cmd += std::string(" --buf_config ") + ccff_makeup_buf_config_file_;
+  cmkup_cmd += std::string(" --log_file ") + CCFF_MAKEUP_LOG_FILENAME_;
+  cmkup_cmd += std::string(" --log_mode both ");
 
   VTR_LOGV(verbose, "Running command:\n\t%s\n", cmkup_cmd.c_str());
 
@@ -1966,6 +1979,8 @@ int NetlistDevManager::synth_rtl(const std::string& synth_bin_path, const bool& 
              file(e_fabric_type::ULTIMATE, e_file_type::MUX_MODULE_FILE, verbose);
   syn_cmd += std::string(" --config_mem_instances ") +
              file(e_fabric_type::ULTIMATE, e_file_type::CONFIG_MEM_MODULE_FILE, verbose);
+  syn_cmd += std::string(" --log_mode both ");
+  syn_cmd += std::string(" --log_file ") + QSYN_SYNTH_LOG_FILENAME_;
   if (dryrun) {
     syn_cmd += std::string(" --file_generation_only ");
   }
@@ -2016,6 +2031,8 @@ int NetlistDevManager::parse_post_synth_block_report(const std::string& synth_bi
   syn_cmd += std::string(" --parse_report_only ");
   syn_cmd += std::string(" --report_summary ") +
              file(e_fabric_type::ULTIMATE, e_file_type::SYNTH_BLOCK_QOR_FILE, verbose);
+  syn_cmd += std::string(" --log_mode both ");
+  syn_cmd += std::string(" --log_file ") + QSYN_BLKQOR_LOG_FILENAME_;
 
   VTR_LOGV(verbose, "Running command:\n\t%s\n", syn_cmd.c_str());
 
@@ -2217,6 +2234,8 @@ int NetlistDevManager::analyze_tile_ppa(const std::string& synth_bin_path, const
   syn_cmd += std::string(" --tool_config ") + synth_tool_config_file();
   syn_cmd += std::string(" --qsyn_rundir ") + synth_runtime_dir();
   syn_cmd += std::string(" --pdk_config ") + pdk_config_fpath;
+  syn_cmd += std::string(" --log_mode both ");
+  syn_cmd += std::string(" --log_file ") + QSYN_ANALYZE_LOG_FILENAME_;
   syn_cmd += std::string(" --jobs ") + std::to_string(max_jobs);
   if (dryrun) {
     syn_cmd += std::string(" --file_generation_only ");
@@ -2268,6 +2287,8 @@ int NetlistDevManager::parse_post_synth_tile_report(const std::string& synth_bin
   syn_cmd += std::string(" --parse_report_only ");
   syn_cmd += std::string(" --report_summary ") +
              file(e_fabric_type::ULTIMATE, e_file_type::SYNTH_TILE_QOR_FILE, verbose);
+  syn_cmd += std::string(" --log_mode both ");
+  syn_cmd += std::string(" --log_file ") + QSYN_TILEQOR_LOG_FILENAME_;
 
   VTR_LOGV(verbose, "Running command:\n\t%s\n", syn_cmd.c_str());
 

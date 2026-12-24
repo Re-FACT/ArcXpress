@@ -97,6 +97,7 @@ class QorManager {
   int run_qorso_task(const std::string& qorso_bin_path, const size_t& max_jobs,
                      const size_t& task_id, const bool& dryrun, const bool& verbose) const;
 
+  std::string qorso_log_file(const size_t& task_id) const;
   std::string qorso_config_file(const size_t& task_id) const;
   std::string qorso_custom_sdc_dir(const size_t& task_id) const;
   std::string qorso_gclk_custom_sdc_file(const size_t& task_id) const;
@@ -191,12 +192,14 @@ class QorManager {
   /* Directory names */
   std::string QORSO_DIR_NAME_;
   std::string QORSO_CONFIG_DIR_NAME_;
+  std::string QORSO_LOG_DIR_NAME_;
   std::string QORSO_SDC_DIR_NAME_;
   std::string QORSO_CUSTOM_SDC_DIR_NAME_;
   std::string QORSO_WAVEFORM_DIR_NAME_;
   std::string QORSO_DYNAMIC_POWER_TASK_NAME_;
   std::string QORSO_STA_TASK_NAME_;
   std::string QORSO_CONFIG_FILENAME_;
+  std::string QORSO_LOG_FILENAME_;
   std::string PDK_DIR_NAME_;
   std::string NETLIST_DIR_NAME_;
   std::string FABRIC_NETLIST_FILENAME_;

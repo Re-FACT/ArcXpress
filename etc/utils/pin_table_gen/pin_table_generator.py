@@ -6,6 +6,8 @@ from os.path import dirname, abspath
 import argparse
 import logging
 import csv
+import sys
+from pathlib import Path
 import io_coord_manager
 import mini_pin_table
 import pin_table_naming_manager
@@ -15,10 +17,32 @@ import pin_table_naming_manager
 #####################################################################
 error_codes = {"SUCCESS": 0, "ERROR": 1, "FILE_ERROR": 3}
 
+
 #####################################################################
 # Initialize logger
 #####################################################################
-logging.basicConfig(format="%(levelname)s: %(message)s", level=logging.INFO)
+def setup_logging(log_file=None, log_mode="both"):
+    handlers = []
+
+    # Terminal output
+    if not log_file or log_mode == "both":
+        handlers.append(logging.StreamHandler(sys.stdout))
+
+    # File output
+    if log_file:
+        log_path = Path(log_file)
+        try:
+            log_path.parent.mkdir(parents=True, exist_ok=True)
+            handlers.append(logging.FileHandler(log_path, mode="w"))
+        except OSError as e:
+            print(f"Failed to create log file '{log_path}': {e}", file=sys.stderr)
+            sys.exit(error_codes["FILE_ERROR"])
+        handlers.append(logging.FileHandler(log_file, mode="w"))
+
+    logging.basicConfig(
+        level=logging.INFO, format="[%(levelname)s] %(message)s", handlers=handlers, force=True
+    )
+
 
 # Constants
 CLK_ASSOCIATED = "clk"
@@ -122,7 +146,20 @@ if __name__ == "__main__":
         default="efpga_pin_table.csv",
         help="Path to the .csv file that will be outputted",
     )
+    parser.add_argument(
+        "--log_file",
+        type=str,
+        default=None,
+        help="Specify a log file to which all the messages will be outputted to. If not specified, no log file will be created",
+    )
+    parser.add_argument(
+        "--log_mode",
+        choices=["file", "both"],
+        default="both",
+        help="Output to file only or both terminal and file. Can be [ file | both ]. In file mode, all the outputs will be save in the log file and nothing shown in terminal.",
+    )
     args = parser.parse_args()
+    setup_logging(args.log_file, args.log_mode)
 
     num_error = generate_pin_table_to_csv(args.io_coord_file, args.naming_rules, args.csv_file)
     if num_error == 0:

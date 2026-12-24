@@ -16,3 +16,5 @@ ax_shell:
     - name: "--boot_config [BOOT_CONFIG]"
     - name: "--root_path [RUN_ROOT]"
     - name: "--batch_execution"
+    - name: "--log_mode file"
+    - name: "--log_file [runtime_log]"

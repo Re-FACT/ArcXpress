@@ -328,6 +328,7 @@ class DvManager {
   std::string OPENFPGA_RUNDIR_NAME_;
   std::string MD5_FILENAME_;
 
+  std::string QVER_LOG_FILENAME_;
   std::string OPENFPGA_LOG_FILENAME_;
   std::string OPENFPGA_SCRIPT_FILENAME_;
   std::string COCOTB_TASK_FILENAME_POSTFIX_;

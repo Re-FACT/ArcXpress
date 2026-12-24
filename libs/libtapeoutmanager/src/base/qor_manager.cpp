@@ -27,12 +27,14 @@ QorManager::QorManager(const std::string& root_path, const TapeoutManager& to_mg
 
   QORSO_DIR_NAME_ = "qor_signoff";
   QORSO_CONFIG_DIR_NAME_ = "config";
+  QORSO_LOG_DIR_NAME_ = "log";
   QORSO_SDC_DIR_NAME_ = "sdc";
   QORSO_CUSTOM_SDC_DIR_NAME_ = "custom_sdc";
   QORSO_WAVEFORM_DIR_NAME_ = "waveform";
   QORSO_DYNAMIC_POWER_TASK_NAME_ = "dynamic_power";
   QORSO_STA_TASK_NAME_ = "sta";
   QORSO_CONFIG_FILENAME_ = "qorso_task.yaml";
+  QORSO_LOG_FILENAME_ = "qorso_run.log";
   PDK_DIR_NAME_ = "pdk";
   NETLIST_DIR_NAME_ = "netlist";
   FABRIC_NETLIST_FILENAME_ = "fabric_netlists.v";
@@ -193,6 +195,13 @@ std::string QorManager::qorso_task_root(const size_t& task_id) const {
     std::filesystem::path(root_path_) / std::filesystem::path(QORSO_DIR_NAME_) /
     std::filesystem::path(corner_tag_) / std::filesystem::path(qor_task_names_[task_id]);
   return ret.string();
+}
+
+std::string QorManager::qorso_log_file(const size_t& task_id) const {
+  std::filesystem::path task_root_dir = qorso_task_root(task_id);
+  return std::filesystem::path(task_root_dir / std::filesystem::path(QORSO_LOG_DIR_NAME_) /
+                               std::filesystem::path(QORSO_LOG_FILENAME_))
+    .string();
 }
 
 std::string QorManager::qorso_task_root_dynamic_power(const std::string& bm_name) const {
@@ -784,6 +793,10 @@ int QorManager::run_qorso_task(const std::string& qorso_bin_path, const size_t& 
 
   std::string pdk_config_fpath = file(e_file_type::PDK_CONFIG, verbose);
   qorso_cmd += std::string(" --custom_pdk ") + pdk_config_fpath;
+
+  std::string log_fpath = qorso_log_file(task_id);
+  qorso_cmd += std::string(" --log_mode both ");
+  qorso_cmd += std::string(" --log_file ") + log_fpath;
 
   if (dryrun) {
     qorso_cmd += std::string(" --file_generation_only ");
