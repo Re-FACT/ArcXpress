@@ -344,7 +344,7 @@ std::string ArchEvalManager::bitgen_file(const BenchmarkSuiteId& st_id, const Be
     default:
       VTR_LOG_ERROR("Invalid file type!\n");
   }
-  return ret.string();
+  return ret.lexically_normal().make_preferred().string();
 }
 
 std::string ArchEvalManager::pre_arch_yosys_runtime_file(const std::string& subdir_name) const {

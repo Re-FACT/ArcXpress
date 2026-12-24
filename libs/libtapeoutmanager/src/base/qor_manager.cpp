@@ -68,7 +68,7 @@ std::string QorManager::file(const e_file_type& f_type, const bool& verbose) con
       exit(openfpga::CMD_EXEC_FATAL_ERROR);
     }
   }
-  return ret.string();
+  return ret.lexically_normal().make_preferred().string();
 }
 
 std::string QorManager::qor_scale_report_file(std::string report_file) const {
@@ -78,7 +78,7 @@ std::string QorManager::qor_scale_report_file(std::string report_file) const {
   std::filesystem::path proj_home = root_path_;
   std::filesystem::path ret =
     proj_home / std::filesystem::path(QORSO_DIR_NAME_) / std::filesystem::path(report_file);
-  return ret.string();
+  return ret.lexically_normal().make_preferred().string();
 }
 void QorManager::set_source_netlist_type(const std::string& val) { src_netlist_type_ = val; }
 void QorManager::set_source_netlist_dir(const std::string& val) { src_netlist_dir_ = val; }

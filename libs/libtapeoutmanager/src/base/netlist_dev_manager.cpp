@@ -546,7 +546,7 @@ std::string NetlistDevManager::file(const e_fabric_type& fb_type, const e_file_t
       exit(openfpga::CMD_EXEC_FATAL_ERROR);
     }
   }
-  return ret.string();
+  return ret.lexically_normal().make_preferred().string();
 }
 
 std::string NetlistDevManager::openfpga_script_file(const e_script_type& runtime_type) const {
