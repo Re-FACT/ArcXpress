@@ -364,7 +364,7 @@ std::string ArchDevManager::file(const e_fabric_type& fb_type, const e_file_type
     default:
       VTR_LOG_ERROR("Invalid file type!\n");
   }
-  return ret.string().c_str();
+  return ret.lexically_normal().make_preferred().string().c_str();
 }
 
 std::string ArchDevManager::openfpga_script_file(const e_script_type& runtime_type) const {
