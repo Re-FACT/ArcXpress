@@ -201,6 +201,16 @@ jobs:
           cd etc/pdk/sky130
           tar -xzvf sky130_std_cells.tar.gz
 
+      - name: Configure Python runtime
+        shell: msys2 {0}
+        run: |
+          PYTHON_DIR="$(pwd)/build/msys2_python/ucrt64"
+          echo "$(cygpath -w "${PYTHON_DIR}/bin")" >> "$GITHUB_PATH"
+          echo "PYTHONPATH=$(cygpath -m "${PYTHON_DIR}/vendor/site_packages")" >> "$GITHUB_ENV"
+          ls -l "${PYTHON_DIR}/lib/libpython3.14.dll.a"
+          ls -l "${PYTHON_DIR}/bin/libpython3.14.dll"
+          ldd "${PYTHON_DIR}/bin/libpython3.14.dll"
+
       - name: Reg test
         run: |
           source myenv/bin/activate
@@ -511,16 +521,6 @@ jobs:
         run: |
           cd etc/pdk/sky130
           tar -xzvf sky130_std_cells.tar.gz
-
-      - name: Configure Python runtime
-        shell: msys2 {0}
-        run: |
-          PYTHON_DIR="$(pwd)/build/msys2_python/ucrt64"
-          echo "$(cygpath -w "${PYTHON_DIR}/bin")" >> "$GITHUB_PATH"
-          echo "PYTHONPATH=$(cygpath -m "${PYTHON_DIR}/vendor/site_packages")" >> "$GITHUB_ENV"
-          ls -l "${PYTHON_DIR}/lib/libpython3.14.dll.a"
-          ls -l "${PYTHON_DIR}/bin/libpython3.14.dll"
-          ldd "${PYTHON_DIR}/bin/libpython3.14.dll"
 
       - name: Reg test
         shell: bash
