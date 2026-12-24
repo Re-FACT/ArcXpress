@@ -21,9 +21,9 @@ show_arch --type reference_fabric_key #--verbosity 1
 set_arch --type crafted_fabric_key # Use default rather than a hand-crafted file
 show_arch --type crafted_fabric_key #--verbosity 1 
 show_arch --type fabric_key #--verbosity 1 
-### Pin table generation
-set_arch --fabric dp --type io_pin_table_naming_rules # Use default rather than a hand-crafted file
-set_arch --fabric ultimate --type io_pin_table_naming_rules # Use default rather than a hand-crafted file
+### Pin table generation. TODO: disable verbose mode once MSYS2 bug is fixed
+set_arch --fabric dp --type io_pin_table_naming_rules --verbose # Use default rather than a hand-crafted file
+set_arch --fabric ultimate --type io_pin_table_naming_rules --verbose # Use default rather than a hand-crafted file
 ## Check architecture development status
 show_status --step arch #--verbosity 1
 save_tapeout --config_file ${PROJECT_CONFIG_HOME}/project_arch_setup.xml
