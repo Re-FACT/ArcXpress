@@ -703,26 +703,22 @@ int NetlistDevManager::copy_file_with_mkdir(const std::string& src_file,
   return num_err;
 }
 
-int NetlistDevManager::init_netlist_dir(const e_fabric_type& fb_type, const bool& verbose) const {
+int NetlistDevManager::init_netlist_dir_all(const bool& verbose) const {
   int num_err = 0;
   std::filesystem::path proj_home = project_home_dir();
   /* Link arch files */
   std::filesystem::path src_arch_dir = src_arch_dir_;
   std::filesystem::path des_arch_dir = proj_home / std::filesystem::path(ARCH_DIR_NAME_);
-
+  /* Windows does not support symbolic links well. This causes VPR to fail when reading routing
+   * resource graph, force to copy as a solution. Even though this is a dirty fix leading to disk
+   * space overhead, it works */
+#if defined(_WIN32) || defined(__MINGW64__)
+  num_err += copy_file_with_mkdir(src_arch_dir.string(), des_arch_dir.string(), false, verbose);
+#else
   num_err += copy_file_with_mkdir(src_arch_dir.string(), des_arch_dir.string(), true, verbose);
+#endif
 
   return num_err ? openfpga::CMD_EXEC_FATAL_ERROR : openfpga::CMD_EXEC_SUCCESS;
-}
-
-int NetlistDevManager::init_netlist_dir_all(const bool& verbose) const {
-  for (NetlistDevManager::e_fabric_type fb_type : fabrics()) {
-    int status = init_netlist_dir(fb_type, verbose);
-    if (status != openfpga::CMD_EXEC_SUCCESS) {
-      return openfpga::CMD_EXEC_FATAL_ERROR;
-    }
-  }
-  return openfpga::CMD_EXEC_SUCCESS;
 }
 
 int NetlistDevManager::init_runtime_dir(const e_fabric_type& fb_type,
