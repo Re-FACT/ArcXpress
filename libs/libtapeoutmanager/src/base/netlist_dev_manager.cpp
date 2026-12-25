@@ -685,7 +685,20 @@ int NetlistDevManager::copy_file_with_mkdir(const std::string& src_file,
   std::filesystem::path des_dirpath = des_file;
   openfpga::create_directory(des_dirpath.parent_path().string(), true, verbose);
   if (!sym_link) {
-    std::filesystem::copy(src_file, des_file, std::filesystem::copy_options::overwrite_existing);
+    std::filesystem::copy_options cp_opts = std::filesystem::copy_options::overwrite_existing;
+    if (std::filesystem::is_directory(src_file)) {
+      cp_opts = std::filesystem::copy_options::overwrite_existing |
+                std::filesystem::copy_options::recursive;
+    }
+    if (std::filesystem::exists(des_file) && !std::filesystem::is_directory(des_file)) {
+      VTR_LOGV(verbose, "Remove existing file '%s'\n", des_file.c_str());
+      std::filesystem::remove(des_file);
+    }
+    if (std::filesystem::exists(des_file) && std::filesystem::is_directory(des_file)) {
+      VTR_LOGV(verbose, "Remove existing directory '%s'\n", des_file.c_str());
+      std::filesystem::remove_all(des_file);
+    }
+    std::filesystem::copy(src_file, des_file, cp_opts);
   } else {
     if (std::filesystem::exists(des_file)) {
       if (std::filesystem::is_directory(des_file)) {
