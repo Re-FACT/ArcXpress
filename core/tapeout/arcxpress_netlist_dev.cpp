@@ -203,6 +203,7 @@ int generate_netlist(ArcxpressContext& arcxpress_ctx, const openfpga::Command& c
   status = openfpga::CMD_EXEC_FATAL_ERROR;
   status = nd_mgr.init_netlist_dir_all(verbosity == 1);
   if (status != openfpga::CMD_EXEC_SUCCESS) {
+    VTR_LOG_ERROR("Failed in initializing netlist directory\n");
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }
   VTR_LOG("Generating RTL netlists\n");
@@ -212,23 +213,27 @@ int generate_netlist(ArcxpressContext& arcxpress_ctx, const openfpga::Command& c
                                        to_mgr.netlist_makeup_bin_path(), enable_nlist_makeup,
                                        verbosity == 1);
   if (status != openfpga::CMD_EXEC_SUCCESS) {
+    VTR_LOG_ERROR("Failed in generating RTL netlists\n");
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }
   VTR_LOG("Generating base bitstream\n");
   status = nd_mgr.generate_base_bitstream(bm_pkt, to_mgr.openfpga_bin_path(), verbosity == 1);
   if (status != openfpga::CMD_EXEC_SUCCESS) {
+    VTR_LOG_ERROR("Failed in generating base bitstream\n");
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }
   VTR_LOG("Generating bitstream for clock sweeping\n");
   status = nd_mgr.generate_clock_sweep_bitstream(bm4clk_sweep_pkt, to_mgr.openfpga_bin_path(),
                                                  verbosity == 1);
   if (status != openfpga::CMD_EXEC_SUCCESS) {
+    VTR_LOG_ERROR("Failed in generating bitstream for clock sweeping\n");
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }
   VTR_LOG("Generating bitstream for reset sweeping\n");
   status = nd_mgr.generate_reset_sweep_bitstream(bm4rst_sweep_pkt, to_mgr.openfpga_bin_path(),
                                                  verbosity == 1);
   if (status != openfpga::CMD_EXEC_SUCCESS) {
+    VTR_LOG_ERROR("Failed in generating bitstream for reset sweeping\n");
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }
   to_mgr.set_substep_status(step_name, run, TapeoutManager::e_substep_name::NETLIST_GEN,

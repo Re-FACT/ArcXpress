@@ -255,7 +255,7 @@ std::string DvManager::file(const BenchmarkSuiteId& st_id, const BenchmarkId& bm
     default:
       VTR_LOG_ERROR("Invalid file type!\n");
   }
-  return ret.string();
+  return ret.lexically_normal().make_preferred().string();
 }
 
 std::string DvManager::openfpga_runtime_dir(const e_script_type& runtime_type,

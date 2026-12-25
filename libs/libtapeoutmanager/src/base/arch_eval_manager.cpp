@@ -344,7 +344,7 @@ std::string ArchEvalManager::bitgen_file(const BenchmarkSuiteId& st_id, const Be
     default:
       VTR_LOG_ERROR("Invalid file type!\n");
   }
-  return ret.string();
+  return ret.lexically_normal().make_preferred().string();
 }
 
 std::string ArchEvalManager::pre_arch_yosys_runtime_file(const std::string& subdir_name) const {
@@ -1515,7 +1515,7 @@ int ArchEvalManager::runtime_exec_openfpga(const std::string& subdir_name,
   std::filesystem::path runtime_dir = std::filesystem::path(runtime_openfpga_script).parent_path();
   std::filesystem::path log_fpath = runtime_dir / std::filesystem::path(OPENFPGA_LOG_FILENAME_);
   std::filesystem::current_path(runtime_dir);
-  VTR_LOGV(verbose, "Change to runtime directory\n\t%s\n", runtime_dir.c_str());
+  VTR_LOGV(verbose, "Change to runtime directory\n\t%s\n", runtime_dir.string().c_str());
 
   if (!system(NULL)) {
     VTR_LOG_ERROR("No process is available to run OpenFPGA!\n");

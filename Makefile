@@ -170,8 +170,10 @@ endif
 # Suggest to increase when the machine is slow in disk read/write
 REG_TEST_NEW_THREAD_WAIT_TIME=1
 REG_TEST_TUT_CONFIG_FILE=${PWD}/test/common/tut_config.yml
+REG_TEST_PATH_CONFIG_FILE=${PWD}/test/common/path_config.yml
 ifeq ($(OS),Windows_NT)
 REG_TEST_TUT_CONFIG_FILE=${PWD}/test/common/win_tut_config.yml
+REG_TEST_PATH_CONFIG_FILE=${PWD}/test/common/win_path_config.yml
 endif
 
 # For unit tests only
@@ -323,7 +325,7 @@ unit_test:
 reg_test:
 # Run regression tests. Use REG_TEST_TYPE=[mosofa_sky130_basic] to select the testcases. Use REG_TEST_SELECT=[task1|task2|...] to select single task run. Enable dryrun mode using REG_TEST_DRYRUN=ON
 	${PYTHON_EXEC} ${PWD}/test/ezreg/scripts/run_ezreg_test.py \
-	--path_config ${PWD}/test/common/path_config.yml \
+	--path_config ${REG_TEST_PATH_CONFIG_FILE} \
 	--tut_config ${REG_TEST_TUT_CONFIG_FILE} \
 	--task ${PWD}/test/common/${REG_TEST_TYPE}.yml \
 	--root_dir ${PWD} \

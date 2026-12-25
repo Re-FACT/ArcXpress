@@ -5,7 +5,7 @@ load_tapeout --config_file ${PROJECT_CONFIG_HOME}/project_arch_eval.xml
 show_status --step netlist #--verbosity 1
 # Generate RTL netlist
 # Disable netlist makeup as the spydrnet should be installed to locally built py
-generate_netlist #--netlist_makeup --verbosity 1
+generate_netlist --verbosity 1 #--netlist_makeup 
 
 # Report configuration time
 report_config_stats --pclk_freq 50e6 --file ./reports/config_stats_50MHz.csv

@@ -320,14 +320,14 @@ std::filesystem::path NetlistDevManager::project_home_dir() const {
 
 std::string NetlistDevManager::report_dir() const {
   std::filesystem::path dirpath = project_home_dir() / std::filesystem::path(RPT_DIR_NAME_);
-  return dirpath.string();
+  return dirpath.lexically_normal().make_preferred().string();
 }
 
 std::string NetlistDevManager::rr_gsb_dir(const e_fabric_type& fb_type) const {
   std::filesystem::path dirpath = std::filesystem::path(report_dir()) /
                                   std::filesystem::path(fabric_type2str(fb_type)) /
                                   std::filesystem::path(RRGSB_DIR_NAME_);
-  return dirpath.string();
+  return dirpath.lexically_normal().make_preferred().string();
 }
 
 std::string NetlistDevManager::netlist_dir(const e_fabric_type& fb_type,
@@ -335,7 +335,7 @@ std::string NetlistDevManager::netlist_dir(const e_fabric_type& fb_type,
   std::filesystem::path dirpath = project_home_dir() / std::filesystem::path(NETLIST_DIR_NAME_) /
                                   std::filesystem::path(netlist_type2str(nlist_type)) /
                                   std::filesystem::path(fabric_type2str(fb_type));
-  return dirpath.string();
+  return dirpath.lexically_normal().make_preferred().string();
 }
 
 std::string NetlistDevManager::netlist_release_dir(const e_netlist_type& nlist_type) const {
@@ -346,59 +346,59 @@ std::string NetlistDevManager::netlist_block_dir(const e_fabric_type& fb_type,
                                                  const e_netlist_type& nlist_type) const {
   std::filesystem::path dirpath = std::filesystem::path(netlist_dir(fb_type, nlist_type)) /
                                   std::filesystem::path(NETLIST_BLOCK_DIR_NAME_);
-  return dirpath.string();
+  return dirpath.lexically_normal().make_preferred().string();
 }
 
 std::string NetlistDevManager::netlist_tile_dir(const e_fabric_type& fb_type,
                                                 const e_netlist_type& nlist_type) const {
   std::filesystem::path dirpath = std::filesystem::path(netlist_dir(fb_type, nlist_type)) /
                                   std::filesystem::path(NETLIST_TILE_DIR_NAME_);
-  return dirpath.string();
+  return dirpath.lexically_normal().make_preferred().string();
 }
 
 std::string NetlistDevManager::synth_dir() const {
   std::filesystem::path dirpath = project_home_dir() / std::filesystem::path(SYNTH_DIR_NAME_);
-  return dirpath.string();
+  return dirpath.lexically_normal().make_preferred().string();
 }
 
 std::string NetlistDevManager::synth_sdc_ccff_dir() const {
   std::filesystem::path dirpath = project_home_dir() / std::filesystem::path(SYNTH_DIR_NAME_) /
                                   std::filesystem::path(SYNTH_SDC_DIR_NAME_) /
                                   std::filesystem::path(SYNTH_CCFF_DIR_NAME_);
-  return dirpath.string();
+  return dirpath.lexically_normal().make_preferred().string();
 }
 
 std::string NetlistDevManager::synth_sdc_dir() const {
   std::filesystem::path dirpath = project_home_dir() / std::filesystem::path(SYNTH_DIR_NAME_) /
                                   std::filesystem::path(SYNTH_SDC_DIR_NAME_);
-  return dirpath.string();
+  return dirpath.lexically_normal().make_preferred().string();
 }
 
 std::string NetlistDevManager::synth_runtime_dir() const {
   std::filesystem::path dirpath = project_home_dir() / std::filesystem::path(SYNTH_DIR_NAME_) /
                                   std::filesystem::path(SYNTH_RUNTIME_DIR_NAME_);
-  return dirpath.string();
+  return dirpath.lexically_normal().make_preferred().string();
 }
 
 std::string NetlistDevManager::synth_compile_config_file() const {
   std::filesystem::path dirpath = project_home_dir() / std::filesystem::path(SYNTH_DIR_NAME_) /
                                   std::filesystem::path(SYNTH_CONFIG_DIR_NAME_) /
                                   std::filesystem::path(SYNTH_COMPILE_CONFIG_FILENAME_);
-  return dirpath.string();
+  return dirpath.lexically_normal().make_preferred().string();
 }
 
 std::string NetlistDevManager::synth_tool_config_file() const {
   std::filesystem::path dirpath = project_home_dir() / std::filesystem::path(SYNTH_DIR_NAME_) /
                                   std::filesystem::path(SYNTH_CONFIG_DIR_NAME_) /
                                   std::filesystem::path(SYNTH_TOOL_CONFIG_FILENAME_);
-  return dirpath.string();
+  return dirpath.lexically_normal().make_preferred().string();
 }
 
 std::string NetlistDevManager::synth_analyze_config_file() const {
   std::filesystem::path dirpath = project_home_dir() / std::filesystem::path(SYNTH_DIR_NAME_) /
                                   std::filesystem::path(SYNTH_CONFIG_DIR_NAME_) /
                                   std::filesystem::path(SYNTH_ANALYZE_CONFIG_FILENAME_);
-  return dirpath.string();
+  return dirpath.lexically_normal().make_preferred().string();
 }
 
 std::string NetlistDevManager::report_timing_dirpath(const e_fabric_type& fb_type,
@@ -407,7 +407,7 @@ std::string NetlistDevManager::report_timing_dirpath(const e_fabric_type& fb_typ
                                   std::filesystem::path(FABRIC_TYPE_STRING_[size_t(fb_type)]) /
                                   std::filesystem::path(RPT_TIMING_DIR_NAME_) /
                                   std::filesystem::path(NETLIST_TYPE_STRING_[size_t(nlist_type)]);
-  return dirpath.string();
+  return dirpath.lexically_normal().make_preferred().string();
 }
 
 std::string NetlistDevManager::ppa_summary_dirpath(const e_fabric_type& fb_type,
@@ -416,7 +416,7 @@ std::string NetlistDevManager::ppa_summary_dirpath(const e_fabric_type& fb_type,
                                   std::filesystem::path(FABRIC_TYPE_STRING_[size_t(fb_type)]) /
                                   std::filesystem::path(RPT_SUMMARY_DIR_NAME_) /
                                   std::filesystem::path(NETLIST_TYPE_STRING_[size_t(nlist_type)]);
-  return dirpath.string();
+  return dirpath.lexically_normal().make_preferred().string();
 }
 
 std::string NetlistDevManager::global_port_sweep_file(const e_file_type& f_type,
@@ -449,7 +449,7 @@ std::string NetlistDevManager::global_port_sweep_file(const e_file_type& f_type,
       exit(openfpga::CMD_EXEC_FATAL_ERROR);
     }
   }
-  return ret.string();
+  return ret.lexically_normal().make_preferred().string();
 }
 
 std::string NetlistDevManager::file(const e_fabric_type& fb_type, const e_file_type& f_type,
@@ -546,11 +546,14 @@ std::string NetlistDevManager::file(const e_fabric_type& fb_type, const e_file_t
       exit(openfpga::CMD_EXEC_FATAL_ERROR);
     }
   }
-  return ret.string();
+  return ret.lexically_normal().make_preferred().string();
 }
 
 std::string NetlistDevManager::openfpga_script_file(const e_script_type& runtime_type) const {
-  return std::filesystem::path(src_openfpga_script_files_[size_t(runtime_type)]).string();
+  return std::filesystem::path(src_openfpga_script_files_[size_t(runtime_type)])
+    .lexically_normal()
+    .make_preferred()
+    .string();
 }
 
 std::string NetlistDevManager::openfpga_runtime_file(const e_fabric_type& fb_type,
@@ -576,7 +579,7 @@ std::string NetlistDevManager::openfpga_runtime_file(const e_fabric_type& fb_typ
                                 std::filesystem::path(FABRIC_TYPE_STRING_[size_t(fb_type)]) /
                                 std::filesystem::path(SCRIPT_TYPE_STRING_[size_t(runtime_type)]) /
                                 std::filesystem::path(FILE_NAMES_[size_t(f_type)]);
-    return ret.string();
+    return ret.lexically_normal().make_preferred().string();
   }
   return "";
 }
@@ -604,7 +607,7 @@ std::string NetlistDevManager::openfpga_runtime_sweep_file(const e_fabric_type& 
                               std::filesystem::path(SCRIPT_TYPE_STRING_[size_t(runtime_type)]) /
                               std::filesystem::path(SWEEP_DIR_PREFIX_ + std::to_string(sweep_id)) /
                               std::filesystem::path(FILE_NAMES_[size_t(f_type)]);
-  return ret.string();
+  return ret.lexically_normal().make_preferred().string();
 }
 
 std::string NetlistDevManager::openfpga_runtime_script_file(const e_fabric_type& fb_type,
@@ -626,7 +629,7 @@ std::string NetlistDevManager::openfpga_runtime_script_file(const e_fabric_type&
                               std::filesystem::path(FABRIC_TYPE_STRING_[size_t(fb_type)]) /
                               std::filesystem::path(SCRIPT_TYPE_STRING_[size_t(runtime_type)]) /
                               std::filesystem::path(SCRIPT_NAMES_[size_t(runtime_type)]);
-  return ret.string();
+  return ret.lexically_normal().make_preferred().string();
 }
 
 std::string NetlistDevManager::openfpga_runtime_sweep_script_file(const e_fabric_type& fb_type,
@@ -650,7 +653,7 @@ std::string NetlistDevManager::openfpga_runtime_sweep_script_file(const e_fabric
                               std::filesystem::path(SCRIPT_TYPE_STRING_[size_t(runtime_type)]) /
                               std::filesystem::path(SWEEP_DIR_PREFIX_ + std::to_string(sweep_id)) /
                               std::filesystem::path(SCRIPT_NAMES_[size_t(runtime_type)]);
-  return ret.string();
+  return ret.lexically_normal().make_preferred().string();
 }
 
 std::string NetlistDevManager::openfpga_runtime_log_file(const e_fabric_type& fb_type,
@@ -663,7 +666,7 @@ std::string NetlistDevManager::openfpga_runtime_log_file(const e_fabric_type& fb
     proj_home / std::filesystem::path(FABRIC_TYPE_STRING_[size_t(fb_type)]) /
     std::filesystem::path(SCRIPT_TYPE_STRING_[size_t(runtime_type)]) /
     std::filesystem::path(SCRIPT_TYPE_STRING_[size_t(runtime_type)] + OPENFPGA_LOG_FILENAME_);
-  return ret.string();
+  return ret.lexically_normal().make_preferred().string();
 }
 
 int NetlistDevManager::copy_file_with_mkdir(const std::string& src_file,
@@ -682,7 +685,20 @@ int NetlistDevManager::copy_file_with_mkdir(const std::string& src_file,
   std::filesystem::path des_dirpath = des_file;
   openfpga::create_directory(des_dirpath.parent_path().string(), true, verbose);
   if (!sym_link) {
-    std::filesystem::copy(src_file, des_file, std::filesystem::copy_options::overwrite_existing);
+    std::filesystem::copy_options cp_opts = std::filesystem::copy_options::overwrite_existing;
+    if (std::filesystem::is_directory(src_file)) {
+      cp_opts = std::filesystem::copy_options::overwrite_existing |
+                std::filesystem::copy_options::recursive;
+    }
+    if (std::filesystem::exists(des_file) && !std::filesystem::is_directory(des_file)) {
+      VTR_LOGV(verbose, "Remove existing file '%s'\n", des_file.c_str());
+      std::filesystem::remove(des_file);
+    }
+    if (std::filesystem::exists(des_file) && std::filesystem::is_directory(des_file)) {
+      VTR_LOGV(verbose, "Remove existing directory '%s'\n", des_file.c_str());
+      std::filesystem::remove_all(des_file);
+    }
+    std::filesystem::copy(src_file, des_file, cp_opts);
   } else {
     if (std::filesystem::exists(des_file)) {
       if (std::filesystem::is_directory(des_file)) {
@@ -700,25 +716,22 @@ int NetlistDevManager::copy_file_with_mkdir(const std::string& src_file,
   return num_err;
 }
 
-int NetlistDevManager::init_netlist_dir(const e_fabric_type& fb_type, const bool& verbose) const {
+int NetlistDevManager::init_netlist_dir_all(const bool& verbose) const {
   int num_err = 0;
   std::filesystem::path proj_home = project_home_dir();
   /* Link arch files */
   std::filesystem::path src_arch_dir = src_arch_dir_;
   std::filesystem::path des_arch_dir = proj_home / std::filesystem::path(ARCH_DIR_NAME_);
+  /* Windows does not support symbolic links well. This causes VPR to fail when reading routing
+   * resource graph, force to copy as a solution. Even though this is a dirty fix leading to disk
+   * space overhead, it works */
+#if defined(_WIN32) || defined(__MINGW64__)
+  num_err += copy_file_with_mkdir(src_arch_dir.string(), des_arch_dir.string(), false, verbose);
+#else
   num_err += copy_file_with_mkdir(src_arch_dir.string(), des_arch_dir.string(), true, verbose);
+#endif
 
   return num_err ? openfpga::CMD_EXEC_FATAL_ERROR : openfpga::CMD_EXEC_SUCCESS;
-}
-
-int NetlistDevManager::init_netlist_dir_all(const bool& verbose) const {
-  for (NetlistDevManager::e_fabric_type fb_type : fabrics()) {
-    int status = init_netlist_dir(fb_type, verbose);
-    if (status != openfpga::CMD_EXEC_SUCCESS) {
-      return openfpga::CMD_EXEC_FATAL_ERROR;
-    }
-  }
-  return openfpga::CMD_EXEC_SUCCESS;
 }
 
 int NetlistDevManager::init_runtime_dir(const e_fabric_type& fb_type,
@@ -942,14 +955,17 @@ int NetlistDevManager::runtime_exec_openfpga(const e_fabric_type& fb_type,
   std::filesystem::path curr_dir = std::filesystem::current_path();
   std::filesystem::path runtime_dir = std::filesystem::path(runtime_openfpga_script).parent_path();
   std::filesystem::current_path(runtime_dir);
-  VTR_LOGV(verbose, "Change to runtime directory\n\t%s\n", runtime_dir.c_str());
+  VTR_LOGV(verbose, "Change to runtime directory\n\t%s\n", runtime_dir.string().c_str());
+  VTR_LOGV(verbose, "Run command\n\t%s\n", openfpga_cmd.c_str());
 
   if (!system(NULL)) {
     VTR_LOG_ERROR("No process is available to run OpenFPGA!\n");
+    std::filesystem::current_path(curr_dir);
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }
   if (system(openfpga_cmd.c_str())) {
     VTR_LOG_ERROR("OpenFPGA run failed with errors!\n");
+    std::filesystem::current_path(curr_dir);
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }
 
@@ -1228,15 +1244,18 @@ int NetlistDevManager::generate_netlist(const e_fabric_type& fb_type, const Benc
                                         const bool& enable_netlist_makeup, const bool& verbose) {
   int status = init_runtime_dir(fb_type, e_script_type::OPENFPGA_SCRIPT_FABRIC, verbose);
   if (status != openfpga::CMD_EXEC_SUCCESS) {
+    VTR_LOG_ERROR("Failed in initilizating runtime directory\n");
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }
   status = init_runtime_script(fb_type, e_script_type::OPENFPGA_SCRIPT_FABRIC, bm_pkt, verbose);
   if (status != openfpga::CMD_EXEC_SUCCESS) {
+    VTR_LOG_ERROR("Failed in generated runtime script\n");
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }
   status = runtime_exec_openfpga(fb_type, e_script_type::OPENFPGA_SCRIPT_FABRIC, openfpga_bin_path,
                                  verbose);
   if (status != openfpga::CMD_EXEC_SUCCESS) {
+    VTR_LOG_ERROR("Failed in running OpenFPGA\n");
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }
   std::vector<e_file_type> f_types_to_check = {
@@ -1276,6 +1295,8 @@ int NetlistDevManager::generate_netlist_all(const BenchmarkPacket& bm_pkt,
     int status = generate_netlist(fb_type, bm_pkt, openfpga_bin_path, netlist_makeup_bin_path,
                                   enable_netlist_makeup, verbose);
     if (status != openfpga::CMD_EXEC_SUCCESS) {
+      VTR_LOG_ERROR("Failed in generating RTL netlists for fabric type: %s\n",
+                    fabric_type2str(fb_type).c_str());
       return openfpga::CMD_EXEC_FATAL_ERROR;
     }
   }

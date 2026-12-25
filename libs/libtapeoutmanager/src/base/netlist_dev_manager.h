@@ -173,7 +173,6 @@ class NetlistDevManager {
   int parse_post_synth_tile_report(const std::string& synth_bin_path, const size_t& max_jobs,
                                    const bool& verbose) const;
   /* Initialize the netlist directory with proper files */
-  int init_netlist_dir(const e_fabric_type& fb_type, const bool& verbose) const;
   int init_netlist_dir_all(const bool& verbose) const;
   /* Optimize netlists */
   int optimize_netlist(const std::string& ccff_makeup_bin_path, const std::string& yosys_bin_path,

@@ -364,7 +364,7 @@ std::string ArchDevManager::file(const e_fabric_type& fb_type, const e_file_type
     default:
       VTR_LOG_ERROR("Invalid file type!\n");
   }
-  return ret.string().c_str();
+  return ret.lexically_normal().make_preferred().string().c_str();
 }
 
 std::string ArchDevManager::openfpga_script_file(const e_script_type& runtime_type) const {
@@ -867,6 +867,8 @@ int ArchDevManager::generate_pin_table(const e_fabric_type& fb_type,
   ptg_cmd += std::string(" --csv_file ") + pin_table_file;
   ptg_cmd += std::string(" --log_mode both ");
   ptg_cmd += std::string(" --log_file ") + PIN_TABLE_GEN_LOG_FILENAME_;
+
+  VTR_LOGV(verbose, "Run command:\n\t%s\n", ptg_cmd.c_str());
 
   if (!system(NULL)) {
     VTR_LOG_ERROR("No process is available to run pin table generation for fabric '%s'!\n",
