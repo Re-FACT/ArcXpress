@@ -211,6 +211,21 @@ jobs:
           ls -l "${PYTHON_DIR}/bin/libpython3.14.dll"
           ldd "${PYTHON_DIR}/bin/libpython3.14.dll"
 
+      - name: Enable Windows long paths
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-ItemProperty `
+            -Path "HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem" `
+            -Name "LongPathsEnabled" `
+            -Value 1 `
+            -PropertyType DWORD `
+            -Force
+      
+          Get-ItemProperty `
+            -Path "HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem" `
+            -Name "LongPathsEnabled"
+
       - name: Reg test
         run: |
           source myenv/bin/activate
