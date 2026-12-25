@@ -239,6 +239,8 @@ jobs:
             -o -name "*.ax" \
             -o -name "*.yaml" \
             -o -name "*.xml" \
+            -o -name "*.ys" \
+            -o -name "*.openfpga" \
             -o -name "*.csv" \) \
             -exec cp --parents {} _artifacts/ \;
       

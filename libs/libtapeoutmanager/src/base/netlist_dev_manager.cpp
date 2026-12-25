@@ -956,6 +956,7 @@ int NetlistDevManager::runtime_exec_openfpga(const e_fabric_type& fb_type,
   std::filesystem::path runtime_dir = std::filesystem::path(runtime_openfpga_script).parent_path();
   std::filesystem::current_path(runtime_dir);
   VTR_LOGV(verbose, "Change to runtime directory\n\t%s\n", runtime_dir.string().c_str());
+  VTR_LOGV(verbose, "Run command\n\t%s\n", openfpga_cmd.c_str());
 
   if (!system(NULL)) {
     VTR_LOG_ERROR("No process is available to run OpenFPGA!\n");
