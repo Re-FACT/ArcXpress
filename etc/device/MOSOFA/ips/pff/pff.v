@@ -1,41 +1,32 @@
 module pff (
     input  wire       clk_i,
     input  wire       d_i,
-    input  wire       clr_i,     // Reset / Set control signal
-    input  wire       en_i,      // Clock enable
-    input  wire [0:4] mode_i,    // 5-bit configuration mode input
+    input  wire       clr_i,
+    input  wire       en_i,
+    input  wire [0:4] mode_i,
     output reg        q_o
 );
+    wire clk_edge  = mode_i[4];
+    wire sync_mode = mode_i[3];
+    wire polarity  = mode_i[2];
+    wire func_type = mode_i[1];
+    wire en_pol    = mode_i[0];
 
-    // Unpack mode bits for readability
-    wire clk_edge  = mode_i[4]; // 0: Rising edge, 1: Falling edge
-    wire sync_mode = mode_i[3]; // 0: Asynchronous, 1: Synchronous
-    wire polarity  = mode_i[2]; // 0: Active-Low (clr_i), 1: Active-High (clr_i)
-    wire func_type = mode_i[1]; // 0: Reset (0),   1: Set (1)
-    wire en_pol    = mode_i[0]; // 0: Active-Low (en_i), 1: Active-High (en_i)
+    wire active_ctrl = ~(clr_i ^ polarity);
+    wire active_en   = ~(en_i ^ en_pol);
+    wire eff_clock   = clk_i ^ clk_edge;
 
-    // Evaluate active states of control and enable signals
-    wire active_ctrl = polarity ? clr_i : ~clr_i;
-    wire active_en   = en_pol ? en_i   : ~en_i;
-    wire target_val  = func_type; // 0 for reset, 1 for set
-
-    // Effective clock selection (inverts clock for falling-edge modes)
-    wire eff_clock = clk_edge ? ~clk_i : clk_i;
-
-    // Control only acts asynchronously when sync_mode is 0
+    // Split the async control into separate set and reset (constant values)
     wire async_ctrl = active_ctrl & ~sync_mode;
+    wire async_set  = async_ctrl &  func_type;
+    wire async_rst  = async_ctrl & ~func_type;
 
-    // Single always block drives q_o (async or sync reset/set, selected by sync_mode)
-    always @(posedge eff_clock or posedge async_ctrl) begin
-        if (async_ctrl) begin
-            // Asynchronous reset/set
-            q_o <= target_val;
-        end else if (active_ctrl) begin
-            // Synchronous reset/set (only reachable when sync_mode == 1)
-            q_o <= target_val;
-        end else if (active_en) begin
-            q_o <= d_i;
-        end
+    // Synchronous set/reset and clock enable live in the D path
+    wire d_next = active_ctrl ? func_type : (active_en ? d_i : q_o);
+
+    always @(posedge eff_clock or posedge async_set or posedge async_rst) begin
+        if (async_rst)      q_o <= 1'b0;
+        else if (async_set) q_o <= 1'b1;
+        else                q_o <= d_next;
     end
-
 endmodule
