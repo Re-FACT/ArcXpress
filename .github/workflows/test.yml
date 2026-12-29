@@ -106,13 +106,13 @@ jobs:
           which python3
           python3 --version
 
-      - name: ccache
-        uses: hendrikmuhs/ccache-action@v1.2
+      # Only the MSYS2 ccache is used, so cache its directory directly
+      - name: Cache ccache directory
+        uses: actions/cache@v5
         with:
-          key: ${{ runner.os }}-msys2-${{ github.job }}-${{ matrix.config.prefix }}
-          restore-keys: |
-            ${{ runner.os }}-msys2-${{ github.job }}-${{ matrix.config.prefix }}
-            ${{ runner.os }}-msys2-${{ github.job }}-
+          path: .ccache
+          key: msys2-${{ matrix.config.os }}-ccache-${{ github.sha }}
+          restore-keys: msys2-${{ matrix.config.os }}-ccache-
 
       - name: Get number of CPU cores
         uses: SimenB/github-actions-cpu-cores@v3
@@ -229,7 +229,7 @@ jobs:
       - name: Reg test
         run: |
           source myenv/bin/activate
-          make reg_test REG_TEST_TYPE=mosofa_sky130_basic
+          make reg_test REG_TEST_TYPE=win_mosofa_sky130_basic
 
       - name: Diagnose symbolic links
         if: failure()
