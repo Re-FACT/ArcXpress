@@ -27,7 +27,7 @@ arch_eval:
     - "[REQ_ROOT]/log_error_keywords.yaml"
   expect_failure: false
 netlist_dev:
-  enable: false # If set false, the subtask will not be added
+  enable: true # If set false, the subtask will not be added
   tool_under_test: ax_shell # Use the tool configuration file setting. Must be a valid entity name
   template:
     path: "[TEMPLATE_ROOT]/nlist_dev_run_tmpl.ax" # Template path has a root from the configuration file 

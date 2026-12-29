@@ -161,9 +161,6 @@ INFRA_ROOT = ${PWD}/utils/refact_infra/
 
 # Reg test options
 REG_TEST_TYPE = mosofa_sky130_basic
-ifeq ($(OS),Windows_NT)
-REG_TEST_TYPE = win_mosofa_sky130_basic
-endif
 REG_TEST_SELECT = all
 REG_TEST_DRYRUN = OFF
 REG_TEST_FLAGS = 

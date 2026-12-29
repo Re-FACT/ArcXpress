@@ -229,7 +229,7 @@ jobs:
       - name: Reg test
         run: |
           source myenv/bin/activate
-          make reg_test REG_TEST_TYPE=mosofa_sky130_basic
+          make reg_test REG_TEST_TYPE=win_mosofa_sky130_basic
 
       - name: Diagnose symbolic links
         if: failure()
