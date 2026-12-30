@@ -9,4 +9,3 @@ opt
 # 4. Map to internal Yosys cell library
 techmap
 opt
-
