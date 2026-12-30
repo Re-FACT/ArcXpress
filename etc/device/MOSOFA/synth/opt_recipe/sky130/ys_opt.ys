@@ -10,3 +10,6 @@ opt
 techmap
 opt
 
+# Insert buffer to feedthrough connections. This is required. OpenSTA cannot handle 'assign' definition for feedthrough connections (timing arcs cannot be established and timing path report is not found)
+insbuf -buf sky130_fd_sc_hd__buf_1 A X 
+
