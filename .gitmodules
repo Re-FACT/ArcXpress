@@ -19,3 +19,6 @@
 [submodule "etc/utils/rf_spydrnet"]
 	path = etc/utils/rf_spydrnet
 	url = https://github.com/Re-FACT/rf_spydrnet
+[submodule "etc/utils/Qref"]
+	path = etc/utils/Qref
+	url = https://github.com/Re-FACT/Qref.git
