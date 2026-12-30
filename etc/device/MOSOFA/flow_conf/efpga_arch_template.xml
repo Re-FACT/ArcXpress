@@ -13,48 +13,56 @@
         <strategy>${ROOT_PATH}/etc/device/MOSOFA/floorplan/sky130_floorplan_strategy.xml</strategy>
       </pdk>
     </floorplan>
-    <qorso>
+    <qor_extraction>
       <task name="leakage" type="leakage">
         <pdk name="sky130">
-          <config>${ROOT_PATH}/etc/device/MOSOFA/qor_signoff/strategy/sky130/leakage.xml</config>
+          <config>${ROOT_PATH}/etc/device/MOSOFA/qextract/strategy/sky130/leakage.xml</config>
+          <tool_config>${ROOT_PATH}/etc/device/MOSOFA/qextract/config/tool_config.yaml</tool_config>
         </pdk>
       </task>
       <task name="power_config" type="config_power">
         <pdk name="sky130">
-          <config>${ROOT_PATH}/etc/device/MOSOFA/qor_signoff/strategy/sky130/config_power.xml</config>
+          <config>${ROOT_PATH}/etc/device/MOSOFA/qextract/strategy/sky130/config_power.xml</config>
+          <tool_config>${ROOT_PATH}/etc/device/MOSOFA/qextract/config/tool_config.yaml</tool_config>
         </pdk>
       </task>
       <task name="timing_clb" type="timing">
         <pdk name="sky130">
-          <config>${ROOT_PATH}/etc/device/MOSOFA/qor_signoff/strategy/sky130/timing_clb.xml</config>
+          <config>${ROOT_PATH}/etc/device/MOSOFA/qextract/strategy/sky130/timing_clb.xml</config>
+          <tool_config>${ROOT_PATH}/etc/device/MOSOFA/qextract/config/tool_config.yaml</tool_config>
         </pdk>
       </task>
       <task name="timing_io" type="timing">
         <pdk name="sky130">
-          <config>${ROOT_PATH}/etc/device/MOSOFA/qor_signoff/strategy/sky130/timing_io.xml</config>
+          <config>${ROOT_PATH}/etc/device/MOSOFA/qextract/strategy/sky130/timing_io.xml</config>
+          <tool_config>${ROOT_PATH}/etc/device/MOSOFA/qextract/config/tool_config.yaml</tool_config>
         </pdk>
       </task>
       <task name="timing_gclk" type="timing_gclk">
         <pdk name="sky130">
-          <config>${ROOT_PATH}/etc/device/MOSOFA/qor_signoff/strategy/sky130/timing_gclk.xml</config>
+          <config>${ROOT_PATH}/etc/device/MOSOFA/qextract/strategy/sky130/timing_gclk.xml</config>
+          <tool_config>${ROOT_PATH}/etc/device/MOSOFA/qextract/config/tool_config.yaml</tool_config>
         </pdk>
       </task>
       <task name="timing_grst" type="timing_grst">
         <pdk name="sky130">
-          <config>${ROOT_PATH}/etc/device/MOSOFA/qor_signoff/strategy/sky130/timing_grst.xml</config>
+          <config>${ROOT_PATH}/etc/device/MOSOFA/qextract/strategy/sky130/timing_grst.xml</config>
+          <tool_config>${ROOT_PATH}/etc/device/MOSOFA/qextract/config/tool_config.yaml</tool_config>
         </pdk>
       </task>
       <task name="timing_cb" type="timing">
         <pdk name="sky130">
-          <config>${ROOT_PATH}/etc/device/MOSOFA/qor_signoff/strategy/sky130/timing_cb.xml</config>
+          <config>${ROOT_PATH}/etc/device/MOSOFA/qextract/strategy/sky130/timing_cb.xml</config>
+          <tool_config>${ROOT_PATH}/etc/device/MOSOFA/qextract/config/tool_config.yaml</tool_config>
         </pdk>
       </task>
       <task name="timing_sb" type="timing">
         <pdk name="sky130">
-          <config>${ROOT_PATH}/etc/device/MOSOFA/qor_signoff/strategy/sky130/timing_sb.xml</config>
+          <config>${ROOT_PATH}/etc/device/MOSOFA/qextract/strategy/sky130/timing_sb.xml</config>
+          <tool_config>${ROOT_PATH}/etc/device/MOSOFA/qextract/config/tool_config.yaml</tool_config>
         </pdk>
       </task>
-    </qorso>
+    </qor_extraction>
   </flow_settings>
   <builtin_corner_map>
     <pdk name="sky130" default="tt_025C_1v80">
