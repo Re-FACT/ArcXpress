@@ -27,7 +27,7 @@
     <file type="netlist_synthesis">${ROOT_PATH}/etc/utils/Qsyn/scripts/run_qsyn_task.py</file>
     <file type="frontend">${ROOT_PATH}/build/thirdparty/Yosuf/thirdparty/yosys/yosys</file>
     <file type="frontend_cell_lib">${ROOT_PATH}/build/thirdparty/Yosuf/thirdparty/yosys/share/yosuf</file>
-    <file type="qorso">${ROOT_PATH}/etc/utils/Qref/scripts/run_qref_task.py</file>
+    <file type="qor_extraction">${ROOT_PATH}/etc/utils/Qref/scripts/run_qref_task.py</file>
     <file type="bus_group_generator">${ROOT_PATH}/etc/utils/bus_group_gen/bus_group_gen.py</file>
     <file type="cocotb_util">${ROOT_PATH}/etc/utils/Qver/scripts/run_cocotb_task.py</file>
     <file type="cocotb_application_sim_util">${ROOT_PATH}/etc/utils/Qver/scripts/convert_cocotb_makefile_application_simulation.py</file>

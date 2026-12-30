@@ -19,7 +19,7 @@ BootConfig::BootConfig() {
                       "netlist_synthesis",
                       "frontend",
                       "frontend_cell_lib",
-                      "qorso",
+                      "qor_extraction",
                       "bus_group_generator",
                       "cocotb_util",
                       "cocotb_application_sim_util",
