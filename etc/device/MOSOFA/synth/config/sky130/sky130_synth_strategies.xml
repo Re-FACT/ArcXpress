@@ -89,7 +89,7 @@
     <!--Define more compile for synopsys design compiler -->
     <compile_tools>
       <tool name="yosys">
-        <compile flatten="false" optimization_recipe="${ROOT_PATH}/etc/device/MOSOFA/synth/opt_recipe/sky130/cb_ys_opt.ys"/>
+        <compile flatten="false" optimization_recipe="${ROOT_PATH}/etc/device/MOSOFA/synth/opt_recipe/sky130/direct_conkt_ys_opt.ys"/>
         <!-- Yosys does not support SDC -->
         <sdc>
         </sdc>
