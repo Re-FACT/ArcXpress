@@ -897,11 +897,11 @@ bool QorsoStrategy::valid_timing_summary_data_type(const std::string& val,
 }
 
 bool QorsoStrategy::valid_power_summary_data(const std::string& val, const bool& verbose) const {
-  if (val != std::string("leak power") && val != std::string("switch power") &&
-      val != std::string("int power") && val != std::string("total power")) {
+  if (val != std::string("leakage") && val != std::string("switching") &&
+      val != std::string("internal") && val != std::string("total")) {
     VTR_LOGV_ERROR(verbose,
-                   "Invalid type of power summary data '%s', expect [leak power | switch power | "
-                   "int power | total power]!\n",
+                   "Invalid type of power summary data '%s', expect [leakage | switching | "
+                   "internal | total]!\n",
                    val.c_str());
     return false;
   }
