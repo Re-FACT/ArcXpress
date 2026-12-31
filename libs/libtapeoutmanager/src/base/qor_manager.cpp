@@ -22,7 +22,7 @@ QorManager::QorManager(const std::string& root_path, const TapeoutManager& to_mg
   booting_root_ = to_mgr.booting_root();
   root_path_ = root_path;
   proj_name_ = to_mgr.name();
-  sta_tool_type_ = e_synth_tool_type::OPENSTA;
+  sta_tool_type_ = e_sta_tool_type::OPENSTA;
   is_valid_ = false;
 
   PYTHON_COMMAND_ = to_mgr.python_bin_path();
@@ -35,9 +35,9 @@ QorManager::QorManager(const std::string& root_path, const TapeoutManager& to_mg
   QORSO_WAVEFORM_DIR_NAME_ = "waveform";
   QORSO_DYNAMIC_POWER_TASK_NAME_ = "dynamic_power";
   QORSO_STA_TASK_NAME_ = "sta";
-  QORSO_CONFIG_FILENAME_ = "qorso_task.yaml";
-  QORSO_TOOL_CONFIG_FILENAME_ = "qorso_tool_config.yaml";
-  QORSO_LOG_FILENAME_ = "qorso_run.log";
+  QORSO_CONFIG_FILENAME_ = "qextract_task.yaml";
+  QORSO_TOOL_CONFIG_FILENAME_ = "qextract_tool_config.yaml";
+  QORSO_LOG_FILENAME_ = "qextract_run.log";
   PDK_DIR_NAME_ = "pdk";
   NETLIST_DIR_NAME_ = "netlist";
   FABRIC_NETLIST_FILENAME_ = "fabric_netlists.v";
@@ -53,7 +53,7 @@ QorManager::QorManager(const std::string& root_path, const TapeoutManager& to_mg
   GRST_BITSTREAM_VALUE_FILENAME_POSTFIX_ = "_on.xml";
 
   FILE_NAMES_ = {"qor_pdk_config.xml"};
-  FILE_TAGS_ = {"pdk config for qorso"};
+  FILE_TAGS_ = {"pdk config for qextract"};
 
   STA_TOOL_TYPE_STRING_ = {"opensta", "snps_ptpx"};
 }
@@ -102,7 +102,7 @@ void QorManager::set_preconifgured_sim_waveform_dirpath(const std::string& val) 
 }
 
 QorsoTaskId QorManager::create_task(const std::string& name,
-                                    const TapeoutManager::e_qorso_task_type& type) {
+                                    const TapeoutManager::e_qextract_task_type& type) {
   QorsoTaskId task_id = QorsoTaskId(qor_task_names_.size());
   qor_task_names_.push_back(name);
   qor_task_types_.push_back(type);
@@ -195,21 +195,21 @@ int QorManager::copy_file_with_mkdir(const std::string& src_file, const std::str
   return num_err;
 }
 
-std::string QorManager::qorso_task_root(const size_t& task_id) const {
+std::string QorManager::qextract_task_root(const size_t& task_id) const {
   std::filesystem::path ret =
     std::filesystem::path(root_path_) / std::filesystem::path(QORSO_DIR_NAME_) /
     std::filesystem::path(corner_tag_) / std::filesystem::path(qor_task_names_[task_id]);
   return ret.string();
 }
 
-std::string QorManager::qorso_log_file(const size_t& task_id) const {
-  std::filesystem::path task_root_dir = qorso_task_root(task_id);
+std::string QorManager::qextract_log_file(const size_t& task_id) const {
+  std::filesystem::path task_root_dir = qextract_task_root(task_id);
   return std::filesystem::path(task_root_dir / std::filesystem::path(QORSO_LOG_DIR_NAME_) /
                                std::filesystem::path(QORSO_LOG_FILENAME_))
     .string();
 }
 
-std::string QorManager::qorso_task_root_dynamic_power(const std::string& bm_name) const {
+std::string QorManager::qextract_task_root_dynamic_power(const std::string& bm_name) const {
   std::filesystem::path ret =
     std::filesystem::path(root_path_) / std::filesystem::path(QORSO_DIR_NAME_) /
     std::filesystem::path(corner_tag_) / std::filesystem::path(QORSO_DYNAMIC_POWER_TASK_NAME_) /
@@ -217,7 +217,7 @@ std::string QorManager::qorso_task_root_dynamic_power(const std::string& bm_name
   return ret.string();
 }
 
-std::string QorManager::qorso_task_root_sta(const std::string& bm_name) const {
+std::string QorManager::qextract_task_root_sta(const std::string& bm_name) const {
   std::filesystem::path ret =
     std::filesystem::path(root_path_) / std::filesystem::path(QORSO_DIR_NAME_) /
     std::filesystem::path(corner_tag_) / std::filesystem::path(QORSO_STA_TASK_NAME_) /
@@ -225,142 +225,142 @@ std::string QorManager::qorso_task_root_sta(const std::string& bm_name) const {
   return ret.string();
 }
 
-std::string QorManager::qorso_custom_sdc_dir(const size_t& task_id) const {
-  std::filesystem::path task_root_dir = qorso_task_root(task_id);
+std::string QorManager::qextract_custom_sdc_dir(const size_t& task_id) const {
+  std::filesystem::path task_root_dir = qextract_task_root(task_id);
   return std::filesystem::path(task_root_dir / std::filesystem::path(QORSO_CUSTOM_SDC_DIR_NAME_))
     .string();
 }
 
-std::string QorManager::qorso_gclk_custom_sdc_file(const size_t& task_id) const {
-  std::filesystem::path task_root_dir = qorso_task_root(task_id);
+std::string QorManager::qextract_gclk_custom_sdc_file(const size_t& task_id) const {
+  std::filesystem::path task_root_dir = qextract_task_root(task_id);
   return std::filesystem::path(task_root_dir / std::filesystem::path(QORSO_CUSTOM_SDC_DIR_NAME_) /
                                std::filesystem::path(GCLK_CUSTOM_SDC_FILENAME_))
     .string();
 }
 
-std::string QorManager::qorso_gclk_custom_sdc_bitstream_base_file(const size_t& task_id) const {
-  std::filesystem::path task_root_dir = qorso_task_root(task_id);
+std::string QorManager::qextract_gclk_custom_sdc_bitstream_base_file(const size_t& task_id) const {
+  std::filesystem::path task_root_dir = qextract_task_root(task_id);
   return std::filesystem::path(task_root_dir / std::filesystem::path(QORSO_CUSTOM_SDC_DIR_NAME_) /
                                std::filesystem::path(GCLK_BITSTREAM_BASE_FILENAME_))
     .string();
 }
 
-std::string QorManager::qorso_gclk_bitstream_value_template_fname() const {
+std::string QorManager::qextract_gclk_bitstream_value_template_fname() const {
   return GCLK_BITSTREAM_VALUE_FILENAME_PREFIX_ + std::string("${") + GCLK_SWEEP_VAR_NAME_ +
          std::string("}") + GCLK_BITSTREAM_VALUE_FILENAME_POSTFIX_;
 }
 
-std::string QorManager::qorso_gclk_bitstream_value_fname(const size_t& clk_idx) const {
+std::string QorManager::qextract_gclk_bitstream_value_fname(const size_t& clk_idx) const {
   return GCLK_BITSTREAM_VALUE_FILENAME_PREFIX_ + std::to_string(clk_idx) +
          GCLK_BITSTREAM_VALUE_FILENAME_POSTFIX_;
 }
 
-std::string QorManager::qorso_grst_bitstream_value_template_fname() const {
+std::string QorManager::qextract_grst_bitstream_value_template_fname() const {
   return GRST_BITSTREAM_VALUE_FILENAME_PREFIX_ + std::string("${") + GRST_SWEEP_VAR_NAME_ +
          std::string("}") + GRST_BITSTREAM_VALUE_FILENAME_POSTFIX_;
 }
 
-std::string QorManager::qorso_grst_bitstream_value_fname(const size_t& rst_idx) const {
+std::string QorManager::qextract_grst_bitstream_value_fname(const size_t& rst_idx) const {
   return GRST_BITSTREAM_VALUE_FILENAME_PREFIX_ + std::to_string(rst_idx) +
          GRST_BITSTREAM_VALUE_FILENAME_POSTFIX_;
 }
 
-std::string QorManager::qorso_gclk_custom_sdc_bitstream_value_template_path(
+std::string QorManager::qextract_gclk_custom_sdc_bitstream_value_template_path(
   const size_t& task_id) const {
-  std::filesystem::path task_root_dir = qorso_task_root(task_id);
+  std::filesystem::path task_root_dir = qextract_task_root(task_id);
   return std::filesystem::path(task_root_dir / std::filesystem::path(QORSO_CUSTOM_SDC_DIR_NAME_) /
-                               std::filesystem::path(qorso_gclk_bitstream_value_template_fname()))
+                               std::filesystem::path(qextract_gclk_bitstream_value_template_fname()))
     .string();
 }
 
-std::string QorManager::qorso_gclk_custom_sdc_bitstream_value_file(const size_t& task_id,
+std::string QorManager::qextract_gclk_custom_sdc_bitstream_value_file(const size_t& task_id,
                                                                    const size_t& clk_idx) const {
-  std::filesystem::path task_root_dir = qorso_task_root(task_id);
+  std::filesystem::path task_root_dir = qextract_task_root(task_id);
   return std::filesystem::path(task_root_dir / std::filesystem::path(QORSO_CUSTOM_SDC_DIR_NAME_) /
-                               std::filesystem::path(qorso_gclk_bitstream_value_fname(clk_idx)))
+                               std::filesystem::path(qextract_gclk_bitstream_value_fname(clk_idx)))
     .string();
 }
 
-std::string QorManager::qorso_grst_custom_sdc_bitstream_value_template_path(
+std::string QorManager::qextract_grst_custom_sdc_bitstream_value_template_path(
   const size_t& task_id) const {
-  std::filesystem::path task_root_dir = qorso_task_root(task_id);
+  std::filesystem::path task_root_dir = qextract_task_root(task_id);
   return std::filesystem::path(task_root_dir / std::filesystem::path(QORSO_CUSTOM_SDC_DIR_NAME_) /
-                               std::filesystem::path(qorso_grst_bitstream_value_template_fname()))
+                               std::filesystem::path(qextract_grst_bitstream_value_template_fname()))
     .string();
 }
 
-std::string QorManager::qorso_grst_custom_sdc_bitstream_value_file(const size_t& task_id,
+std::string QorManager::qextract_grst_custom_sdc_bitstream_value_file(const size_t& task_id,
                                                                    const size_t& rst_idx) const {
-  std::filesystem::path task_root_dir = qorso_task_root(task_id);
+  std::filesystem::path task_root_dir = qextract_task_root(task_id);
   return std::filesystem::path(task_root_dir / std::filesystem::path(QORSO_CUSTOM_SDC_DIR_NAME_) /
-                               std::filesystem::path(qorso_grst_bitstream_value_fname(rst_idx)))
+                               std::filesystem::path(qextract_grst_bitstream_value_fname(rst_idx)))
     .string();
 }
 
-std::string QorManager::qorso_tool_config_file(const size_t& task_id) const {
-  std::filesystem::path task_root_dir = qorso_task_root(task_id);
+std::string QorManager::qextract_tool_config_file(const size_t& task_id) const {
+  std::filesystem::path task_root_dir = qextract_task_root(task_id);
   return std::filesystem::path(task_root_dir / std::filesystem::path(QORSO_CONFIG_DIR_NAME_) /
                                std::filesystem::path(QORSO_TOOL_CONFIG_FILENAME_))
     .string();
 }
 
-std::string QorManager::qorso_config_file(const size_t& task_id) const {
-  std::filesystem::path task_root_dir = qorso_task_root(task_id);
+std::string QorManager::qextract_config_file(const size_t& task_id) const {
+  std::filesystem::path task_root_dir = qextract_task_root(task_id);
   return std::filesystem::path(task_root_dir / std::filesystem::path(QORSO_CONFIG_DIR_NAME_) /
                                std::filesystem::path(QORSO_CONFIG_FILENAME_))
     .string();
 }
 
-std::string QorManager::qorso_config_file_benchmark_dynamic_power(
+std::string QorManager::qextract_config_file_benchmark_dynamic_power(
   const std::string& bm_name) const {
-  std::filesystem::path task_root_dir = qorso_task_root_dynamic_power(bm_name);
+  std::filesystem::path task_root_dir = qextract_task_root_dynamic_power(bm_name);
   return std::filesystem::path(task_root_dir / std::filesystem::path(QORSO_CONFIG_DIR_NAME_) /
                                std::filesystem::path(QORSO_CONFIG_FILENAME_))
     .string();
 }
 
-std::string QorManager::qorso_sdc_dir_benchmark_dynamic_power(const std::string& bm_name) const {
-  std::filesystem::path task_root_dir = qorso_task_root_dynamic_power(bm_name);
+std::string QorManager::qextract_sdc_dir_benchmark_dynamic_power(const std::string& bm_name) const {
+  std::filesystem::path task_root_dir = qextract_task_root_dynamic_power(bm_name);
   return std::filesystem::path(task_root_dir / std::filesystem::path(QORSO_SDC_DIR_NAME_)).string();
 }
 
-std::string QorManager::qorso_waveform_dir_benchmark_dynamic_power(
+std::string QorManager::qextract_waveform_dir_benchmark_dynamic_power(
   const std::string& bm_name) const {
-  std::filesystem::path task_root_dir = qorso_task_root_dynamic_power(bm_name);
+  std::filesystem::path task_root_dir = qextract_task_root_dynamic_power(bm_name);
   return std::filesystem::path(task_root_dir / std::filesystem::path(QORSO_WAVEFORM_DIR_NAME_))
     .string();
 }
 
-std::string QorManager::qorso_config_file_benchmark_sta(const std::string& bm_name) const {
-  std::filesystem::path task_root_dir = qorso_task_root_sta(bm_name);
+std::string QorManager::qextract_config_file_benchmark_sta(const std::string& bm_name) const {
+  std::filesystem::path task_root_dir = qextract_task_root_sta(bm_name);
   return std::filesystem::path(task_root_dir / std::filesystem::path(QORSO_CONFIG_DIR_NAME_) /
                                std::filesystem::path(QORSO_CONFIG_FILENAME_))
     .string();
 }
 
-std::string QorManager::qorso_sdc_dir_benchmark_sta(const std::string& bm_name) const {
-  std::filesystem::path task_root_dir = qorso_task_root_sta(bm_name);
+std::string QorManager::qextract_sdc_dir_benchmark_sta(const std::string& bm_name) const {
+  std::filesystem::path task_root_dir = qextract_task_root_sta(bm_name);
   return std::filesystem::path(task_root_dir / std::filesystem::path(QORSO_SDC_DIR_NAME_)).string();
 }
 
-std::string QorManager::qorso_custom_sdc_dir_benchmark_sta(const std::string& bm_name) const {
-  std::filesystem::path task_root_dir = qorso_task_root_sta(bm_name);
+std::string QorManager::qextract_custom_sdc_dir_benchmark_sta(const std::string& bm_name) const {
+  std::filesystem::path task_root_dir = qextract_task_root_sta(bm_name);
   return std::filesystem::path(task_root_dir / std::filesystem::path(QORSO_CUSTOM_SDC_DIR_NAME_))
     .string();
 }
 
-int QorManager::setup_qorso_task(const size_t& task_id, const std::string& sta_tool_bin, const bool& verbose) const {
-  std::filesystem::path task_root_dir = qorso_task_root(task_id);
+int QorManager::setup_qextract_task(const size_t& task_id, const std::string& sta_tool_bin, const bool& verbose) const {
+  std::filesystem::path task_root_dir = qextract_task_root(task_id);
   openfpga::create_directory(task_root_dir.string(), true, verbose);
   VTR_LOGV(verbose, "Create runtime directory '%s'\n", task_root_dir.string().c_str());
   /* Generate the config file */
   std::string src_cfg_fpath = std::filesystem::path(qor_task_config_[task_id]).string();
-  std::string des_cfg_fpath = qorso_config_file(task_id);
+  std::string des_cfg_fpath = qextract_config_file(task_id);
 
   /* Generate tool config file*/
   VTR_LOG("Initializing tool configuration for Qor extraction\n");
   std::filesystem::path src_tool_fpath = std::filesystem::path(qor_task_tool_config_[task_id]).string();
-  std::filesystem::path des_tool_fpath = qorso_tool_config_file(task_id);
+  std::filesystem::path des_tool_fpath = qextract_tool_config_file(task_id);
   openfpga::create_directory(des_tool_fpath.lexically_normal().make_preferred().parent_path().string(), true, verbose);
   ToolConfigRewriter tool_cfg_rewriter(src_tool_fpath.lexically_normal().make_preferred().string());
   tool_cfg_rewriter.set_bin(sta_tool_type2str(e_sta_tool_type::OPENSTA), sta_tool_bin);
@@ -403,11 +403,11 @@ int QorManager::setup_qorso_task(const size_t& task_id, const std::string& sta_t
   }
   /* Gclk task require clock constraints to be generated at runtime and internally update the
    * strategy */
-  if (qor_task_types_[task_id] == TapeoutManager::e_qorso_task_type::TIMING_GCLK ||
-      qor_task_types_[task_id] == TapeoutManager::e_qorso_task_type::TIMING_GRST) {
+  if (qor_task_types_[task_id] == TapeoutManager::e_qextract_task_type::TIMING_GCLK ||
+      qor_task_types_[task_id] == TapeoutManager::e_qextract_task_type::TIMING_GRST) {
     /* Generate timing sdc files for global signals */
     VTR_LOGV(verbose, "Write the custom SDC files for global signal timing task...\n");
-    std::string cust_sdc_fpath = qorso_gclk_custom_sdc_file(task_id);
+    std::string cust_sdc_fpath = qextract_gclk_custom_sdc_file(task_id);
     status = generate_gclk_timing_custom_sdc_file(cust_sdc_fpath, verbose);
     VTR_LOGV(verbose, "Done\n");
     if (status != openfpga::CMD_EXEC_SUCCESS) {
@@ -428,14 +428,14 @@ int QorManager::setup_qorso_task(const size_t& task_id, const std::string& sta_t
     VTR_LOGV(verbose,
              "Create symbolic links to base bitstream file required by global timing task\n");
     std::string src_bit_sdc_fpath = sdc_file_base_dirpath_;
-    std::string des_bit_sdc_fpath = qorso_gclk_custom_sdc_bitstream_base_file(task_id);
+    std::string des_bit_sdc_fpath = qextract_gclk_custom_sdc_bitstream_base_file(task_id);
     status = copy_file_with_mkdir(src_bit_sdc_fpath, des_bit_sdc_fpath, true, verbose);
     if (status != openfpga::CMD_EXEC_SUCCESS) {
       return openfpga::CMD_EXEC_FATAL_ERROR;
     }
     VTR_LOGV(verbose, "Done\n");
   }
-  if (qor_task_types_[task_id] == TapeoutManager::e_qorso_task_type::TIMING_GCLK) {
+  if (qor_task_types_[task_id] == TapeoutManager::e_qextract_task_type::TIMING_GCLK) {
     VTR_LOGV(verbose,
              "Overwrite clock sweep variable in Qorso strategy with the architectural settings\n");
     status = qs_strtg.set_strategy_sweep_variable(GCLK_SWEEP_VAR_NAME_, gclk_port_.get_lsb(),
@@ -447,7 +447,7 @@ int QorManager::setup_qorso_task(const size_t& task_id, const std::string& sta_t
     VTR_LOGV(verbose, "Create symbolic links to bitstream files required by global timing task\n");
     for (auto pair : gclk_sdc_file_value_paths_) {
       std::string src_fpath = pair.second;
-      std::string des_fpath = qorso_gclk_custom_sdc_bitstream_value_file(task_id, pair.first);
+      std::string des_fpath = qextract_gclk_custom_sdc_bitstream_value_file(task_id, pair.first);
       status = copy_file_with_mkdir(src_fpath, des_fpath, true, verbose);
       if (status != openfpga::CMD_EXEC_SUCCESS) {
         return openfpga::CMD_EXEC_FATAL_ERROR;
@@ -457,14 +457,14 @@ int QorManager::setup_qorso_task(const size_t& task_id, const std::string& sta_t
     VTR_LOGV(verbose, "Add the global clock bitstream to Qorso strategy\n");
     for (auto curr_strtg : qs_strtg.strategies()) {
       for (auto curr_strtg_task : qs_strtg.timing_tasks(curr_strtg)) {
-        std::string bitstrm_base_sdc_fpath = qorso_gclk_custom_sdc_bitstream_base_file(task_id);
+        std::string bitstrm_base_sdc_fpath = qextract_gclk_custom_sdc_bitstream_base_file(task_id);
         status = qs_strtg.set_timing_task_bitstream_base_sdc_file(curr_strtg, curr_strtg_task,
                                                                   bitstrm_base_sdc_fpath);
         if (status != openfpga::CMD_EXEC_SUCCESS) {
           return openfpga::CMD_EXEC_FATAL_ERROR;
         }
         std::string bitstrm_val_sdc_fpath =
-          qorso_gclk_custom_sdc_bitstream_value_template_path(task_id);
+          qextract_gclk_custom_sdc_bitstream_value_template_path(task_id);
         status = qs_strtg.set_timing_task_bitstream_value_sdc_file(curr_strtg, curr_strtg_task,
                                                                    bitstrm_val_sdc_fpath);
         if (status != openfpga::CMD_EXEC_SUCCESS) {
@@ -474,7 +474,7 @@ int QorManager::setup_qorso_task(const size_t& task_id, const std::string& sta_t
     }
     VTR_LOGV(verbose, "Done\n");
   }
-  if (qor_task_types_[task_id] == TapeoutManager::e_qorso_task_type::TIMING_GRST) {
+  if (qor_task_types_[task_id] == TapeoutManager::e_qextract_task_type::TIMING_GRST) {
     VTR_LOGV(verbose,
              "Overwrite reset sweep variable in Qorso strategy with the architectural settings\n");
     status = qs_strtg.set_strategy_sweep_variable(GRST_SWEEP_VAR_NAME_, grst_port_.get_lsb(),
@@ -486,7 +486,7 @@ int QorManager::setup_qorso_task(const size_t& task_id, const std::string& sta_t
     VTR_LOGV(verbose, "Create symbolic links to bitstream files required by global timing task\n");
     for (auto pair : grst_sdc_file_value_paths_) {
       std::string src_fpath = pair.second;
-      std::string des_fpath = qorso_grst_custom_sdc_bitstream_value_file(task_id, pair.first);
+      std::string des_fpath = qextract_grst_custom_sdc_bitstream_value_file(task_id, pair.first);
       status = copy_file_with_mkdir(src_fpath, des_fpath, true, verbose);
       if (status != openfpga::CMD_EXEC_SUCCESS) {
         return openfpga::CMD_EXEC_FATAL_ERROR;
@@ -495,14 +495,14 @@ int QorManager::setup_qorso_task(const size_t& task_id, const std::string& sta_t
     VTR_LOGV(verbose, "Add the global reset bitstream to Qorso strategy\n");
     for (auto curr_strtg : qs_strtg.strategies()) {
       for (auto curr_strtg_task : qs_strtg.timing_tasks(curr_strtg)) {
-        std::string bitstrm_base_sdc_fpath = qorso_gclk_custom_sdc_bitstream_base_file(task_id);
+        std::string bitstrm_base_sdc_fpath = qextract_gclk_custom_sdc_bitstream_base_file(task_id);
         status = qs_strtg.set_timing_task_bitstream_base_sdc_file(curr_strtg, curr_strtg_task,
                                                                   bitstrm_base_sdc_fpath);
         if (status != openfpga::CMD_EXEC_SUCCESS) {
           return openfpga::CMD_EXEC_FATAL_ERROR;
         }
         std::string bitstrm_val_sdc_fpath =
-          qorso_grst_custom_sdc_bitstream_value_template_path(task_id);
+          qextract_grst_custom_sdc_bitstream_value_template_path(task_id);
         status = qs_strtg.set_timing_task_bitstream_value_sdc_file(curr_strtg, curr_strtg_task,
                                                                    bitstrm_val_sdc_fpath);
         if (status != openfpga::CMD_EXEC_SUCCESS) {
@@ -514,17 +514,17 @@ int QorManager::setup_qorso_task(const size_t& task_id, const std::string& sta_t
   }
 
   /* TODO: Set a path related to netlist dev manager */
-  if (qor_task_types_[task_id] == TapeoutManager::e_qorso_task_type::TIMING) {
+  if (qor_task_types_[task_id] == TapeoutManager::e_qextract_task_type::TIMING) {
     VTR_LOGV(verbose, "Write the Qorso timing task to an YAML file: %s.\n", des_cfg_fpath.c_str());
     status = qs_strtg.write_yaml_qorso_timing_task(des_cfg_fpath, verbose);
-  } else if (qor_task_types_[task_id] == TapeoutManager::e_qorso_task_type::TIMING_GCLK ||
-             qor_task_types_[task_id] == TapeoutManager::e_qorso_task_type::TIMING_GRST) {
+  } else if (qor_task_types_[task_id] == TapeoutManager::e_qextract_task_type::TIMING_GCLK ||
+             qor_task_types_[task_id] == TapeoutManager::e_qextract_task_type::TIMING_GRST) {
     VTR_LOGV(verbose, "Write the Qorso timing task to an YAML file: %s.\n", des_cfg_fpath.c_str());
     status = qs_strtg.write_yaml_qorso_gclk_timing_task(des_cfg_fpath, verbose);
   } else {
-    VTR_ASSERT(qor_task_types_[task_id] == TapeoutManager::e_qorso_task_type::LEAKAGE ||
-               qor_task_types_[task_id] == TapeoutManager::e_qorso_task_type::DYNAMIC_POWER ||
-               qor_task_types_[task_id] == TapeoutManager::e_qorso_task_type::CONFIG_POWER);
+    VTR_ASSERT(qor_task_types_[task_id] == TapeoutManager::e_qextract_task_type::LEAKAGE ||
+               qor_task_types_[task_id] == TapeoutManager::e_qextract_task_type::DYNAMIC_POWER ||
+               qor_task_types_[task_id] == TapeoutManager::e_qextract_task_type::CONFIG_POWER);
     VTR_LOGV(verbose, "Write the Qorso power task to an YAML file: %s.\n", des_cfg_fpath.c_str());
     status = qs_strtg.write_yaml_qorso_power_task(des_cfg_fpath, verbose);
   }
@@ -554,7 +554,7 @@ int QorManager::setup_benchmark_dynamic_power(const std::string& benchmark_name,
                                               const bool& force_sanity_check,
                                               const bool& verbose) const {
   /* Add corner map */
-  std::filesystem::path task_root_dir = qorso_task_root_dynamic_power(benchmark_name);
+  std::filesystem::path task_root_dir = qextract_task_root_dynamic_power(benchmark_name);
   openfpga::create_directory(task_root_dir.string(), true, verbose);
   VTR_LOGV(verbose, "Create runtime directory '%s'\n", task_root_dir.string().c_str());
 
@@ -587,27 +587,27 @@ int QorManager::setup_benchmark_dynamic_power(const std::string& benchmark_name,
   }
 
   /*create link to sdc dir*/
-  if (std::filesystem::exists(qorso_sdc_dir_benchmark_dynamic_power(benchmark_name))) {
-    std::filesystem::remove_all(qorso_sdc_dir_benchmark_dynamic_power(benchmark_name));
+  if (std::filesystem::exists(qextract_sdc_dir_benchmark_dynamic_power(benchmark_name))) {
+    std::filesystem::remove_all(qextract_sdc_dir_benchmark_dynamic_power(benchmark_name));
   }
   std::string src_sdc_base_dirpath = std::filesystem::path(sdc_file_base_dirpath_).string();
   std::string des_sdc_base_dirpath =
-    qorso_sdc_dir_benchmark_dynamic_power(benchmark_name) + "/fabric_bitstream_base.xml";
+    qextract_sdc_dir_benchmark_dynamic_power(benchmark_name) + "/fabric_bitstream_base.xml";
   VTR_LOGV(verbose, "Create sdc link from '%s' to '%s'\n", src_sdc_base_dirpath.c_str(),
            des_sdc_base_dirpath.c_str());
   copy_file_with_mkdir(src_sdc_base_dirpath, des_sdc_base_dirpath, true, verbose);
 
   std::string src_sdc_value_dirpath = std::filesystem::path(sdc_file_value_dirpath_).string();
   std::string des_sdc_value_dirpath =
-    qorso_sdc_dir_benchmark_dynamic_power(benchmark_name) + "/fabric_bitstream.xml";
+    qextract_sdc_dir_benchmark_dynamic_power(benchmark_name) + "/fabric_bitstream.xml";
 
   VTR_LOGV(verbose, "Create sdc link from '%s' to '%s'\n", src_sdc_value_dirpath.c_str(),
            des_sdc_value_dirpath.c_str());
   copy_file_with_mkdir(src_sdc_value_dirpath, des_sdc_value_dirpath, true, verbose);
 
   /*create link to waveform dir*/
-  if (std::filesystem::exists(qorso_waveform_dir_benchmark_dynamic_power(benchmark_name))) {
-    std::filesystem::remove_all(qorso_waveform_dir_benchmark_dynamic_power(benchmark_name));
+  if (std::filesystem::exists(qextract_waveform_dir_benchmark_dynamic_power(benchmark_name))) {
+    std::filesystem::remove_all(qextract_waveform_dir_benchmark_dynamic_power(benchmark_name));
   }
   std::string src_waveform_dirpath =
     std::filesystem::path(preconifgured_sim_waveform_dirpath_).string();
@@ -621,16 +621,16 @@ int QorManager::setup_benchmark_dynamic_power(const std::string& benchmark_name,
     }
   }
   std::string des_waveform_dirpath =
-    qorso_waveform_dir_benchmark_dynamic_power(benchmark_name) + '/' + benchmark_name + ".fsdb";
+    qextract_waveform_dir_benchmark_dynamic_power(benchmark_name) + '/' + benchmark_name + ".fsdb";
 
   VTR_LOGV(verbose, "Create waveform link from '%s' to '%s'\n", src_waveform_dirpath.c_str(),
            des_waveform_dirpath.c_str());
   int num_err = copy_file_with_mkdir(src_waveform_dirpath, des_waveform_dirpath, true, verbose);
-  std::string des_cfg_fpath = qorso_config_file_benchmark_dynamic_power(benchmark_name);
-  VTR_LOGV(verbose, "Generating qorso task config '%s'...\n", des_cfg_fpath.c_str());
+  std::string des_cfg_fpath = qextract_config_file_benchmark_dynamic_power(benchmark_name);
+  VTR_LOGV(verbose, "Generating qextract task config '%s'...\n", des_cfg_fpath.c_str());
   num_err += qs_strtg.write_yaml_qorso_benchmark_power_task(des_cfg_fpath, benchmark_name, verbose);
   if (num_err != openfpga::CMD_EXEC_SUCCESS) {
-    VTR_LOG_ERROR("Failed in generating qorso task config '%s'\n", des_cfg_fpath.c_str());
+    VTR_LOG_ERROR("Failed in generating qextract task config '%s'\n", des_cfg_fpath.c_str());
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }
   VTR_LOG("Done\n");
@@ -656,7 +656,7 @@ int QorManager::setup_benchmark_dynamic_power(const std::string& benchmark_name,
 int QorManager::setup_benchmark_sta(const std::string& benchmark_name,
                                     const bool& force_sanity_check, const bool& verbose) const {
   /* Add corner map */
-  std::filesystem::path task_root_dir = qorso_task_root_sta(benchmark_name);
+  std::filesystem::path task_root_dir = qextract_task_root_sta(benchmark_name);
   openfpga::create_directory(task_root_dir.string(), true, verbose);
   VTR_LOGV(verbose, "Create runtime directory '%s'\n", task_root_dir.string().c_str());
 
@@ -689,30 +689,30 @@ int QorManager::setup_benchmark_sta(const std::string& benchmark_name,
   }
 
   /*create link to sdc dir*/
-  if (std::filesystem::exists(qorso_sdc_dir_benchmark_sta(benchmark_name))) {
-    std::filesystem::remove_all(qorso_sdc_dir_benchmark_sta(benchmark_name));
+  if (std::filesystem::exists(qextract_sdc_dir_benchmark_sta(benchmark_name))) {
+    std::filesystem::remove_all(qextract_sdc_dir_benchmark_sta(benchmark_name));
   }
   std::string src_sdc_base_dirpath = std::filesystem::path(sdc_file_base_dirpath_).string();
   std::string des_sdc_base_dirpath =
-    qorso_sdc_dir_benchmark_sta(benchmark_name) + "/fabric_bitstream_base.xml";
+    qextract_sdc_dir_benchmark_sta(benchmark_name) + "/fabric_bitstream_base.xml";
   VTR_LOGV(verbose, "Create sdc link from '%s' to '%s'\n", src_sdc_base_dirpath.c_str(),
            des_sdc_base_dirpath.c_str());
   copy_file_with_mkdir(src_sdc_base_dirpath, des_sdc_base_dirpath, true, verbose);
 
   std::string src_sdc_value_dirpath = std::filesystem::path(sdc_file_value_dirpath_).string();
   std::string des_sdc_value_dirpath =
-    qorso_sdc_dir_benchmark_sta(benchmark_name) + "/fabric_bitstream.xml";
+    qextract_sdc_dir_benchmark_sta(benchmark_name) + "/fabric_bitstream.xml";
 
   VTR_LOGV(verbose, "Create sdc link from '%s' to '%s'\n", src_sdc_value_dirpath.c_str(),
            des_sdc_value_dirpath.c_str());
   copy_file_with_mkdir(src_sdc_value_dirpath, des_sdc_value_dirpath, true, verbose);
 
   int num_err = 0;
-  std::string des_cfg_fpath = qorso_config_file_benchmark_sta(benchmark_name);
-  VTR_LOGV(verbose, "Generating qorso task config '%s'...\n", des_cfg_fpath.c_str());
+  std::string des_cfg_fpath = qextract_config_file_benchmark_sta(benchmark_name);
+  VTR_LOGV(verbose, "Generating qextract task config '%s'...\n", des_cfg_fpath.c_str());
   num_err += qs_strtg.write_yaml_qorso_benchmark_sta_task(des_cfg_fpath, benchmark_name, verbose);
   if (num_err != openfpga::CMD_EXEC_SUCCESS) {
-    VTR_LOG_ERROR("Failed generating qorso task config '%s'\n", des_cfg_fpath.c_str());
+    VTR_LOG_ERROR("Failed generating qextract task config '%s'\n", des_cfg_fpath.c_str());
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }
   VTR_LOG("Done\n");
@@ -735,7 +735,7 @@ int QorManager::setup_benchmark_sta(const std::string& benchmark_name,
   return num_err ? openfpga::CMD_EXEC_FATAL_ERROR : openfpga::CMD_EXEC_SUCCESS;
 }
 
-int QorManager::run_benchmark_dynamic_power_analysis(const std::string& qorso_bin_path,
+int QorManager::run_benchmark_dynamic_power_analysis(const std::string& qextract_bin_path,
                                                      const std::string& benchmark_name,
                                                      const bool& dryrun, const size_t& max_jobs,
                                                      const bool& verbose) const {
@@ -749,8 +749,8 @@ int QorManager::run_benchmark_dynamic_power_analysis(const std::string& qorso_bi
       benchmark_name.c_str());
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }
-  /* Run qorso */
-  status = run_qorso_task_dynamic_power(benchmark_name, qorso_bin_path, max_jobs, dryrun, verbose);
+  /* Run qextract */
+  status = run_qextract_task_dynamic_power(benchmark_name, qextract_bin_path, max_jobs, dryrun, verbose);
   VTR_LOGV(verbose, "Run Qorso for dynamic power analysis on benchmark '%s'\n",
            benchmark_name.c_str());
   if (status != openfpga::CMD_EXEC_SUCCESS) {
@@ -761,10 +761,10 @@ int QorManager::run_benchmark_dynamic_power_analysis(const std::string& qorso_bi
   if (dryrun) {
     return status;
   }
-  /* Run qorso reporting one by one */
+  /* Run qextract reporting one by one */
   VTR_LOGV(verbose, "Generate Qorso report for dynamic power analysis on benchmark '%s'\n",
            benchmark_name.c_str());
-  status = parse_qorso_dynamic_power_result(qorso_bin_path, max_jobs, benchmark_name, verbose);
+  status = parse_qextract_dynamic_power_result(qextract_bin_path, max_jobs, benchmark_name, verbose);
   if (status != openfpga::CMD_EXEC_SUCCESS) {
     VTR_LOG_ERROR("Failed generating Qorso report for dynamic power analysis on benchmark '%s'\n",
                   benchmark_name.c_str());
@@ -774,7 +774,7 @@ int QorManager::run_benchmark_dynamic_power_analysis(const std::string& qorso_bi
   return status;
 }
 
-int QorManager::run_benchmark_sta(const std::string& qorso_bin_path,
+int QorManager::run_benchmark_sta(const std::string& qextract_bin_path,
                                   const std::string& benchmark_name, const bool& dryrun,
                                   const size_t& max_jobs, const bool& verbose) const {
   /* Generate task config file */
@@ -786,9 +786,9 @@ int QorManager::run_benchmark_sta(const std::string& qorso_bin_path,
                   benchmark_name.c_str());
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }
-  /* Run qorso */
+  /* Run qextract */
   VTR_LOGV(verbose, "Run Qorso for STA on benchmark '%s'\n", benchmark_name.c_str());
-  status = run_qorso_task_sta(benchmark_name, qorso_bin_path, max_jobs, dryrun, verbose);
+  status = run_qextract_task_sta(benchmark_name, qextract_bin_path, max_jobs, dryrun, verbose);
   if (status != openfpga::CMD_EXEC_SUCCESS) {
     VTR_LOG_ERROR("Failed running Qorso for STA on benchmark '%s'\n", benchmark_name.c_str());
     return openfpga::CMD_EXEC_FATAL_ERROR;
@@ -796,9 +796,9 @@ int QorManager::run_benchmark_sta(const std::string& qorso_bin_path,
   if (dryrun) {
     return status;
   }
-  /* Run qorso reporting one by one */
+  /* Run qextract reporting one by one */
   VTR_LOGV(verbose, "Generate Qorso report for STA on benchmark '%s'\n", benchmark_name.c_str());
-  status = parse_qorso_sta_result(qorso_bin_path, max_jobs, benchmark_name, verbose);
+  status = parse_qextract_sta_result(qextract_bin_path, max_jobs, benchmark_name, verbose);
   if (status != openfpga::CMD_EXEC_SUCCESS) {
     VTR_LOG_ERROR("Failed generating Qorso report for STA on benchmark '%s'\n",
                   benchmark_name.c_str());
@@ -808,26 +808,26 @@ int QorManager::run_benchmark_sta(const std::string& qorso_bin_path,
   return status;
 }
 
-int QorManager::run_qorso_task(const std::string& qorso_bin_path, const size_t& max_jobs,
+int QorManager::run_qextract_task(const std::string& qextract_bin_path, const size_t& max_jobs,
                                const size_t& task_id, const bool& dryrun,
                                const bool& verbose) const {
-  std::string qorso_cmd(std::string(PYTHON_COMMAND_) + std::string(" ") + qorso_bin_path);
-  qorso_cmd += std::string(" --config ") + qorso_config_file(task_id);
-  qorso_cmd += std::string(" --tool_config ") + qorso_tool_config_file(task_id);
-  qorso_cmd += std::string(" --jobs ") + std::to_string(max_jobs);
+  std::string qextract_cmd(std::string(PYTHON_COMMAND_) + std::string(" ") + qextract_bin_path);
+  qextract_cmd += std::string(" --config ") + qextract_config_file(task_id);
+  qextract_cmd += std::string(" --tool_config ") + qextract_tool_config_file(task_id);
+  qextract_cmd += std::string(" --jobs ") + std::to_string(max_jobs);
 
   std::string pdk_config_fpath = file(e_file_type::PDK_CONFIG, verbose);
-  qorso_cmd += std::string(" --pdk_config ") + pdk_config_fpath;
+  qextract_cmd += std::string(" --pdk_config ") + pdk_config_fpath;
 
-  std::string log_fpath = qorso_log_file(task_id);
-  qorso_cmd += std::string(" --log_mode both ");
-  qorso_cmd += std::string(" --log_file ") + log_fpath;
+  std::string log_fpath = qextract_log_file(task_id);
+  qextract_cmd += std::string(" --log_mode both ");
+  qextract_cmd += std::string(" --log_file ") + log_fpath;
 
   if (dryrun) {
-    qorso_cmd += std::string(" --file_generation_only ");
+    qextract_cmd += std::string(" --file_generation_only ");
   }
 
-  VTR_LOGV(verbose, "Running command:\n\t%s\n", qorso_cmd.c_str());
+  VTR_LOGV(verbose, "Running command:\n\t%s\n", qextract_cmd.c_str());
 
   if (dryrun) {
     VTR_LOG_WARN("User choose to dryrun Qor extraction for task '%s'\n",
@@ -835,7 +835,7 @@ int QorManager::run_qorso_task(const std::string& qorso_bin_path, const size_t& 
   }
   /* Change directory */
   std::filesystem::path curr_dir = std::filesystem::current_path();
-  std::filesystem::path runtime_dir = qorso_task_root(task_id);
+  std::filesystem::path runtime_dir = qextract_task_root(task_id);
   std::filesystem::current_path(runtime_dir);
   VTR_LOGV(verbose, "Change to runtime directory\n\t%s\n", runtime_dir.c_str());
 
@@ -844,7 +844,7 @@ int QorManager::run_qorso_task(const std::string& qorso_bin_path, const size_t& 
                   qor_task_names_[task_id].c_str());
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }
-  if (system(qorso_cmd.c_str())) {
+  if (system(qextract_cmd.c_str())) {
     VTR_LOG_ERROR("Qor extraction run failed with errors for task '%s'!\n",
                   qor_task_names_[task_id].c_str());
     return openfpga::CMD_EXEC_FATAL_ERROR;
@@ -860,23 +860,23 @@ int QorManager::run_qorso_task(const std::string& qorso_bin_path, const size_t& 
   return openfpga::CMD_EXEC_SUCCESS;
 }
 
-int QorManager::run_qorso_task_dynamic_power(const std::string& benchmark_name,
-                                             const std::string& qorso_bin_path,
+int QorManager::run_qextract_task_dynamic_power(const std::string& benchmark_name,
+                                             const std::string& qextract_bin_path,
                                              const size_t& max_jobs, const bool& dryrun,
                                              const bool& verbose) const {
-  std::string qorso_cmd(std::string(PYTHON_COMMAND_) + std::string(" ") + qorso_bin_path);
-  qorso_cmd +=
-    std::string(" --config ") + qorso_config_file_benchmark_dynamic_power(benchmark_name);
-  qorso_cmd += std::string(" --jobs ") + std::to_string(max_jobs);
+  std::string qextract_cmd(std::string(PYTHON_COMMAND_) + std::string(" ") + qextract_bin_path);
+  qextract_cmd +=
+    std::string(" --config ") + qextract_config_file_benchmark_dynamic_power(benchmark_name);
+  qextract_cmd += std::string(" --jobs ") + std::to_string(max_jobs);
 
   std::string pdk_config_fpath = file(e_file_type::PDK_CONFIG, verbose);
-  qorso_cmd += std::string(" --custom_pdk ") + pdk_config_fpath;
+  qextract_cmd += std::string(" --custom_pdk ") + pdk_config_fpath;
 
   if (dryrun) {
-    qorso_cmd += std::string(" --file_generation_only ");
+    qextract_cmd += std::string(" --file_generation_only ");
   }
 
-  VTR_LOGV(verbose, "Running command:\n\t%s\n", qorso_cmd.c_str());
+  VTR_LOGV(verbose, "Running command:\n\t%s\n", qextract_cmd.c_str());
 
   if (dryrun) {
     VTR_LOG_WARN("User choose to dryrun dynamic power analysis for benchmark '%s'\n",
@@ -884,7 +884,7 @@ int QorManager::run_qorso_task_dynamic_power(const std::string& benchmark_name,
   }
   /* Change directory */
   std::filesystem::path curr_dir = std::filesystem::current_path();
-  std::filesystem::path runtime_dir = qorso_task_root_dynamic_power(benchmark_name);
+  std::filesystem::path runtime_dir = qextract_task_root_dynamic_power(benchmark_name);
   std::filesystem::current_path(runtime_dir);
   VTR_LOGV(verbose, "Change to runtime directory\n\t%s\n", runtime_dir.c_str());
 
@@ -893,7 +893,7 @@ int QorManager::run_qorso_task_dynamic_power(const std::string& benchmark_name,
                   benchmark_name.c_str());
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }
-  if (system(qorso_cmd.c_str())) {
+  if (system(qextract_cmd.c_str())) {
     VTR_LOG_ERROR("Dynamic power analysis run failed with errors for benchmark '%s'!\n",
                   benchmark_name.c_str());
     return openfpga::CMD_EXEC_FATAL_ERROR;
@@ -909,21 +909,21 @@ int QorManager::run_qorso_task_dynamic_power(const std::string& benchmark_name,
   return openfpga::CMD_EXEC_SUCCESS;
 }
 
-int QorManager::run_qorso_task_sta(const std::string& benchmark_name,
-                                   const std::string& qorso_bin_path, const size_t& max_jobs,
+int QorManager::run_qextract_task_sta(const std::string& benchmark_name,
+                                   const std::string& qextract_bin_path, const size_t& max_jobs,
                                    const bool& dryrun, const bool& verbose) const {
-  std::string qorso_cmd(std::string(PYTHON_COMMAND_) + std::string(" ") + qorso_bin_path);
-  qorso_cmd += std::string(" --config ") + qorso_config_file_benchmark_sta(benchmark_name);
-  qorso_cmd += std::string(" --jobs ") + std::to_string(max_jobs);
+  std::string qextract_cmd(std::string(PYTHON_COMMAND_) + std::string(" ") + qextract_bin_path);
+  qextract_cmd += std::string(" --config ") + qextract_config_file_benchmark_sta(benchmark_name);
+  qextract_cmd += std::string(" --jobs ") + std::to_string(max_jobs);
 
   std::string pdk_config_fpath = file(e_file_type::PDK_CONFIG, verbose);
-  qorso_cmd += std::string(" --custom_pdk ") + pdk_config_fpath;
+  qextract_cmd += std::string(" --custom_pdk ") + pdk_config_fpath;
 
   if (dryrun) {
-    qorso_cmd += std::string(" --file_generation_only ");
+    qextract_cmd += std::string(" --file_generation_only ");
   }
 
-  VTR_LOGV(verbose, "Running command:\n\t%s\n", qorso_cmd.c_str());
+  VTR_LOGV(verbose, "Running command:\n\t%s\n", qextract_cmd.c_str());
 
   if (dryrun) {
     VTR_LOG_WARN("User choose to dryrun timing analysis for benchmark '%s'\n",
@@ -931,7 +931,7 @@ int QorManager::run_qorso_task_sta(const std::string& benchmark_name,
   }
   /* Change directory */
   std::filesystem::path curr_dir = std::filesystem::current_path();
-  std::filesystem::path runtime_dir = qorso_task_root_sta(benchmark_name);
+  std::filesystem::path runtime_dir = qextract_task_root_sta(benchmark_name);
   std::filesystem::current_path(runtime_dir);
   VTR_LOGV(verbose, "Change to runtime directory\n\t%s\n", runtime_dir.c_str());
 
@@ -940,7 +940,7 @@ int QorManager::run_qorso_task_sta(const std::string& benchmark_name,
                   benchmark_name.c_str());
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }
-  if (system(qorso_cmd.c_str())) {
+  if (system(qextract_cmd.c_str())) {
     VTR_LOG_ERROR("Timing analysis run failed with errors for benchmark '%s'!\n",
                   benchmark_name.c_str());
     return openfpga::CMD_EXEC_FATAL_ERROR;
@@ -956,23 +956,23 @@ int QorManager::run_qorso_task_sta(const std::string& benchmark_name,
   return openfpga::CMD_EXEC_SUCCESS;
 }
 
-int QorManager::parse_qorso_dynamic_power_result(const std::string& qorso_bin_path,
+int QorManager::parse_qextract_dynamic_power_result(const std::string& qextract_bin_path,
                                                  const size_t& max_jobs, const std::string& bm_name,
                                                  const bool& verbose) const {
-  std::string qorso_cmd(std::string(PYTHON_COMMAND_) + std::string(" ") + qorso_bin_path);
-  qorso_cmd += std::string(" --config ") + qorso_config_file_benchmark_dynamic_power(bm_name);
-  qorso_cmd += std::string(" --jobs ") + std::to_string(max_jobs);
+  std::string qextract_cmd(std::string(PYTHON_COMMAND_) + std::string(" ") + qextract_bin_path);
+  qextract_cmd += std::string(" --config ") + qextract_config_file_benchmark_dynamic_power(bm_name);
+  qextract_cmd += std::string(" --jobs ") + std::to_string(max_jobs);
 
   std::string pdk_config_fpath = file(e_file_type::PDK_CONFIG, verbose);
-  qorso_cmd += std::string(" --custom_pdk ") + pdk_config_fpath;
+  qextract_cmd += std::string(" --custom_pdk ") + pdk_config_fpath;
 
-  qorso_cmd += std::string(" --parse_report_only ");
+  qextract_cmd += std::string(" --parse_report_only ");
 
-  VTR_LOGV(verbose, "Running command:\n\t%s\n", qorso_cmd.c_str());
+  VTR_LOGV(verbose, "Running command:\n\t%s\n", qextract_cmd.c_str());
 
   /* Change directory */
   std::filesystem::path curr_dir = std::filesystem::current_path();
-  std::filesystem::path runtime_dir = qorso_task_root_dynamic_power(bm_name);
+  std::filesystem::path runtime_dir = qextract_task_root_dynamic_power(bm_name);
   std::filesystem::current_path(runtime_dir);
   VTR_LOGV(verbose, "Change to runtime directory\n\t%s\n", runtime_dir.c_str());
 
@@ -982,7 +982,7 @@ int QorManager::parse_qorso_dynamic_power_result(const std::string& qorso_bin_pa
       bm_name.c_str());
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }
-  if (system(qorso_cmd.c_str())) {
+  if (system(qextract_cmd.c_str())) {
     VTR_LOG_ERROR(
       "Parse Qor result failed with errors for dynamic power analysis on benchmark '%s'!\n",
       bm_name.c_str());
@@ -999,22 +999,22 @@ int QorManager::parse_qorso_dynamic_power_result(const std::string& qorso_bin_pa
   return openfpga::CMD_EXEC_SUCCESS;
 }
 
-int QorManager::parse_qorso_sta_result(const std::string& qorso_bin_path, const size_t& max_jobs,
+int QorManager::parse_qextract_sta_result(const std::string& qextract_bin_path, const size_t& max_jobs,
                                        const std::string& bm_name, const bool& verbose) const {
-  std::string qorso_cmd(std::string(PYTHON_COMMAND_) + std::string(" ") + qorso_bin_path);
-  qorso_cmd += std::string(" --config ") + qorso_config_file_benchmark_sta(bm_name);
-  qorso_cmd += std::string(" --jobs ") + std::to_string(max_jobs);
+  std::string qextract_cmd(std::string(PYTHON_COMMAND_) + std::string(" ") + qextract_bin_path);
+  qextract_cmd += std::string(" --config ") + qextract_config_file_benchmark_sta(bm_name);
+  qextract_cmd += std::string(" --jobs ") + std::to_string(max_jobs);
 
   std::string pdk_config_fpath = file(e_file_type::PDK_CONFIG, verbose);
-  qorso_cmd += std::string(" --custom_pdk ") + pdk_config_fpath;
+  qextract_cmd += std::string(" --custom_pdk ") + pdk_config_fpath;
 
-  qorso_cmd += std::string(" --parse_report_only ");
+  qextract_cmd += std::string(" --parse_report_only ");
 
-  VTR_LOGV(verbose, "Running command:\n\t%s\n", qorso_cmd.c_str());
+  VTR_LOGV(verbose, "Running command:\n\t%s\n", qextract_cmd.c_str());
 
   /* Change directory */
   std::filesystem::path curr_dir = std::filesystem::current_path();
-  std::filesystem::path runtime_dir = qorso_task_root_sta(bm_name);
+  std::filesystem::path runtime_dir = qextract_task_root_sta(bm_name);
   std::filesystem::current_path(runtime_dir);
   VTR_LOGV(verbose, "Change to runtime directory\n\t%s\n", runtime_dir.c_str());
 
@@ -1023,7 +1023,7 @@ int QorManager::parse_qorso_sta_result(const std::string& qorso_bin_path, const 
                   bm_name.c_str());
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }
-  if (system(qorso_cmd.c_str())) {
+  if (system(qextract_cmd.c_str())) {
     VTR_LOG_ERROR("Parse Qor result failed with errors for STA on benchmark '%s'!\n",
                   bm_name.c_str());
     return openfpga::CMD_EXEC_FATAL_ERROR;
@@ -1039,23 +1039,23 @@ int QorManager::parse_qorso_sta_result(const std::string& qorso_bin_path, const 
   return openfpga::CMD_EXEC_SUCCESS;
 }
 
-int QorManager::parse_qorso_result(const std::string& qorso_bin_path, const size_t& max_jobs,
+int QorManager::parse_qextract_result(const std::string& qextract_bin_path, const size_t& max_jobs,
                                    const size_t& task_id, const bool& verbose) const {
-  std::string qorso_cmd(std::string(PYTHON_COMMAND_) + std::string(" ") + qorso_bin_path);
-  qorso_cmd += std::string(" --config ") + qorso_config_file(task_id);
-  qorso_cmd += std::string(" --tool_config ") + qorso_tool_config_file(task_id);
-  qorso_cmd += std::string(" --jobs ") + std::to_string(max_jobs);
+  std::string qextract_cmd(std::string(PYTHON_COMMAND_) + std::string(" ") + qextract_bin_path);
+  qextract_cmd += std::string(" --config ") + qextract_config_file(task_id);
+  qextract_cmd += std::string(" --tool_config ") + qextract_tool_config_file(task_id);
+  qextract_cmd += std::string(" --jobs ") + std::to_string(max_jobs);
 
   std::string pdk_config_fpath = file(e_file_type::PDK_CONFIG, verbose);
-  qorso_cmd += std::string(" --pdk_config ") + pdk_config_fpath;
+  qextract_cmd += std::string(" --pdk_config ") + pdk_config_fpath;
 
-  qorso_cmd += std::string(" --parse_report_only ");
+  qextract_cmd += std::string(" --parse_report_only ");
 
-  VTR_LOGV(verbose, "Running command:\n\t%s\n", qorso_cmd.c_str());
+  VTR_LOGV(verbose, "Running command:\n\t%s\n", qextract_cmd.c_str());
 
   /* Change directory */
   std::filesystem::path curr_dir = std::filesystem::current_path();
-  std::filesystem::path runtime_dir = qorso_task_root(task_id);
+  std::filesystem::path runtime_dir = qextract_task_root(task_id);
   std::filesystem::current_path(runtime_dir);
   VTR_LOGV(verbose, "Change to runtime directory\n\t%s\n", runtime_dir.c_str());
 
@@ -1064,7 +1064,7 @@ int QorManager::parse_qorso_result(const std::string& qorso_bin_path, const size
                   qor_task_names_[task_id].c_str());
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }
-  if (system(qorso_cmd.c_str())) {
+  if (system(qextract_cmd.c_str())) {
     VTR_LOG_ERROR("Parse Qor result failed with errors for task '%s'!\n",
                   qor_task_names_[task_id].c_str());
     return openfpga::CMD_EXEC_FATAL_ERROR;
@@ -1080,7 +1080,7 @@ int QorManager::parse_qorso_result(const std::string& qorso_bin_path, const size
   return openfpga::CMD_EXEC_SUCCESS;
 }
 
-int QorManager::extract_qor(const std::string& qorso_bin_path,
+int QorManager::extract_qor(const std::string& qextract_bin_path,
                             const std::string& sta_bin_path,
                             const bool& dryrun,
                             const size_t& max_jobs, const bool& verbose) const {
@@ -1102,7 +1102,7 @@ int QorManager::extract_qor(const std::string& qorso_bin_path,
   /* Setup runtime for all the tasks  */
   for (size_t itask = 0; itask < qor_task_names_.size(); ++itask) {
     VTR_LOGV(verbose, "Setting up Qorso task '%s'\n", qor_task_names_[itask].c_str());
-    num_err += setup_qorso_task(itask, sta_bin_path, verbose);
+    num_err += setup_qextract_task(itask, sta_bin_path, verbose);
     if (num_err != openfpga::CMD_EXEC_SUCCESS) {
       VTR_LOG_ERROR("Failed setting up Qorso task '%s'\n", qor_task_names_[itask].c_str());
       return openfpga::CMD_EXEC_FATAL_ERROR;
@@ -1110,10 +1110,10 @@ int QorManager::extract_qor(const std::string& qorso_bin_path,
     VTR_LOG("Done\n");
   }
 
-  /* Run qorso one by one */
+  /* Run qextract one by one */
   for (size_t itask = 0; itask < qor_task_names_.size(); ++itask) {
     VTR_LOGV(verbose, "Run Qorso task '%s'\n", qor_task_names_[itask].c_str());
-    num_err += run_qorso_task(qorso_bin_path, max_jobs, itask, dryrun, verbose);
+    num_err += run_qextract_task(qextract_bin_path, max_jobs, itask, dryrun, verbose);
     if (num_err != openfpga::CMD_EXEC_SUCCESS) {
       VTR_LOG_ERROR("Failed running Qorso task '%s'\n", qor_task_names_[itask].c_str());
       return openfpga::CMD_EXEC_FATAL_ERROR;
@@ -1124,10 +1124,10 @@ int QorManager::extract_qor(const std::string& qorso_bin_path,
     return openfpga::CMD_EXEC_SUCCESS;
   }
 
-  /* Run qorso reporting one by one */
+  /* Run qextract reporting one by one */
   for (size_t itask = 0; itask < qor_task_names_.size(); ++itask) {
     VTR_LOGV(verbose, "Generate Qorso report for task '%s'\n", qor_task_names_[itask].c_str());
-    num_err += parse_qorso_result(qorso_bin_path, max_jobs, itask, verbose);
+    num_err += parse_qextract_result(qextract_bin_path, max_jobs, itask, verbose);
     if (num_err != openfpga::CMD_EXEC_SUCCESS) {
       VTR_LOG_ERROR("Failed generating Qorso report for task '%s'\n",
                     qor_task_names_[itask].c_str());
@@ -1139,7 +1139,7 @@ int QorManager::extract_qor(const std::string& qorso_bin_path,
   return openfpga::CMD_EXEC_SUCCESS;
 }
 
-int QorManager::print_qorso_task_scale_factors(TablePrinter& tp, const std::string& corner,
+int QorManager::print_qextract_task_scale_factors(TablePrinter& tp, const std::string& corner,
                                                const int& precision, const bool& verbose) const {
   int status = openfpga::CMD_EXEC_FATAL_ERROR;
   for (size_t itask = 0; itask < qor_task_names_.size(); ++itask) {
@@ -1154,7 +1154,7 @@ int QorManager::print_qorso_task_scale_factors(TablePrinter& tp, const std::stri
     status = read_xml_qorso_strategy(src_cfg_fpath.c_str(), qs_strtg, false, verbose);
 
     if (status != openfpga::CMD_EXEC_SUCCESS) {
-      VTR_LOG_ERROR("Failed to read qorso strategy xml file\n");
+      VTR_LOG_ERROR("Failed to read qextract strategy xml file\n");
       return openfpga::CMD_EXEC_FATAL_ERROR;
     }
     std::string general_task_name = qor_task_names_[itask];
@@ -1210,7 +1210,7 @@ int QorManager::extract_and_report_benchmark_power(std::string& spwr_str,
                                                    const std::string& bm_name,
                                                    const bool& verbose) const {
   /* Add corner map */
-  std::filesystem::path task_root_dir = qorso_task_root_dynamic_power(bm_name);
+  std::filesystem::path task_root_dir = qextract_task_root_dynamic_power(bm_name);
   openfpga::create_directory(task_root_dir.string(), true, verbose);
   VTR_LOGV(verbose, "Create runtime directory '%s'\n", task_root_dir.string().c_str());
 
@@ -1422,7 +1422,7 @@ int QorManager::extract_and_report_config_power(std::string& spwr_str, const boo
 
 int QorManager::generate_gclk_timing_custom_sdc_file(const std::string& cust_sdc_fpath,
                                                      const bool& verbose) const {
-  /* Derive target directory from qorso_task_config */
+  /* Derive target directory from qextract_task_config */
   std::filesystem::path sdc_fpath = std::filesystem::path(cust_sdc_fpath);
   std::string cust_sdc_dir = sdc_fpath.parent_path().string();
 

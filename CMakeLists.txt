@@ -129,7 +129,25 @@ add_subdirectory(thirdparty/Yosuf)
     set(BUILD_SHARED_LIBS ON)
   endif()
 add_subdirectory(thirdparty/OpenFPGA)
-#add_subdirectory(thirdparty/OpenSTA)
+
+##
+# Build OpenSTA
+# cmake/modules is already on CMAKE_MODULE_PATH
+set(CUDD_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/thirdparty/cudd" CACHE PATH "CUDD source directory")
+include(BuildCUDD)   # must come before OpenSTA
+
+# Only the sta executable is needed: build it statically (even on MSYS2)
+# and skip OpenSTA's own install rules (library and headers)
+set(_saved_shared ${BUILD_SHARED_LIBS})
+set(BUILD_SHARED_LIBS OFF)
+add_subdirectory(thirdparty/OpenSTA EXCLUDE_FROM_ALL)
+set(BUILD_SHARED_LIBS ${_saved_shared})
+
+add_custom_target(build_opensta ALL)
+add_dependencies(build_opensta sta)
+
+# Picked up by CPack
+install(TARGETS sta RUNTIME DESTINATION bin COMPONENT opensta)
 
 #
 # Interprocedural optimization

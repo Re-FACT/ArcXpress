@@ -2312,7 +2312,7 @@ int TapeoutManager::load_boot_config(const BootConfig& boot_cfg) {
       case BootConfig::e_bin_type::FRONTEND_CELL_LIB:
         FRONTEND_CELL_LIB_RELPATH_ = boot_cfg.bin_relpath(bin_type);
         break;
-      case BootConfig::e_bin_type::QOREXTRACT:
+      case BootConfig::e_bin_type::QORSO:
         QOREXTRACT_BIN_RELPATH_ = boot_cfg.bin_relpath(bin_type);
         break;
       case BootConfig::e_bin_type::BUS_GROUP_GEN:
