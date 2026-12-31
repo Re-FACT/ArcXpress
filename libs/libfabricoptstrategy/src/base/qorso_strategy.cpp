@@ -1,5 +1,6 @@
 #include "qorso_strategy.h"
 
+#include <algorithm>
 #include <filesystem>
 #include <regex>
 
@@ -14,11 +15,12 @@ namespace arcxpress {  // Begin namespace arcxpress
 
 QorsoStrategy::QorsoStrategy(const std::string& name, const std::string& root_path,
                              const std::string& tech_name,
-                             const std::array<std::string, 4>& corner_tags) {
+                             const std::array<std::string, 4>& corner_tags,
+                             const std::string& tool_name) {
   name_ = name;
   root_path_ = root_path;
   tech_name_ = tech_name;
-  tool_name_ = "opensta";
+  tool_name_ = tool_name;
   corner_tag_ = corner_tags[0];
   pvt_corner_ = corner_tags[1];
   rc_corner_ = corner_tags[2];
@@ -308,10 +310,10 @@ int QorsoStrategy::add_timing_task_sdc_file(const std::string& strtg_name,
   }
   size_t timing_task_id = sub_tasks_[name2ids_.at(strtg_name)].at(task_name);
   /* Avoid duplicated SDC */
-  auto result = std::find(timing_tasks_[timing_task_id].sdc_files.begin(),
-                          timing_tasks_[timing_task_id].sdc_files.end(), val);
-  if (result == timing_tasks_[timing_task_id].sdc_files.end()) {
-    timing_tasks_[timing_task_id].sdc_files.push_back(val);
+  auto result = std::find(timing_tasks_[timing_task_id].sdc_files[tool_name_].begin(),
+                          timing_tasks_[timing_task_id].sdc_files[tool_name_].end(), val);
+  if (result == timing_tasks_[timing_task_id].sdc_files[tool_name_].end()) {
+    timing_tasks_[timing_task_id].sdc_files[tool_name_].push_back(val);
     return openfpga::CMD_EXEC_SUCCESS;
   }
   VTR_LOG_ERROR("Duplicated SDC file '%s' for timing task '%s' under strategy '%s'!\n", val.c_str(),
@@ -526,9 +528,9 @@ int QorsoStrategy::add_power_task_app_variable(const std::string& strtg_name,
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }
   size_t power_task_id = sub_tasks_[name2ids_.at(strtg_name)].at(task_name);
-  auto result = power_tasks_[power_task_id].appvars.find(var_name);
-  if (result == power_tasks_[power_task_id].appvars.end()) {
-    power_tasks_[power_task_id].appvars[var_name] = var_val;
+  auto result = power_tasks_[power_task_id].appvars[tool_name_].find(var_name);
+  if (result == power_tasks_[power_task_id].appvars[tool_name_].end()) {
+    power_tasks_[power_task_id].appvars[tool_name_][var_name] = var_val;
     return openfpga::CMD_EXEC_SUCCESS;
   }
   VTR_LOG_ERROR(
@@ -545,9 +547,9 @@ int QorsoStrategy::add_power_task_sdc_variable(const std::string& strtg_name,
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }
   size_t power_task_id = sub_tasks_[name2ids_.at(strtg_name)].at(task_name);
-  auto result = power_tasks_[power_task_id].sdc_vars.find(var_name);
-  if (result == power_tasks_[power_task_id].sdc_vars.end()) {
-    power_tasks_[power_task_id].sdc_vars[var_name] = var_val;
+  auto result = power_tasks_[power_task_id].sdc_vars[tool_name_].find(var_name);
+  if (result == power_tasks_[power_task_id].sdc_vars[tool_name_].end()) {
+    power_tasks_[power_task_id].sdc_vars[tool_name_][var_name] = var_val;
     return openfpga::CMD_EXEC_SUCCESS;
   }
   VTR_LOG_ERROR(
@@ -563,10 +565,10 @@ int QorsoStrategy::add_power_task_sdc_file(const std::string& strtg_name,
   }
   size_t power_task_id = sub_tasks_[name2ids_.at(strtg_name)].at(task_name);
   /* Avoid duplicated SDC */
-  auto result = std::find(power_tasks_[power_task_id].sdc_files.begin(),
-                          power_tasks_[power_task_id].sdc_files.end(), val);
-  if (result == power_tasks_[power_task_id].sdc_files.end()) {
-    power_tasks_[power_task_id].sdc_files.push_back(val);
+  auto result = std::find(power_tasks_[power_task_id].sdc_files[tool_name_].begin(),
+                          power_tasks_[power_task_id].sdc_files[tool_name_].end(), val);
+  if (result == power_tasks_[power_task_id].sdc_files[tool_name_].end()) {
+    power_tasks_[power_task_id].sdc_files[tool_name_].push_back(val);
     return openfpga::CMD_EXEC_SUCCESS;
   }
   VTR_LOG_ERROR("Duplicated SDC file '%s' for power task '%s' under strategy '%s'!\n", val.c_str(),
@@ -581,7 +583,7 @@ int QorsoStrategy::set_power_task_report_command(const std::string& strtg_name,
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }
   size_t power_task_id = sub_tasks_[name2ids_.at(strtg_name)].at(task_name);
-  power_tasks_[power_task_id].report_command = val;
+  power_tasks_[power_task_id].report_command[tool_name_] = val;
   return openfpga::CMD_EXEC_SUCCESS;
 }
 
@@ -1053,8 +1055,16 @@ int QorsoStrategy::add_yaml_report_timing_task(
     timing_tasks_[task_id].clock_group;
   task_node[YAML_TIMING_TASK_PATH_][YAML_TIMING_TASK_NWORST_] = timing_tasks_[task_id].nworst;
   task_node[YAML_TIMING_TASK_PATH_][YAML_TIMING_TASK_MAX_PATHS_] = timing_tasks_[task_id].max_paths;
-  for (std::string sdc : timing_tasks_[task_id].sdc_files) {
-    task_node[YAML_TIMING_TASK_SDC_].push_back(replace_reserved_keywords(sdc));
+  if (tool_name_ != "opensta" && tool_name_ != "snps_ptpx") {
+    VTR_LOG_ERROR("Unsupported STA tool '%s'!\\n", tool_name_.c_str());
+    return openfpga::CMD_EXEC_FATAL_ERROR;
+  }
+  const auto& sdc_files = timing_tasks_[task_id].sdc_files;
+  auto sdc_it = sdc_files.find(tool_name_);
+  if (sdc_it != sdc_files.end()) {
+    for (const auto& sdc : sdc_it->second) {
+      task_node[YAML_TIMING_TASK_SDC_].push_back(replace_reserved_keywords(sdc));
+    }
   }
   if (!timing_tasks_[task_id].bitstream_base_sdc_file.empty()) {
     std::string actual_bit_fname = timing_tasks_[task_id].bitstream_base_sdc_file;
@@ -1439,14 +1449,28 @@ int QorsoStrategy::add_yaml_report_power_task(YAML::Node& task_node, const size_
     task_node[YAML_POWER_TASK_DESIGN_].push_back(dsgn_name);
   }
   task_node[YAML_POWER_TASK_METHOD_] = power_tasks_[task_id].method;
-  for (auto appvar_pair : power_tasks_[task_id].appvars) {
-    task_node[YAML_POWER_TASK_APPVARS_][appvar_pair.first] = appvar_pair.second;
+  if (tool_name_ != "opensta" && tool_name_ != "snps_ptpx") {
+    VTR_LOG_ERROR("Unsupported power tool '%s'!\\n", tool_name_.c_str());
+    return openfpga::CMD_EXEC_FATAL_ERROR;
   }
-  for (auto sdc_var_pair : power_tasks_[task_id].sdc_vars) {
-    task_node[YAML_POWER_TASK_VARIABLES_][sdc_var_pair.first] = sdc_var_pair.second;
+  const auto& task = power_tasks_[task_id];
+  auto appvars_it = task.appvars.find(tool_name_);
+  if (appvars_it != task.appvars.end()) {
+    for (const auto& pair : appvars_it->second) {
+      task_node[YAML_POWER_TASK_APPVARS_][pair.first] = pair.second;
+    }
   }
-  for (std::string sdc_file : power_tasks_[task_id].sdc_files) {
-    task_node[YAML_POWER_TASK_SDC_].push_back(replace_reserved_keywords(sdc_file));
+  auto sdc_vars_it = task.sdc_vars.find(tool_name_);
+  if (sdc_vars_it != task.sdc_vars.end()) {
+    for (const auto& pair : sdc_vars_it->second) {
+      task_node[YAML_POWER_TASK_VARIABLES_][pair.first] = pair.second;
+    }
+  }
+  auto sdc_files_it = task.sdc_files.find(tool_name_);
+  if (sdc_files_it != task.sdc_files.end()) {
+    for (const auto& sdc_file : sdc_files_it->second) {
+      task_node[YAML_POWER_TASK_SDC_].push_back(replace_reserved_keywords(sdc_file));
+    }
   }
   YAML::Node rpt_node;
   rpt_node[YAML_POWER_TASK_REPORT_NAME_] = power_tasks_[task_id].name;
@@ -1456,7 +1480,10 @@ int QorsoStrategy::add_yaml_report_power_task(YAML::Node& task_node, const size_
     std::filesystem::path(TASK_KW_CURRENT_DESIGN_) /
     std::filesystem::path(power_tasks_[task_id].name + std::string(".rpt"));
   rpt_node[YAML_POWER_TASK_REPORT_PATH_] = yaml_fpath.string();
-  rpt_node[YAML_POWER_TASK_REPORT_COMMAND_].push_back(power_tasks_[task_id].report_command);
+  auto command_it = task.report_command.find(tool_name_);
+  if (command_it != task.report_command.end()) {
+    rpt_node[YAML_POWER_TASK_REPORT_COMMAND_].push_back(command_it->second);
+  }
   rpt_node[YAML_POWER_TASK_REPORT_REMOVE_TIME_STAMP_] =
     power_tasks_[task_id].report_no_time_stamp ? "true" : "false";
 

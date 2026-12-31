@@ -2,6 +2,7 @@
 
 #include <yaml-cpp/yaml.h>
 
+#include <array>
 #include <filesystem>
 #include <map>
 #include <string>
@@ -50,7 +51,7 @@ class QorsoStrategy {
     std::vector<std::string> from_pins;
     std::vector<std::string> to_pins;
     std::vector<std::string> thru_pins;
-    std::vector<std::string> sdc_files;
+    std::map<std::string, std::vector<std::string>> sdc_files;
     std::string bitstream_base_sdc_file;
     std::string bitstream_value_sdc_file;
     void clear() {
@@ -77,11 +78,11 @@ class QorsoStrategy {
     std::string design_infer_types;
     std::vector<std::string> designs;
     std::string method;
-    std::string report_command;
+    std::map<std::string, std::string> report_command;
     bool report_no_time_stamp = false;
-    std::map<std::string, std::string> appvars;
-    std::vector<std::string> sdc_files;
-    std::map<std::string, std::string> sdc_vars;
+    std::map<std::string, std::map<std::string, std::string>> appvars;
+    std::map<std::string, std::vector<std::string>> sdc_files;
+    std::map<std::string, std::map<std::string, std::string>> sdc_vars;
     void clear() {
       name.clear();
       design_infer_types.clear();
@@ -97,7 +98,8 @@ class QorsoStrategy {
 
  public: /* -- Constructors -- */
   QorsoStrategy(const std::string& name, const std::string& root_path, const std::string& tech_name,
-                const std::array<std::string, 4>& corner_tags);
+                const std::array<std::string, 4>& corner_tags,
+                const std::string& tool_name = "opensta");
 
  public: /* -- Aggregators -- */
   std::vector<std::string> timing_tasks(const std::string& strtg_name) const;
