@@ -119,6 +119,7 @@ set(CMAKE_CXX_EXTENSIONS OFF) #No compiler specific extensions
 
 
 # Build 3rd party first
+
 # Yosys may require the build
 if(DEFINED ENV{MSYSTEM})
     set(CMAKE_C_EXTENSIONS ON)
@@ -142,6 +143,14 @@ set(_saved_shared ${BUILD_SHARED_LIBS})
 set(BUILD_SHARED_LIBS OFF)
 add_subdirectory(thirdparty/OpenSTA EXCLUDE_FROM_ALL)
 set(BUILD_SHARED_LIBS ${_saved_shared})
+
+# fmt 12 no longer provides fmt::format through <fmt/core.h>, which OpenSTA
+# includes. Force-include <fmt/format.h> without patching the submodule.
+if(NOT HAVE_CXX_STD_FORMAT AND NOT MSVC)
+  foreach(_sta_target OpenSTA sta_swig sta)
+    target_compile_options(${_sta_target} PRIVATE "SHELL:-include fmt/format.h")
+  endforeach()
+endif()
 
 add_custom_target(build_opensta ALL)
 add_dependencies(build_opensta sta)
