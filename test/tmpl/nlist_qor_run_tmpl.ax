@@ -5,8 +5,12 @@ load_tapeout --config_file ${PROJECT_CONFIG_HOME}/project_nlist_dev.xml
 show_status --step netlist #--verbosity 1
 # Run Qor extraction
 show_status --step netlist
-extract_netlist_qor
+extract_netlist_qor --corner all
+report_config_power --file config_power_tt.csv
 show_status --step netlist
+# Back-annotation
+report_qor_scale --file rpt_qor_scale.csv
+backannotate --corner all
 # Show a dashboard
 show_dashboard
 
