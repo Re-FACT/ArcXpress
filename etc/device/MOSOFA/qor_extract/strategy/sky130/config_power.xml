@@ -6,8 +6,9 @@
 <qorso_strategies>
   <!-- Each strategy should have a unique name and a specific type: [timing | power ] -->
   <strategy name="total_config_power" type="power"> <!-- Begin of CB MUX timing strategy -->
-    <!-- The variable names to appear in the timing YAML file and how the timing data should be extracted -->
-    <summary data_type="total power"/>
+    <!-- The variable names to power appear in the timing YAML file and how the timing data should be extracted -->
+    <!-- Could be [ total | leakage | switching | internal ] --> 
+    <summary data_type="total"/>
     <!-- A timing variable may result from a number of tasks, each of which is designed to extract a specific group of timing paths --> 
     <task name="config_power_top">
       <!-- Multiple designs can be specified to improve the coverage of timing extraction -->
@@ -15,20 +16,40 @@
         <design>fpga_top</design>
       </designs>
       <method>average</method>
-      <app_variables>
-        <variable name="power_default_toggle_rate">0</variable>
-        <variable name="power_default_static_probability">0</variable>
-        <variable name="power_x_transition_derate_factor">0.5</variable>
-        <variable name="power_match_state_for_logic_x">0</variable>
-      </app_variables>
-      <sdc_variables>
-        <variable name="ptpx_reg_clk_derate">0</variable>
-        <variable name="ptpx_cg_clk_derate">0</variable>
-      </sdc_variables>
-      <sdc>
-        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/power_config/sdc/set_config_mode.tcl</file>
-      </sdc>
-      <report_command remove_time_stamp="true">report_power -nosplit -hierarchy -levels 2 -verbose</report_command>
+      <sta_tools>
+        <tool name="opensta">
+          <app_variables>
+            <variable name="power_default_toggle_rate">0</variable>
+            <variable name="power_default_static_probability">0</variable>
+            <variable name="power_x_transition_derate_factor">0.5</variable>
+            <variable name="power_match_state_for_logic_x">0</variable>
+          </app_variables>
+          <sdc_variables>
+            <variable name="ptpx_reg_clk_derate">0</variable>
+            <variable name="ptpx_cg_clk_derate">0</variable>
+          </sdc_variables>
+          <sdc>
+            <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/power_config/set_config_mode.tcl</file>
+          </sdc>
+          <report_command remove_time_stamp="true">report_hier_power -hierarchy 2 -digits 6</report_command>
+        </tool>
+        <tool name="snps_ptpx">
+          <app_variables>
+            <variable name="power_default_toggle_rate">0</variable>
+            <variable name="power_default_static_probability">0</variable>
+            <variable name="power_x_transition_derate_factor">0.5</variable>
+            <variable name="power_match_state_for_logic_x">0</variable>
+          </app_variables>
+          <sdc_variables>
+            <variable name="ptpx_reg_clk_derate">0</variable>
+            <variable name="ptpx_cg_clk_derate">0</variable>
+          </sdc_variables>
+          <sdc>
+            <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/power_config/set_config_mode.tcl</file>
+          </sdc>
+          <report_command remove_time_stamp="true">report_power -nosplit -hierarchy -levels 2 -verbose</report_command>
+        </tool>
+      </sta_tools>
     </task>
   </strategy> <!-- End of CB MUX timing strategy -->
 </qorso_strategies>

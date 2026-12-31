@@ -131,6 +131,46 @@ Tasks
 Under a strategy, a number of tasks can be defined. Each task may be designed to extract a specific type of timing/power data.
 All the data of the tasks under the same strategy will be concluded in the summary files (CSV and YAML)
 
+In a task, input files to drive various STA tools can be defined through ``sta_tools`` syntax.
+For example, for each tool, the sdc files, variables and report commands can be defined.
+
+.. code-block::
+
+ <sta_tools>
+   <tool name="opensta">
+     <app_variables>
+       <variable name="power_default_toggle_rate">0</variable>
+       <variable name="power_default_static_probability">0</variable>
+       <variable name="power_x_transition_derate_factor">0.5</variable>
+       <variable name="power_match_state_for_logic_x">0</variable>
+     </app_variables>
+     <sdc_variables>
+       <variable name="ptpx_reg_clk_derate">0</variable>
+       <variable name="ptpx_cg_clk_derate">0</variable>
+     </sdc_variables>
+     <sdc>
+       <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/power_config/set_config_mode.tcl</file>
+     </sdc>
+     <report_command remove_time_stamp="true">report_hier_power -hierarchy 2 -digits 6</report_command>
+   </tool>
+   <tool name="snps_ptpx">
+     <app_variables>
+       <variable name="power_default_toggle_rate">0</variable>
+       <variable name="power_default_static_probability">0</variable>
+       <variable name="power_x_transition_derate_factor">0.5</variable>
+       <variable name="power_match_state_for_logic_x">0</variable>
+     </app_variables>
+     <sdc_variables>
+       <variable name="ptpx_reg_clk_derate">0</variable>
+       <variable name="ptpx_cg_clk_derate">0</variable>
+     </sdc_variables>
+     <sdc>
+       <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/power_config/set_config_mode.tcl</file>
+     </sdc>
+     <report_command remove_time_stamp="true">report_power -nosplit -hierarchy -levels 2 -verbose</report_command>
+   </tool>
+ </sta_tools>
+
 .. _file_format_qorso_strategy_file_design:
 
 Designs
