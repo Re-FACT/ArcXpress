@@ -22,3 +22,6 @@
 [submodule "etc/utils/Qref"]
 	path = etc/utils/Qref
 	url = https://github.com/Re-FACT/Qref.git
+[submodule "thirdparty/OpenSTA"]
+	path = thirdparty/OpenSTA
+	url = https://github.com/parallaxsw/OpenSTA.git
