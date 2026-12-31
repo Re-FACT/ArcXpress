@@ -335,7 +335,8 @@ int report_static_power(const ArcxpressContext& arcxpress_ctx, const openfpga::C
   for (auto corner_to_sweep : corners_to_sweep) {
     QorManager qor_mgr(nd_mgr.project_home_dir().string(), to_mgr, pdk_mgr);
     status = setup_qor_manager_post_synth(to_mgr, nd_mgr, pdk_mgr, qor_mgr, qor_type, std::string(),
-                                          corner_to_sweep, std::string("100"), std::string("opensta"),  verbosity == 1);
+                                          corner_to_sweep, std::string("100"),
+                                          std::string("opensta"), verbosity == 1);
     if (status != openfpga::CMD_EXEC_SUCCESS) {
       return openfpga::CMD_EXEC_FATAL_ERROR;
     }
@@ -455,7 +456,8 @@ int report_benchmark_power(const ArcxpressContext& arcxpress_ctx, const openfpga
   }
 
   /* Setup Qor types */
-  TapeoutManager::e_qextract_task_type qor_type = TapeoutManager::e_qextract_task_type::DYNAMIC_POWER;
+  TapeoutManager::e_qextract_task_type qor_type =
+    TapeoutManager::e_qextract_task_type::DYNAMIC_POWER;
 
   /* Auto-pick corner */
   std::string qor_corner = to_mgr.default_corner();
@@ -476,8 +478,9 @@ int report_benchmark_power(const ArcxpressContext& arcxpress_ctx, const openfpga
   std::map<std::string, std::string> spwr_map;
   for (auto corner_to_sweep : corners_to_sweep) {
     QorManager qor_mgr(nd_mgr.project_home_dir().string(), to_mgr, pdk_mgr);
-    status = setup_qor_manager_dynamic_power(to_mgr, nd_mgr, st_id, bm_id, dv_mgr, qor_mgr,
-                                             corner_to_sweep, std::string("opensta"), verbosity == 1);
+    status =
+      setup_qor_manager_dynamic_power(to_mgr, nd_mgr, st_id, bm_id, dv_mgr, qor_mgr,
+                                      corner_to_sweep, std::string("opensta"), verbosity == 1);
     if (status != openfpga::CMD_EXEC_SUCCESS) {
       return openfpga::CMD_EXEC_FATAL_ERROR;
     }
@@ -561,7 +564,8 @@ int report_config_power(const ArcxpressContext& arcxpress_ctx, const openfpga::C
   NetlistDevManager nd_mgr(to_mgr, run, pdk_mgr);
 
   /* Setup Qor types */
-  TapeoutManager::e_qextract_task_type qor_type = TapeoutManager::e_qextract_task_type::CONFIG_POWER;
+  TapeoutManager::e_qextract_task_type qor_type =
+    TapeoutManager::e_qextract_task_type::CONFIG_POWER;
 
   /* Auto-pick corner */
   std::string qor_corner = to_mgr.default_corner();
@@ -580,7 +584,8 @@ int report_config_power(const ArcxpressContext& arcxpress_ctx, const openfpga::C
   for (auto corner_to_sweep : corners_to_sweep) {
     QorManager qor_mgr(nd_mgr.project_home_dir().string(), to_mgr, pdk_mgr);
     status = setup_qor_manager_post_synth(to_mgr, nd_mgr, pdk_mgr, qor_mgr, qor_type, std::string(),
-                                          corner_to_sweep, std::string("100"), std::string("opensta"), verbosity == 1);
+                                          corner_to_sweep, std::string("100"),
+                                          std::string("opensta"), verbosity == 1);
     if (status != openfpga::CMD_EXEC_SUCCESS) {
       return openfpga::CMD_EXEC_FATAL_ERROR;
     }
@@ -785,7 +790,8 @@ int report_qor_scale(const ArcxpressContext& arcxpress_ctx, const openfpga::Comm
   for (auto corner_to_sweep : corners_to_sweep) {
     status = openfpga::CMD_EXEC_FATAL_ERROR;
     status = setup_qor_manager_post_synth(to_mgr, nd_mgr, pdk_mgr, qor_mgr, qor_type, std::string(),
-                                          corner_to_sweep, std::string("100"), std::string("opensta"), verbosity == 1);
+                                          corner_to_sweep, std::string("100"),
+                                          std::string("opensta"), verbosity == 1);
     if (status != openfpga::CMD_EXEC_SUCCESS) {
       return openfpga::CMD_EXEC_FATAL_ERROR;
     }

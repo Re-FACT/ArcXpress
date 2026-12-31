@@ -68,8 +68,10 @@ static int write_xml_flow_settings_qorso(pugi::xml_node& flset_node, const Tapeo
   pugi::xml_node qorso_node = flset_node.append_child(XML_TAPEOUT_FLOWSET_QOREXTRACT_NODE_NAME);
 
   for (auto qtask_id : to_mgr.qextract_tasks()) {
-    pugi::xml_node task_node = qorso_node.append_child(XML_TAPEOUT_FLOWSET_QOREXTRACT_TASK_NODE_NAME);
-    task_node.append_attribute(XML_TAPEOUT_FLOWSET_QOREXTRACT_TASK_ATTRIBUTE_NAME) = qtask_id.c_str();
+    pugi::xml_node task_node =
+      qorso_node.append_child(XML_TAPEOUT_FLOWSET_QOREXTRACT_TASK_NODE_NAME);
+    task_node.append_attribute(XML_TAPEOUT_FLOWSET_QOREXTRACT_TASK_ATTRIBUTE_NAME) =
+      qtask_id.c_str();
     task_node.append_attribute(XML_TAPEOUT_FLOWSET_QOREXTRACT_TASK_ATTRIBUTE_TYPE) =
       to_mgr.qextract_task_type_str(qtask_id).c_str();
 

@@ -426,7 +426,8 @@ int run_benchmark_power_analysis(ArcxpressContext& arcxpress_ctx, const openfpga
   NetlistDevManager nd_mgr(to_mgr, nlist_run, pdk_mgr);
 
   /* Setup Qor types */
-  TapeoutManager::e_qextract_task_type qor_type = TapeoutManager::e_qextract_task_type::DYNAMIC_POWER;
+  TapeoutManager::e_qextract_task_type qor_type =
+    TapeoutManager::e_qextract_task_type::DYNAMIC_POWER;
 
   /* Setup */
   const BenchmarkManager& bm_mgr = arcxpress_ctx.benchmark_manager();
@@ -491,8 +492,8 @@ int run_benchmark_power_analysis(ArcxpressContext& arcxpress_ctx, const openfpga
 
     VTR_LOGV(verbosity == 1, "Run dynamic power analysis for benchmark '%s' under corner '%s'\n",
              benchmark_name.c_str(), corner_to_sweep.c_str());
-    status = qor_mgr.run_benchmark_dynamic_power_analysis(to_mgr.qextract_bin_path(), benchmark_name,
-                                                          dryrun, max_jobs, verbosity == 1);
+    status = qor_mgr.run_benchmark_dynamic_power_analysis(
+      to_mgr.qextract_bin_path(), benchmark_name, dryrun, max_jobs, verbosity == 1);
     if (status != openfpga::CMD_EXEC_SUCCESS) {
       return openfpga::CMD_EXEC_FATAL_ERROR;
     }

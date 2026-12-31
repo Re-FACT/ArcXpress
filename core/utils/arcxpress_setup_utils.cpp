@@ -24,8 +24,7 @@ int setup_qor_manager_post_synth(const TapeoutManager& to_mgr, const NetlistDevM
                                  const PdkManager& pdk_mgr, QorManager& qor_mgr,
                                  const TapeoutManager::e_qextract_task_type& qor_type,
                                  const std::string& req_qtask_name, const std::string& qor_corner,
-                                 const std::string& clk_freq,
-                                 const std::string& sta_tool_name,
+                                 const std::string& clk_freq, const std::string& sta_tool_name,
                                  const bool& verbose) {
   /* Add corner map */
   /* TODO: Support ocv corner from project file */
@@ -54,10 +53,12 @@ int setup_qor_manager_post_synth(const TapeoutManager& to_mgr, const NetlistDevM
     }
     VTR_LOGV(verbose && !req_qtask_name.empty() && add_curr_qtask,
              "User selects to run single task '%s' in this qor extraction\n", qtask_name.c_str());
-    QorsoTaskId qor_task_id = qor_mgr.create_task(qtask_name, to_mgr.qextract_task_type(qtask_name));
+    QorsoTaskId qor_task_id =
+      qor_mgr.create_task(qtask_name, to_mgr.qextract_task_type(qtask_name));
 
     qor_mgr.set_task_config(qor_task_id, to_mgr.qextract_task_config(qtask_name, pdk_mgr.name()));
-    qor_mgr.set_task_tool_config(qor_task_id, to_mgr.qextract_task_tool_config(qtask_name, pdk_mgr.name()));
+    qor_mgr.set_task_tool_config(qor_task_id,
+                                 to_mgr.qextract_task_tool_config(qtask_name, pdk_mgr.name()));
 
     added_num_tasks++;
   }
@@ -123,8 +124,7 @@ int setup_qor_manager_post_synth(const TapeoutManager& to_mgr, const NetlistDevM
 int setup_qor_manager_dynamic_power(const TapeoutManager& to_mgr, const NetlistDevManager& nd_mgr,
                                     const BenchmarkSuiteId& st_id, const BenchmarkId& bm_id,
                                     const DvManager& dv_mgr, QorManager& qor_mgr,
-                                    const std::string& qor_corner,
-                                    const std::string& sta_tool_name,
+                                    const std::string& qor_corner, const std::string& sta_tool_name,
                                     const bool& verbose) {
   /* Add corner map */
   /* TODO: Support ocv corner from project file */
@@ -165,8 +165,7 @@ int setup_qor_manager_sta(const TapeoutManager& to_mgr, const NetlistDevManager&
                           const BenchmarkManager& bm_mgr, const BenchmarkSuiteId& st_id,
                           const BenchmarkId& bm_id, const DvManager& dv_mgr, QorManager& qor_mgr,
                           const std::string& qor_corner, const std::string& clock_period,
-                          const std::string& sta_tool_name,
-                          const bool& verbose) {
+                          const std::string& sta_tool_name, const bool& verbose) {
   /* Add corner map */
   /* TODO: Support ocv corner from project file */
   std::string tag = qor_corner;

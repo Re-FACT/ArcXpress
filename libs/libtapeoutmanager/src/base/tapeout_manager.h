@@ -309,9 +309,9 @@ class TapeoutManager {
   e_qextract_task_type qextract_task_type(const std::string& t_name) const;
   std::string qextract_task_type_str(const std::string& t_name) const;
   std::string qextract_task_config(const std::string& t_name, const std::string& pdk_name,
-                                const bool& keep_reserved_word = false) const;
+                                   const bool& keep_reserved_word = false) const;
   std::string qextract_task_tool_config(const std::string& t_name, const std::string& pdk_name,
-                                const bool& keep_reserved_word = false) const;
+                                        const bool& keep_reserved_word = false) const;
 
   std::string step_latest_run(const e_step_name& step) const;
   e_run_status step_run_status(const e_step_name& step, const std::string& run) const;
@@ -430,7 +430,8 @@ class TapeoutManager {
                    const std::string& ffmt_str);
   bool add_qextract_task(const std::string& name, const std::string& type);
   bool add_qextract_task_config_by_pdk(const std::string& name, const std::string& pdk_name,
-                                    const std::string& config_file, const std::string& tool_cfg_file);
+                                       const std::string& config_file,
+                                       const std::string& tool_cfg_file);
   bool add_netlist_flag(const std::string& pdk_name, const std::string& name,
                         const std::string& val);
 
@@ -602,8 +603,10 @@ class TapeoutManager {
   std::string corner_tag_type2str(const e_corner_tag_type& type, const bool& verbose = false) const;
   std::string corner_tag_type_all2str() const;
 
-  e_qextract_task_type str2qextract_task_type(const std::string& str, const bool& verbose = false) const;
-  std::string qextract_task_type2str(const e_qextract_task_type& type, const bool& verbose = false) const;
+  e_qextract_task_type str2qextract_task_type(const std::string& str,
+                                              const bool& verbose = false) const;
+  std::string qextract_task_type2str(const e_qextract_task_type& type,
+                                     const bool& verbose = false) const;
   std::string qextract_task_type_all2str() const;
 
   e_simulator_type str2simulator_type(const std::string& str, const bool& verbose = false) const;

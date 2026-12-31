@@ -45,22 +45,21 @@ class QorManager {
   /* Generate the path to input/output files for each step */
   std::string file(const e_file_type& f_type, const bool& verbose) const;
   int arch_timing_files(std::vector<std::string>& files) const;
-  int extract_qor(const std::string& qor_bin_path,
-                  const std::string& sta_bin_path,
-                  const bool& dryrun, const size_t& max_jobs,
-                  const bool& verbose) const;
+  int extract_qor(const std::string& qor_bin_path, const std::string& sta_bin_path,
+                  const bool& dryrun, const size_t& max_jobs, const bool& verbose) const;
   int extract_and_report_static_power(std::string& spwr_str, const bool& verbose) const;
   int extract_and_report_benchmark_power(std::string& spwr_str, const std::string& bm_name,
                                          const bool& verbose) const;
   int extract_and_report_config_power(std::string& spwr_str, const bool& verbose) const;
   std::string qor_scale_report_file(std::string report_file) const;
   int print_qextract_task_scale_factors(TablePrinter& tp, const std::string& corner,
-                                     const int& precision, const bool& verbose) const;
+                                        const int& precision, const bool& verbose) const;
 
  public: /* -- Mutators -- */
   void set_source_netlist_type(const std::string& val);
   void set_source_netlist_dir(const std::string& val);
-  QorsoTaskId create_task(const std::string& name, const TapeoutManager::e_qextract_task_type& type);
+  QorsoTaskId create_task(const std::string& name,
+                          const TapeoutManager::e_qextract_task_type& type);
   bool set_task_config(const QorsoTaskId& qtask_id, const std::string& val);
   bool set_task_tool_config(const QorsoTaskId& qtask_id, const std::string& val);
   void set_corner(const std::string& tag, const std::string& pvt_tag, const std::string& spef_tag,
@@ -107,10 +106,11 @@ class QorManager {
    */
   int copy_file_with_mkdir(const std::string& src_file, const std::string& des_file,
                            const bool& symlink, const bool& verbose) const;
-  int setup_qextract_task(const size_t& task_id, const std::string& sta_bin_path, const bool& verbose) const;
+  int setup_qextract_task(const size_t& task_id, const std::string& sta_bin_path,
+                          const bool& verbose) const;
 
   int run_qextract_task(const std::string& qextract_bin_path, const size_t& max_jobs,
-                     const size_t& task_id, const bool& dryrun, const bool& verbose) const;
+                        const size_t& task_id, const bool& dryrun, const bool& verbose) const;
 
   std::string qextract_tool_config_file(const size_t& task_id) const;
   std::string qextract_log_file(const size_t& task_id) const;
@@ -120,12 +120,12 @@ class QorManager {
   std::string qextract_gclk_custom_sdc_bitstream_base_file(const size_t& task_id) const;
   std::string qextract_gclk_custom_sdc_bitstream_value_template_path(const size_t& task_id) const;
   std::string qextract_gclk_custom_sdc_bitstream_value_file(const size_t& task_id,
-                                                         const size_t& clk_idx) const;
+                                                            const size_t& clk_idx) const;
   std::string qextract_gclk_bitstream_value_template_fname() const;
   std::string qextract_gclk_bitstream_value_fname(const size_t& clk_idx) const;
   std::string qextract_grst_custom_sdc_bitstream_value_template_path(const size_t& task_id) const;
   std::string qextract_grst_custom_sdc_bitstream_value_file(const size_t& task_id,
-                                                         const size_t& rst_idx) const;
+                                                            const size_t& rst_idx) const;
   std::string qextract_grst_bitstream_value_template_fname() const;
   std::string qextract_grst_bitstream_value_fname(const size_t& clk_idx) const;
   std::string qextract_config_file_benchmark_dynamic_power(const std::string& bm_name) const;
@@ -138,7 +138,7 @@ class QorManager {
   std::string qextract_sdc_dir_benchmark_sta(const std::string& bm_name) const;
 
   int parse_qextract_result(const std::string& qextract_bin_path, const size_t& max_jobs,
-                         const size_t& task_id, const bool& verbose) const;
+                            const size_t& task_id, const bool& verbose) const;
   std::string qextract_task_root(const size_t& task_id) const;
   std::string qextract_task_root_dynamic_power(const std::string& bm_name) const;
   std::string qextract_task_root_sta(const std::string& bm_name) const;
@@ -146,16 +146,17 @@ class QorManager {
   int setup_benchmark_dynamic_power(const std::string& benchmark_name,
                                     const bool& force_sanity_check, const bool& verbose) const;
   int run_qextract_task_dynamic_power(const std::string& benchmark_name,
-                                   const std::string& qextract_bin_path, const size_t& max_jobs,
-                                   const bool& dryrun, const bool& verbose) const;
-  int parse_qextract_dynamic_power_result(const std::string& qextract_bin_path, const size_t& max_jobs,
-                                       const std::string& bm_name, const bool& verbose) const;
+                                      const std::string& qextract_bin_path, const size_t& max_jobs,
+                                      const bool& dryrun, const bool& verbose) const;
+  int parse_qextract_dynamic_power_result(const std::string& qextract_bin_path,
+                                          const size_t& max_jobs, const std::string& bm_name,
+                                          const bool& verbose) const;
   int setup_benchmark_sta(const std::string& benchmark_name, const bool& force_sanity_check,
                           const bool& verbose) const;
   int run_qextract_task_sta(const std::string& benchmark_name, const std::string& qextract_bin_path,
-                         const size_t& max_jobs, const bool& dryrun, const bool& verbose) const;
+                            const size_t& max_jobs, const bool& dryrun, const bool& verbose) const;
   int parse_qextract_sta_result(const std::string& qextract_bin_path, const size_t& max_jobs,
-                             const std::string& bm_name, const bool& verbose) const;
+                                const std::string& bm_name, const bool& verbose) const;
   int generate_gclk_timing_custom_sdc_file(const std::string& cust_sdc_fpath,
                                            const bool& verbose) const;
 

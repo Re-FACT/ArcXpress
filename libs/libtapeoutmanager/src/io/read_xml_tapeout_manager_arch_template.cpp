@@ -96,8 +96,8 @@ static int read_xml_flow_settings_floorplan(pugi::xml_node& xml_flrpln,
 }
 
 static int read_xml_flow_settings_qextract(pugi::xml_node& xml_qextract,
-                                        const pugiutil::loc_data& loc_data,
-                                        TapeoutManager& to_mgr) {
+                                           const pugiutil::loc_data& loc_data,
+                                           TapeoutManager& to_mgr) {
   int num_err = 0;
 
   for (pugi::xml_node xml_qtask : xml_qextract.children()) {
@@ -107,9 +107,11 @@ static int read_xml_flow_settings_qextract(pugi::xml_node& xml_qextract,
     }
     /* Parse data */
     std::string qtask_name =
-      get_attribute(xml_qtask, XML_TAPEOUT_FLOWSET_QOREXTRACT_TASK_ATTRIBUTE_NAME, loc_data).as_string();
+      get_attribute(xml_qtask, XML_TAPEOUT_FLOWSET_QOREXTRACT_TASK_ATTRIBUTE_NAME, loc_data)
+        .as_string();
     std::string qtask_type =
-      get_attribute(xml_qtask, XML_TAPEOUT_FLOWSET_QOREXTRACT_TASK_ATTRIBUTE_TYPE, loc_data).as_string();
+      get_attribute(xml_qtask, XML_TAPEOUT_FLOWSET_QOREXTRACT_TASK_ATTRIBUTE_TYPE, loc_data)
+        .as_string();
 
     bool status = to_mgr.add_qextract_task(qtask_name, qtask_type);
     if (!status) {
@@ -121,18 +123,21 @@ static int read_xml_flow_settings_qextract(pugi::xml_node& xml_qextract,
     for (pugi::xml_node xml_qtask_pdk : xml_qtask.children()) {
       /* Error out if the XML child has an invalid name! */
       if (xml_qtask_pdk.name() != std::string(XML_TAPEOUT_FLOWSET_QOREXTRACT_TASK_PDK_NODE_NAME)) {
-        bad_tag(xml_qtask_pdk, loc_data, xml_qtask, {XML_TAPEOUT_FLOWSET_QOREXTRACT_TASK_PDK_NODE_NAME});
+        bad_tag(xml_qtask_pdk, loc_data, xml_qtask,
+                {XML_TAPEOUT_FLOWSET_QOREXTRACT_TASK_PDK_NODE_NAME});
       }
       std::string qtask_pdk_name =
-        get_attribute(xml_qtask_pdk, XML_TAPEOUT_FLOWSET_QOREXTRACT_TASK_PDK_ATTRIBUTE_NAME, loc_data)
+        get_attribute(xml_qtask_pdk, XML_TAPEOUT_FLOWSET_QOREXTRACT_TASK_PDK_ATTRIBUTE_NAME,
+                      loc_data)
           .as_string();
-      pugi::xml_node xml_config =
-        get_single_child(xml_qtask_pdk, XML_TAPEOUT_FLOWSET_QOREXTRACT_TASK_CONFIG_NODE_NAME, loc_data);
+      pugi::xml_node xml_config = get_single_child(
+        xml_qtask_pdk, XML_TAPEOUT_FLOWSET_QOREXTRACT_TASK_CONFIG_NODE_NAME, loc_data);
       std::string config_str = std::string(xml_config.child_value());
-      pugi::xml_node xml_tool_config =
-        get_single_child(xml_qtask_pdk, XML_TAPEOUT_FLOWSET_QOREXTRACT_TASK_TOOL_CONFIG_NODE_NAME, loc_data);
+      pugi::xml_node xml_tool_config = get_single_child(
+        xml_qtask_pdk, XML_TAPEOUT_FLOWSET_QOREXTRACT_TASK_TOOL_CONFIG_NODE_NAME, loc_data);
       std::string tool_config_str = std::string(xml_tool_config.child_value());
-      status = to_mgr.add_qextract_task_config_by_pdk(qtask_name, qtask_pdk_name, config_str, tool_config_str);
+      status = to_mgr.add_qextract_task_config_by_pdk(qtask_name, qtask_pdk_name, config_str,
+                                                      tool_config_str);
       if (!status) {
         return openfpga::CMD_EXEC_FATAL_ERROR;
       }
@@ -170,7 +175,8 @@ static int read_xml_flow_settings(pugi::xml_node& xml_root, const pugiutil::loc_
     get_single_child(xml_root, XML_TAPEOUT_FLOWSET_QOREXTRACT_NODE_NAME, loc_data);
   status = read_xml_flow_settings_qextract(xml_qextract, loc_data, to_mgr);
   if (status == openfpga::CMD_EXEC_FATAL_ERROR) {
-    VTR_LOG_ERROR("Parsing node '%s' failed with errors\n", XML_TAPEOUT_FLOWSET_QOREXTRACT_NODE_NAME);
+    VTR_LOG_ERROR("Parsing node '%s' failed with errors\n",
+                  XML_TAPEOUT_FLOWSET_QOREXTRACT_NODE_NAME);
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }
 

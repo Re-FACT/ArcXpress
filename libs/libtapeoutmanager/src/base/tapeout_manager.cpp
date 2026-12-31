@@ -86,7 +86,7 @@ TapeoutManager::TapeoutManager() {
   IP_FILE_FORMAT_STRING_ = {"auto", "verilog", "system_verilog"};
   CORNER_TAG_TYPE_STRING_ = {"sclib", "spef", "arch_timing"};
   QOREXTRACT_TASK_TYPE_STRING_ = {"leakage", "config_power", "timing",     "dynamic_power",
-                             "sta",     "timing_gclk",  "timing_grst"};
+                                  "sta",     "timing_gclk",  "timing_grst"};
   /* TODO: Must be consistency with the cocotb utils, once the benchmark simulation is merged to
    * cocotb utils natively */
   SIMULATOR_TYPE_STRING_ = {"vcs", "icarus", "modelsim", "questa"};
@@ -99,8 +99,7 @@ TapeoutManager::TapeoutManager() {
   SYNTH_BIN_RELPATH_ = KW_ROOT_ + "/etc/utils/qsyn/scripts/run_qsyn_task.py";
   QORSTA_BIN_RELPATH_ = KW_ROOT_ + "/build/libs/OpenSTA/bin/sta";
   FRONTEND_BIN_RELPATH_ = KW_ROOT_ + "/build/libs/arcxpress_frontend/yosys/bin/yosys";
-  FRONTEND_CELL_LIB_RELPATH_ =
-    KW_ROOT_ + "/build/libs/arcxpress_frontend/yosys/share/yosys/Yosuf";
+  FRONTEND_CELL_LIB_RELPATH_ = KW_ROOT_ + "/build/libs/arcxpress_frontend/yosys/share/yosys/Yosuf";
   QOREXTRACT_BIN_RELPATH_ = KW_ROOT_ + "/etc/utils/Qref/scripts/run_qref_task.py";
   BGG_BIN_RELPATH_ = KW_ROOT_ + "/etc/utils/bus_group_gen/bus_group_gen.py";
   COCOTB_UTIL_BIN_RELPATH_ = KW_ROOT_ + "/etc/utils/Qver/scripts/run_cocotb_task.py";
@@ -496,7 +495,8 @@ std::vector<std::string> TapeoutManager::qextract_task_pdk_names(const std::stri
   return ret;
 }
 
-TapeoutManager::e_qextract_task_type TapeoutManager::qextract_task_type(const std::string& t_name) const {
+TapeoutManager::e_qextract_task_type TapeoutManager::qextract_task_type(
+  const std::string& t_name) const {
   check_valid();
   VTR_ASSERT(valid_qextract_task(t_name));
   return qextract_task_types_[qextract_task_name2ids_.at(t_name)];
@@ -507,8 +507,8 @@ std::string TapeoutManager::qextract_task_type_str(const std::string& t_name) co
 }
 
 std::string TapeoutManager::qextract_task_config(const std::string& t_name,
-                                              const std::string& pdk_name,
-                                              const bool& keep_reserved_word) const {
+                                                 const std::string& pdk_name,
+                                                 const bool& keep_reserved_word) const {
   check_valid();
   VTR_ASSERT(valid_qextract_task(t_name));
   auto pdk_result = qextract_task_config_[qextract_task_name2ids_.at(t_name)].find(pdk_name);
@@ -524,8 +524,8 @@ std::string TapeoutManager::qextract_task_config(const std::string& t_name,
 }
 
 std::string TapeoutManager::qextract_task_tool_config(const std::string& t_name,
-                                              const std::string& pdk_name,
-                                              const bool& keep_reserved_word) const {
+                                                      const std::string& pdk_name,
+                                                      const bool& keep_reserved_word) const {
   check_valid();
   VTR_ASSERT(valid_qextract_task(t_name));
   auto pdk_result = qextract_task_tool_config_[qextract_task_name2ids_.at(t_name)].find(pdk_name);
@@ -942,9 +942,9 @@ bool TapeoutManager::add_qextract_task(const std::string& name, const std::strin
 }
 
 bool TapeoutManager::add_qextract_task_config_by_pdk(const std::string& name,
-                                                  const std::string& pdk_name,
-                                                  const std::string& config_file,
-                                                  const std::string& tool_cfg_file) {
+                                                     const std::string& pdk_name,
+                                                     const std::string& config_file,
+                                                     const std::string& tool_cfg_file) {
   auto result = qextract_task_name2ids_.find(name);
   if (result == qextract_task_name2ids_.end()) {
     VTR_LOG_ERROR("Unable to add config file to an undefine Qextract task '%s'\n", name.c_str());
@@ -2382,8 +2382,8 @@ void TapeoutManager::set_default_builtin_corner(const std::string& pdk_name,
   }
 }
 
-TapeoutManager::e_qextract_task_type TapeoutManager::str2qextract_task_type(const std::string& str,
-                                                                      const bool& verbose) const {
+TapeoutManager::e_qextract_task_type TapeoutManager::str2qextract_task_type(
+  const std::string& str, const bool& verbose) const {
   for (int itype = size_t(TapeoutManager::e_qextract_task_type::LEAKAGE);
        itype != size_t(TapeoutManager::e_qextract_task_type::NUM_TYPES); ++itype) {
     if (str == std::string(QOREXTRACT_TASK_TYPE_STRING_[itype])) {
@@ -2396,7 +2396,7 @@ TapeoutManager::e_qextract_task_type TapeoutManager::str2qextract_task_type(cons
 }
 
 std::string TapeoutManager::qextract_task_type2str(const TapeoutManager::e_qextract_task_type& type,
-                                                const bool& verbose) const {
+                                                   const bool& verbose) const {
   if (!valid_qextract_task_type(type)) {
     VTR_LOGV_ERROR(verbose, "Invalid type of Qextract task! Expect %s\n",
                    qextract_task_type_all2str().c_str());
@@ -2424,7 +2424,8 @@ bool TapeoutManager::valid_qextract_task_type(
 void TapeoutManager::check_valid_qextract_task_type(
   const TapeoutManager::e_qextract_task_type& type) const {
   if (!valid_qextract_task_type(type)) {
-    VTR_LOG_ERROR("Invalid type of Qextract task. Expect %s!", qextract_task_type_all2str().c_str());
+    VTR_LOG_ERROR("Invalid type of Qextract task. Expect %s!",
+                  qextract_task_type_all2str().c_str());
     exit(openfpga::CMD_EXEC_FATAL_ERROR);
   }
 }

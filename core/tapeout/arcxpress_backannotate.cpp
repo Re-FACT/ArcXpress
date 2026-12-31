@@ -119,7 +119,8 @@ int backannotate(ArcxpressContext& arcxpress_ctx, const openfpga::Command& cmd,
   for (auto corner_to_sweep : corners_to_sweep) {
     QorManager qor_mgr(nd_mgr.project_home_dir().string(), to_mgr, pdk_mgr);
     status = setup_qor_manager_post_synth(to_mgr, nd_mgr, pdk_mgr, qor_mgr, qor_type, std::string(),
-                                          corner_to_sweep, std::string("100"), std::string("opensta"), verbosity == 1);
+                                          corner_to_sweep, std::string("100"),
+                                          std::string("opensta"), verbosity == 1);
     if (status != openfpga::CMD_EXEC_SUCCESS) {
       return openfpga::CMD_EXEC_FATAL_ERROR;
     }
