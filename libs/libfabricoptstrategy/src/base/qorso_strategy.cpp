@@ -13,6 +13,15 @@
 
 namespace arcxpress {  // Begin namespace arcxpress
 
+bool QorsoStrategy::check_valid_tool_name(const std::string& tool_name) {
+  if (tool_name == "opensta" || tool_name == "snps_ptpx") {
+    return true;
+  }
+  VTR_LOG_ERROR("Unsupported STA tool '%s'. Supported tools: opensta, snps_ptpx!\n",
+                tool_name.c_str());
+  return false;
+}
+
 QorsoStrategy::QorsoStrategy(const std::string& name, const std::string& root_path,
                              const std::string& tech_name,
                              const std::array<std::string, 4>& corner_tags,
@@ -159,7 +168,7 @@ void QorsoStrategy::check_valid_strategies() const {
 }
 
 void QorsoStrategy::check_valid_general_settings() const {
-  if (!is_valid_gsettings_) {
+  if (!check_valid_tool_name(tool_name_) || !is_valid_gsettings_) {
     VTR_LOG_ERROR("Qorso strategy general settings are invalid!");
     exit(openfpga::CMD_EXEC_FATAL_ERROR);
   }
@@ -306,6 +315,9 @@ int QorsoStrategy::set_timing_task_design_auto_infer_from_tile_type(const std::s
 int QorsoStrategy::add_timing_task_sdc_file(const std::string& strtg_name,
                                             const std::string& task_name, const std::string& val,
                                         const std::string& tool_name) {
+  if (!check_valid_tool_name(tool_name)) {
+    return openfpga::CMD_EXEC_FATAL_ERROR;
+  }
   if (!valid_timing_task(strtg_name, task_name)) {
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }
@@ -526,6 +538,9 @@ int QorsoStrategy::add_power_task_app_variable(const std::string& strtg_name,
                                                const std::string& var_name,
                                                const std::string& var_val,
                                         const std::string& tool_name) {
+  if (!check_valid_tool_name(tool_name)) {
+    return openfpga::CMD_EXEC_FATAL_ERROR;
+  }
   if (!valid_power_task(strtg_name, task_name)) {
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }
@@ -546,6 +561,9 @@ int QorsoStrategy::add_power_task_sdc_variable(const std::string& strtg_name,
                                                const std::string& var_name,
                                                const std::string& var_val,
                                         const std::string& tool_name) {
+  if (!check_valid_tool_name(tool_name)) {
+    return openfpga::CMD_EXEC_FATAL_ERROR;
+  }
   if (!valid_power_task(strtg_name, task_name)) {
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }
@@ -564,6 +582,9 @@ int QorsoStrategy::add_power_task_sdc_variable(const std::string& strtg_name,
 int QorsoStrategy::add_power_task_sdc_file(const std::string& strtg_name,
                                            const std::string& task_name, const std::string& val,
                                         const std::string& tool_name) {
+  if (!check_valid_tool_name(tool_name)) {
+    return openfpga::CMD_EXEC_FATAL_ERROR;
+  }
   if (!valid_power_task(strtg_name, task_name)) {
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }
@@ -583,6 +604,9 @@ int QorsoStrategy::add_power_task_sdc_file(const std::string& strtg_name,
 int QorsoStrategy::set_power_task_report_command(const std::string& strtg_name,
                                                  const std::string& task_name,
                                                  const std::string& val, const std::string& tool_name) {
+  if (!check_valid_tool_name(tool_name)) {
+    return openfpga::CMD_EXEC_FATAL_ERROR;
+  }
   if (!valid_power_task(strtg_name, task_name)) {
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }
@@ -635,7 +659,11 @@ int QorsoStrategy::add_strategy_constant_variable(const std::string& var_name, c
   return openfpga::CMD_EXEC_SUCCESS;
 }
 
-void QorsoStrategy::set_tool_name(const std::string& val) { tool_name_ = val; }
+void QorsoStrategy::set_tool_name(const std::string& val) {
+  if (check_valid_tool_name(val)) {
+    tool_name_ = val;
+  }
+}
 void QorsoStrategy::set_netlist_input(const std::string& val) { netlist_input_ = val; }
 void QorsoStrategy::set_task_report_dirpath(const std::string& val) { task_rpt_dirpath_ = val; }
 void QorsoStrategy::set_summary_report_dirpath(const std::string& val) {
@@ -1059,8 +1087,7 @@ int QorsoStrategy::add_yaml_report_timing_task(
     timing_tasks_[task_id].clock_group;
   task_node[YAML_TIMING_TASK_PATH_][YAML_TIMING_TASK_NWORST_] = timing_tasks_[task_id].nworst;
   task_node[YAML_TIMING_TASK_PATH_][YAML_TIMING_TASK_MAX_PATHS_] = timing_tasks_[task_id].max_paths;
-  if (tool_name_ != "opensta" && tool_name_ != "snps_ptpx") {
-    VTR_LOG_ERROR("Unsupported STA tool '%s'!\\n", tool_name_.c_str());
+  if (!check_valid_tool_name(tool_name_)) {
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }
   const auto& sdc_files = timing_tasks_[task_id].sdc_files;
@@ -1323,6 +1350,9 @@ int QorsoStrategy::write_yaml_qorso_timing_task(const std::string& fname,
 int QorsoStrategy::add_yaml_report_dynamic_power_task(YAML::Node& task_node,
                                                       const std::string& bm_name) const {
   int num_err = 0;
+  if (!check_valid_tool_name(tool_name_)) {
+    return openfpga::CMD_EXEC_FATAL_ERROR;
+  }
 
   task_node[YAML_POWER_TASK_NAME_] = bm_name + "_dynamic";
   task_node[YAML_POWER_TASK_METHOD_] = "time_based";
@@ -1351,8 +1381,13 @@ int QorsoStrategy::add_yaml_report_dynamic_power_task(YAML::Node& task_node,
                                        std::filesystem::path(TASK_KW_CURRENT_BENCHMARK_) /
                                        std::filesystem::path("dynamic_power_by_hierarchy.rpt");
     rpt_node[YAML_POWER_TASK_REPORT_PATH_] = yaml_fpath.string();
-    rpt_node[YAML_POWER_TASK_REPORT_COMMAND_].push_back(
-      "report_power -hierarchy -levels 2 -nosplit -verbose");
+    if (tool_name_ == "snps_ptpx") {
+      rpt_node[YAML_POWER_TASK_REPORT_COMMAND_].push_back(
+        "report_power -hierarchy -levels 2 -nosplit -verbose");
+    } else {
+      rpt_node[YAML_POWER_TASK_REPORT_COMMAND_].push_back(
+        "report_hier_power -hierarchy 2 -digits 6");
+    }
     rpt_node[YAML_POWER_TASK_REPORT_REMOVE_TIME_STAMP_] = "true";
 
     task_node[YAML_POWER_TASK_REPORTS_].push_back(rpt_node);
@@ -1369,7 +1404,8 @@ int QorsoStrategy::add_yaml_report_dynamic_power_task(YAML::Node& task_node,
       std::filesystem::path("report_switching_activity.average.rpt");
     rpt_node[YAML_POWER_TASK_REPORT_PATH_] = yaml_fpath.string();
     rpt_node[YAML_POWER_TASK_REPORT_COMMAND_].push_back(
-      "report_switching_activity -average_activity");
+      tool_name_ == "snps_ptpx" ? "report_switching_activity -average_activity"
+                                : "report_activity_annotation");
     rpt_node[YAML_POWER_TASK_REPORT_REMOVE_TIME_STAMP_] = "true";
 
     task_node[YAML_POWER_TASK_REPORTS_].push_back(rpt_node);
@@ -1385,7 +1421,9 @@ int QorsoStrategy::add_yaml_report_dynamic_power_task(YAML::Node& task_node,
       std::filesystem::path(TASK_KW_CURRENT_BENCHMARK_) /
       std::filesystem::path("report_switching_activity.coverage.rpt");
     rpt_node[YAML_POWER_TASK_REPORT_PATH_] = yaml_fpath.string();
-    rpt_node[YAML_POWER_TASK_REPORT_COMMAND_].push_back("report_switching_activity -coverage");
+    rpt_node[YAML_POWER_TASK_REPORT_COMMAND_].push_back(
+      tool_name_ == "snps_ptpx" ? "report_switching_activity -coverage"
+                                : "report_activity_annotation");
     rpt_node[YAML_POWER_TASK_REPORT_REMOVE_TIME_STAMP_] = "true";
 
     task_node[YAML_POWER_TASK_REPORTS_].push_back(rpt_node);
@@ -1402,7 +1440,8 @@ int QorsoStrategy::add_yaml_report_dynamic_power_task(YAML::Node& task_node,
       std::filesystem::path("report_switching_activity.list_not_annotated.rpt");
     rpt_node[YAML_POWER_TASK_REPORT_PATH_] = yaml_fpath.string();
     rpt_node[YAML_POWER_TASK_REPORT_COMMAND_].push_back(
-      "report_switching_activity -list_not_annotated");
+      tool_name_ == "snps_ptpx" ? "report_switching_activity -list_not_annotated"
+                                : "report_activity_annotation -report_unannotated");
     rpt_node[YAML_POWER_TASK_REPORT_REMOVE_TIME_STAMP_] = "true";
 
     task_node[YAML_POWER_TASK_REPORTS_].push_back(rpt_node);
@@ -1413,6 +1452,9 @@ int QorsoStrategy::add_yaml_report_dynamic_power_task(YAML::Node& task_node,
 int QorsoStrategy::add_yaml_report_sta_task(YAML::Node& task_node,
                                             const std::string& bm_name) const {
   int num_err = 0;
+  if (!check_valid_tool_name(tool_name_)) {
+    return openfpga::CMD_EXEC_FATAL_ERROR;
+  }
 
   task_node[YAML_TIMING_TASK_NAME_] = bm_name + "_sta";
   task_node[YAML_TIMING_TASK_BENCHMARK_DESIGN_].push_back("fpga_top");
@@ -1453,8 +1495,7 @@ int QorsoStrategy::add_yaml_report_power_task(YAML::Node& task_node, const size_
     task_node[YAML_POWER_TASK_DESIGN_].push_back(dsgn_name);
   }
   task_node[YAML_POWER_TASK_METHOD_] = power_tasks_[task_id].method;
-  if (tool_name_ != "opensta" && tool_name_ != "snps_ptpx") {
-    VTR_LOG_ERROR("Unsupported power tool '%s'!\\n", tool_name_.c_str());
+  if (!check_valid_tool_name(tool_name_)) {
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }
   const auto& task = power_tasks_[task_id];

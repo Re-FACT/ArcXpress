@@ -144,6 +144,9 @@ static int read_xml_power_strategy_task(pugi::xml_node& xml_node,
     }
     std::string tool_name =
       get_attribute(xml_tool, XML_QORSOSTRATEGY_STRATEGY_TASK_TOOL_ATTR_NAME, loc_data).as_string();
+    if (!QorsoStrategy::check_valid_tool_name(tool_name)) {
+      return openfpga::CMD_EXEC_FATAL_ERROR;
+    }
     status = read_xml_power_tool_settings(xml_tool, loc_data, qs_strtg, s_name, t_name, tool_name);
     if (status != openfpga::CMD_EXEC_SUCCESS) {
       return openfpga::CMD_EXEC_FATAL_ERROR;
@@ -351,6 +354,9 @@ static int read_xml_timing_strategy_task(pugi::xml_node& xml_node,
     }
     std::string tool_name =
       get_attribute(xml_tool, XML_QORSOSTRATEGY_STRATEGY_TASK_TOOL_ATTR_NAME, loc_data).as_string();
+    if (!QorsoStrategy::check_valid_tool_name(tool_name)) {
+      return openfpga::CMD_EXEC_FATAL_ERROR;
+    }
     status = read_xml_timing_tool_settings(xml_tool, loc_data, qs_strtg, s_name, t_name, tool_name);
     if (status != openfpga::CMD_EXEC_SUCCESS) {
       return openfpga::CMD_EXEC_FATAL_ERROR;

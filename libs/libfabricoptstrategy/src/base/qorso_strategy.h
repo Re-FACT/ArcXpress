@@ -116,6 +116,9 @@ class QorsoStrategy {
   std::string report_power_summary_csv_file(const std::string& strtg) const;
   std::vector<std::string> strategies() const;
 
+ public: /* -- Tool validation -- */
+  static bool check_valid_tool_name(const std::string& tool_name);
+
  public: /* -- Mutators -- */
   void set_tool_name(const std::string& val);
   void set_netlist_input(const std::string& val);
