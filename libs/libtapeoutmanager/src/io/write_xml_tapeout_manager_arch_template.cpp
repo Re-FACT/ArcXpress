@@ -65,25 +65,25 @@ static int write_xml_flow_settings_floorplan(pugi::xml_node& flset_node,
 static int write_xml_flow_settings_qorso(pugi::xml_node& flset_node, const TapeoutManager& to_mgr,
                                          const bool& keep_reserved_word) {
   int err_code = 0;
-  pugi::xml_node qorso_node = flset_node.append_child(XML_TAPEOUT_FLOWSET_QORSO_NODE_NAME);
+  pugi::xml_node qorso_node = flset_node.append_child(XML_TAPEOUT_FLOWSET_QOREXTRACT_NODE_NAME);
 
-  for (auto qtask_id : to_mgr.qorso_tasks()) {
-    pugi::xml_node task_node = qorso_node.append_child(XML_TAPEOUT_FLOWSET_QORSO_TASK_NODE_NAME);
-    task_node.append_attribute(XML_TAPEOUT_FLOWSET_QORSO_TASK_ATTRIBUTE_NAME) = qtask_id.c_str();
-    task_node.append_attribute(XML_TAPEOUT_FLOWSET_QORSO_TASK_ATTRIBUTE_TYPE) =
-      to_mgr.qorso_task_type_str(qtask_id).c_str();
+  for (auto qtask_id : to_mgr.qextract_tasks()) {
+    pugi::xml_node task_node = qorso_node.append_child(XML_TAPEOUT_FLOWSET_QOREXTRACT_TASK_NODE_NAME);
+    task_node.append_attribute(XML_TAPEOUT_FLOWSET_QOREXTRACT_TASK_ATTRIBUTE_NAME) = qtask_id.c_str();
+    task_node.append_attribute(XML_TAPEOUT_FLOWSET_QOREXTRACT_TASK_ATTRIBUTE_TYPE) =
+      to_mgr.qextract_task_type_str(qtask_id).c_str();
 
     /* Add per pdk nodes */
-    for (std::string qtask_pdk : to_mgr.qorso_task_pdk_names(qtask_id)) {
+    for (std::string qtask_pdk : to_mgr.qextract_task_pdk_names(qtask_id)) {
       pugi::xml_node pdk_node =
-        task_node.append_child(XML_TAPEOUT_FLOWSET_QORSO_TASK_PDK_NODE_NAME);
-      pdk_node.append_attribute(XML_TAPEOUT_FLOWSET_QORSO_TASK_PDK_ATTRIBUTE_NAME) =
+        task_node.append_child(XML_TAPEOUT_FLOWSET_QOREXTRACT_TASK_PDK_NODE_NAME);
+      pdk_node.append_attribute(XML_TAPEOUT_FLOWSET_QOREXTRACT_TASK_PDK_ATTRIBUTE_NAME) =
         qtask_pdk.c_str();
 
       pugi::xml_node config_node =
-        pdk_node.append_child(XML_TAPEOUT_FLOWSET_QORSO_TASK_CONFIG_NODE_NAME);
+        pdk_node.append_child(XML_TAPEOUT_FLOWSET_QOREXTRACT_TASK_CONFIG_NODE_NAME);
       config_node.text().set(
-        to_mgr.qorso_task_config(qtask_id, qtask_pdk, keep_reserved_word).c_str());
+        to_mgr.qextract_task_config(qtask_id, qtask_pdk, keep_reserved_word).c_str());
     }
   }
 

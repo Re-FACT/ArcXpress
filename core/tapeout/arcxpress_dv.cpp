@@ -378,6 +378,7 @@ int run_preconfig_dv(ArcxpressContext& arcxpress_ctx, const openfpga::Command& c
 int run_benchmark_power_analysis(ArcxpressContext& arcxpress_ctx, const openfpga::Command& cmd,
                                  const openfpga::CommandContext& cmd_ctx) {
   openfpga::CommandOptionId opt_run = cmd.option("run");
+  openfpga::CommandOptionId opt_tool = cmd.option("tool");
   openfpga::CommandOptionId opt_corner = cmd.option("corner");
   openfpga::CommandOptionId opt_verbosity = cmd.option("verbosity");
   openfpga::CommandOptionId opt_dryrun = cmd.option("dryrun");
@@ -425,7 +426,7 @@ int run_benchmark_power_analysis(ArcxpressContext& arcxpress_ctx, const openfpga
   NetlistDevManager nd_mgr(to_mgr, nlist_run, pdk_mgr);
 
   /* Setup Qor types */
-  TapeoutManager::e_qorso_task_type qor_type = TapeoutManager::e_qorso_task_type::DYNAMIC_POWER;
+  TapeoutManager::e_qextract_task_type qor_type = TapeoutManager::e_qextract_task_type::DYNAMIC_POWER;
 
   /* Setup */
   const BenchmarkManager& bm_mgr = arcxpress_ctx.benchmark_manager();
@@ -475,16 +476,22 @@ int run_benchmark_power_analysis(ArcxpressContext& arcxpress_ctx, const openfpga
     max_jobs = std::stoi(cmd_ctx.option_value(cmd, opt_j));
   }
 
+  /* Get STA tool */
+  std::string sta_tool = qor_mgr.default_sta_tool();
+  if (cmd_ctx.option_enable(cmd, opt_tool)) {
+    sta_tool = cmd_ctx.option_value(cmd, opt_tool);
+  }
+
   for (auto corner_to_sweep : corners_to_sweep) {
     status = setup_qor_manager_dynamic_power(to_mgr, nd_mgr, st_id, bm_id, dv_mgr, qor_mgr,
-                                             corner_to_sweep, verbosity == 1);
+                                             corner_to_sweep, sta_tool, verbosity == 1);
     if (status != openfpga::CMD_EXEC_SUCCESS) {
       return openfpga::CMD_EXEC_FATAL_ERROR;
     }
 
     VTR_LOGV(verbosity == 1, "Run dynamic power analysis for benchmark '%s' under corner '%s'\n",
              benchmark_name.c_str(), corner_to_sweep.c_str());
-    status = qor_mgr.run_benchmark_dynamic_power_analysis(to_mgr.qorso_bin_path(), benchmark_name,
+    status = qor_mgr.run_benchmark_dynamic_power_analysis(to_mgr.qextract_bin_path(), benchmark_name,
                                                           dryrun, max_jobs, verbosity == 1);
     if (status != openfpga::CMD_EXEC_SUCCESS) {
       return openfpga::CMD_EXEC_FATAL_ERROR;
@@ -508,6 +515,7 @@ int run_benchmark_power_analysis(ArcxpressContext& arcxpress_ctx, const openfpga
 int run_benchmark_sta(ArcxpressContext& arcxpress_ctx, const openfpga::Command& cmd,
                       const openfpga::CommandContext& cmd_ctx) {
   openfpga::CommandOptionId opt_run = cmd.option("run");
+  openfpga::CommandOptionId opt_tool = cmd.option("tool");
   openfpga::CommandOptionId opt_corner = cmd.option("corner");
   openfpga::CommandOptionId opt_verbosity = cmd.option("verbosity");
   openfpga::CommandOptionId opt_dryrun = cmd.option("dryrun");
@@ -566,7 +574,7 @@ int run_benchmark_sta(ArcxpressContext& arcxpress_ctx, const openfpga::Command& 
   NetlistDevManager nd_mgr(to_mgr, nlist_run, pdk_mgr);
 
   /* Setup Qor types */
-  TapeoutManager::e_qorso_task_type qor_type = TapeoutManager::e_qorso_task_type::STA;
+  TapeoutManager::e_qextract_task_type qor_type = TapeoutManager::e_qextract_task_type::STA;
 
   /* Setup */
   const BenchmarkManager& bm_mgr = arcxpress_ctx.benchmark_manager();
@@ -618,17 +626,21 @@ int run_benchmark_sta(ArcxpressContext& arcxpress_ctx, const openfpga::Command& 
   if (cmd_ctx.option_enable(cmd, opt_j)) {
     max_jobs = std::stoi(cmd_ctx.option_value(cmd, opt_j));
   }
-
+  /* Get STA tool */
+  std::string sta_tool = qor_mgr.default_sta_tool();
+  if (cmd_ctx.option_enable(cmd, opt_tool)) {
+    sta_tool = cmd_ctx.option_value(cmd, opt_tool);
+  }
   for (auto corner_to_sweep : corners_to_sweep) {
     status = setup_qor_manager_sta(to_mgr, nd_mgr, bm_mgr, st_id, bm_id, dv_mgr, qor_mgr,
-                                   corner_to_sweep, clock_period, verbosity == 1);
+                                   corner_to_sweep, clock_period, sta_tool, verbosity == 1);
     if (status != openfpga::CMD_EXEC_SUCCESS) {
       return openfpga::CMD_EXEC_FATAL_ERROR;
     }
 
     VTR_LOGV(verbosity == 1, "Run STA analysis for benchmark '%s' under corner '%s'\n",
              benchmark_name.c_str(), corner_to_sweep.c_str());
-    status = qor_mgr.run_benchmark_sta(to_mgr.qorso_bin_path(), benchmark_name, dryrun, max_jobs,
+    status = qor_mgr.run_benchmark_sta(to_mgr.qextract_bin_path(), benchmark_name, dryrun, max_jobs,
                                        verbosity == 1);
     if (status != openfpga::CMD_EXEC_SUCCESS) {
       return openfpga::CMD_EXEC_FATAL_ERROR;

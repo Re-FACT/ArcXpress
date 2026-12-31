@@ -161,6 +161,11 @@ static openfpga::ShellCommandId add_arcxpress_run_benchmark_power_analysis_comma
     shell_cmd.add_option("run", false, "Specify the run name of design verification");
   shell_cmd.set_option_require_value(opt_run, openfpga::OPT_STRING);
 
+  openfpga::CommandOptionId opt_tool = shell_cmd.add_option(
+    "tool", false,
+    "Specify the name of STA tool to use. Can be [opensta|snps_ptpx]. By default, opensta is used");
+  shell_cmd.set_option_require_value(opt_tool, openfpga::OPT_STRING);
+
   openfpga::CommandOptionId opt_corner = shell_cmd.add_option(
     "corner", false,
     "Specify the corner name to be considered. If not specified, the default "
@@ -204,6 +209,11 @@ static openfpga::ShellCommandId add_arcxpress_run_benchmark_sta_command(
   openfpga::CommandOptionId opt_run =
     shell_cmd.add_option("run", false, "Specify the run name of design verification");
   shell_cmd.set_option_require_value(opt_run, openfpga::OPT_STRING);
+
+  openfpga::CommandOptionId opt_tool = shell_cmd.add_option(
+    "tool", false,
+    "Specify the name of STA tool to use. Can be [opensta|snps_ptpx]. By default, opensta is used");
+  shell_cmd.set_option_require_value(opt_tool, openfpga::OPT_STRING);
 
   openfpga::CommandOptionId opt_corner = shell_cmd.add_option(
     "corner", false,

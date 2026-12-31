@@ -118,6 +118,14 @@ bool QorManager::set_task_config(const QorsoTaskId& qtask_id, const std::string&
   return true;
 }
 
+bool QorManager::set_task_tool_config(const QorsoTaskId& qtask_id, const std::string& val) {
+  if (!valid_task(qtask_id)) {
+    return false;
+  }
+  qor_task_tool_config_[size_t(qtask_id)] = val;
+  return true;
+}
+
 bool QorManager::valid_file_type(const QorManager::e_file_type& f_type) const {
   return f_type != QorManager::e_file_type::NUM_TYPES;
 }

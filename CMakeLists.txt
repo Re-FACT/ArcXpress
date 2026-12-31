@@ -152,6 +152,10 @@ if(NOT HAVE_CXX_STD_FORMAT AND NOT MSVC)
   endforeach()
 endif()
 
+# Keep the executable here, whatever global output directory is set
+set_target_properties(sta PROPERTIES
+  RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/thirdparty/OpenSTA")
+
 add_custom_target(build_opensta ALL)
 add_dependencies(build_opensta sta)
 

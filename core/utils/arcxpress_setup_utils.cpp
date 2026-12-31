@@ -22,7 +22,7 @@ namespace arcxpress {
 
 int setup_qor_manager_post_synth(const TapeoutManager& to_mgr, const NetlistDevManager& nd_mgr,
                                  const PdkManager& pdk_mgr, QorManager& qor_mgr,
-                                 const TapeoutManager::e_qorso_task_type& qor_type,
+                                 const TapeoutManager::e_qextract_task_type& qor_type,
                                  const std::string& req_qtask_name, const std::string& qor_corner,
                                  const std::string& clk_freq,
                                  const std::string& sta_tool_name,
@@ -36,9 +36,9 @@ int setup_qor_manager_post_synth(const TapeoutManager& to_mgr, const NetlistDevM
 
   /* Add tasks - Keep original logic unchanged */
   size_t added_num_tasks = 0;
-  for (auto qtask_name : to_mgr.qorso_tasks()) {
-    if (to_mgr.valid_qorso_task_type(qor_type)) {
-      auto task_type = to_mgr.qorso_task_type(qtask_name);
+  for (auto qtask_name : to_mgr.qextract_tasks()) {
+    if (to_mgr.valid_qextract_task_type(qor_type)) {
+      auto task_type = to_mgr.qextract_task_type(qtask_name);
       /* Select tasks strictly by type */
       if (qor_type != task_type) {
         continue;
@@ -54,10 +54,10 @@ int setup_qor_manager_post_synth(const TapeoutManager& to_mgr, const NetlistDevM
     }
     VTR_LOGV(verbose && !req_qtask_name.empty() && add_curr_qtask,
              "User selects to run single task '%s' in this qor extraction\n", qtask_name.c_str());
-    QorsoTaskId qor_task_id = qor_mgr.create_task(qtask_name, to_mgr.qorso_task_type(qtask_name));
+    QorsoTaskId qor_task_id = qor_mgr.create_task(qtask_name, to_mgr.qextract_task_type(qtask_name));
 
-    qor_mgr.set_task_config(qor_task_id, to_mgr.qorso_task_config(qtask_name, pdk_mgr.name()));
-    qor_mgr.set_task_tool_config(qor_task_id, to_mgr.qorso_task_tool_config(qtask_name, pdk_mgr.name()));
+    qor_mgr.set_task_config(qor_task_id, to_mgr.qextract_task_config(qtask_name, pdk_mgr.name()));
+    qor_mgr.set_task_tool_config(qor_task_id, to_mgr.qextract_task_tool_config(qtask_name, pdk_mgr.name()));
 
     added_num_tasks++;
   }
@@ -123,7 +123,9 @@ int setup_qor_manager_post_synth(const TapeoutManager& to_mgr, const NetlistDevM
 int setup_qor_manager_dynamic_power(const TapeoutManager& to_mgr, const NetlistDevManager& nd_mgr,
                                     const BenchmarkSuiteId& st_id, const BenchmarkId& bm_id,
                                     const DvManager& dv_mgr, QorManager& qor_mgr,
-                                    const std::string& qor_corner, const bool& verbose) {
+                                    const std::string& qor_corner,
+                                    const std::string& sta_tool_name,
+                                    const bool& verbose) {
   /* Add corner map */
   /* TODO: Support ocv corner from project file */
   std::string tag = qor_corner;
@@ -152,6 +154,10 @@ int setup_qor_manager_dynamic_power(const TapeoutManager& to_mgr, const NetlistD
   qor_mgr.set_sdc_file_base_dirpath(sdc_file_base_path);
   qor_mgr.set_sdc_file_value_dirpath(sdc_file_value_path);
   qor_mgr.set_preconifgured_sim_waveform_dirpath(sim_file_runtime_dir);
+  if (!qor_mgr.set_sta_tool(sta_tool_name)) {
+    return openfpga::CMD_EXEC_FATAL_ERROR;
+  }
+
   return openfpga::CMD_EXEC_SUCCESS;
 }
 
@@ -159,6 +165,7 @@ int setup_qor_manager_sta(const TapeoutManager& to_mgr, const NetlistDevManager&
                           const BenchmarkManager& bm_mgr, const BenchmarkSuiteId& st_id,
                           const BenchmarkId& bm_id, const DvManager& dv_mgr, QorManager& qor_mgr,
                           const std::string& qor_corner, const std::string& clock_period,
+                          const std::string& sta_tool_name,
                           const bool& verbose) {
   /* Add corner map */
   /* TODO: Support ocv corner from project file */
@@ -188,7 +195,7 @@ int setup_qor_manager_sta(const TapeoutManager& to_mgr, const NetlistDevManager&
 
   /*create custom_sdc folder*/
   std::string custom_sdc_dir_path =
-    qor_mgr.qorso_custom_sdc_dir_benchmark_sta(bm_mgr.benchmark_name(bm_id));
+    qor_mgr.qextract_custom_sdc_dir_benchmark_sta(bm_mgr.benchmark_name(bm_id));
   if (std::filesystem::exists(custom_sdc_dir_path)) {
     std::filesystem::remove_all(custom_sdc_dir_path);
   }
@@ -216,6 +223,10 @@ int setup_qor_manager_sta(const TapeoutManager& to_mgr, const NetlistDevManager&
     VTR_LOG_ERROR("Generate disable_config.tcl failed! \n");
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }
+  if (!qor_mgr.set_sta_tool(sta_tool_name)) {
+    return openfpga::CMD_EXEC_FATAL_ERROR;
+  }
+
   return openfpga::CMD_EXEC_SUCCESS;
 }
 

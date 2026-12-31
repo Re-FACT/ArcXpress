@@ -62,6 +62,7 @@ class QorManager {
   void set_source_netlist_dir(const std::string& val);
   QorsoTaskId create_task(const std::string& name, const TapeoutManager::e_qextract_task_type& type);
   bool set_task_config(const QorsoTaskId& qtask_id, const std::string& val);
+  bool set_task_tool_config(const QorsoTaskId& qtask_id, const std::string& val);
   void set_corner(const std::string& tag, const std::string& pvt_tag, const std::string& spef_tag,
                   const std::string& ocv_tag);
   void set_tile_reference_file(const std::string& val);
