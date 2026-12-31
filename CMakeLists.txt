@@ -129,6 +129,7 @@ add_subdirectory(thirdparty/Yosuf)
     set(BUILD_SHARED_LIBS ON)
   endif()
 add_subdirectory(thirdparty/OpenFPGA)
+add_subdirectory(thirdparty/OpenSTA)
 
 #
 # Interprocedural optimization
