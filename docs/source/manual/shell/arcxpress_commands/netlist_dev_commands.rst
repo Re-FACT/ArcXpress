@@ -152,6 +152,10 @@ Run a *Quality-of-Result* (QoR) extraction on the gate-level netlist, including 
 
   .. note:: If you specify an existing run, the data will be overwritten.
 
+.. option:: --tool <string>
+
+  Specify the tool to run netlist QoR extraction. Can be [ ``opensta`` | ``snps_ptpx`` ]. If not specified, use OpenSTA. Note that different tool may require different synthesis strategy. When providing the custom strategy, please ensure it follows the tool requirements.
+
 .. option:: --type <string>
 
   Specify the type of QoR extraction to be performed. Can be [ ``timing`` | ``leakage`` | ``config_power`` | ``timing_gclk`` | ``timing_grst`` ]. If not specified, all the types will be considered.
