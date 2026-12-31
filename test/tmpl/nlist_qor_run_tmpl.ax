@@ -1,0 +1,17 @@
+# load tapeout project
+load_tapeout --config_file ${PROJECT_CONFIG_HOME}/project_nlist_dev.xml
+
+## Check architecture development status
+show_status --step netlist #--verbosity 1
+# Run Qor extraction
+show_status --step netlist
+extract_netlist_qor
+show_status --step netlist
+# Show a dashboard
+show_dashboard
+
+# Save tapeout
+save_tapeout --config_file ${PROJECT_CONFIG_HOME}/project_nlist_qor.xml
+
+# Finish and exit
+exit

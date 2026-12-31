@@ -40,3 +40,17 @@ netlist_dev:
   pass_checks:
     - "[REQ_ROOT]/log_error_keywords.yaml"
   expect_failure: false
+netlist_qor:
+  enable: true # If set false, the subtask will not be added
+  tool_under_test: ax_shell # Use the tool configuration file setting. Must be a valid entity name
+  template:
+    path: "[TEMPLATE_ROOT]/nlist_qor_run_tmpl.ax" # Template path has a root from the configuration file 
+    multiple_line_replaced_variables: 
+      dummy: ""
+    single_line_replaced_variables: 
+      project_config_home: "[current_subtask_root]"
+  depend:
+    - "netlist_dev"
+  pass_checks:
+    - "[REQ_ROOT]/log_error_keywords.yaml"
+  expect_failure: false
