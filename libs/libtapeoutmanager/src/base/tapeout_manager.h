@@ -104,8 +104,8 @@ class TapeoutManager {
     ARCH_TIMING,
     NUM_TYPES /* Count the number of types, also this is an invalid type */
   };
-  /* Type of qorso tasks */
-  enum class e_qorso_task_type {
+  /* Type of qextract tasks */
+  enum class e_qextract_task_type {
     LEAKAGE = 0,
     CONFIG_POWER,
     TIMING,
@@ -304,11 +304,13 @@ class TapeoutManager {
   /* Print out all the valid corners */
   void show_corners() const;
 
-  std::vector<std::string> qorso_tasks() const;
-  std::vector<std::string> qorso_task_pdk_names(const std::string& t_name) const;
-  e_qorso_task_type qorso_task_type(const std::string& t_name) const;
-  std::string qorso_task_type_str(const std::string& t_name) const;
-  std::string qorso_task_config(const std::string& t_name, const std::string& pdk_name,
+  std::vector<std::string> qextract_tasks() const;
+  std::vector<std::string> qextract_task_pdk_names(const std::string& t_name) const;
+  e_qextract_task_type qextract_task_type(const std::string& t_name) const;
+  std::string qextract_task_type_str(const std::string& t_name) const;
+  std::string qextract_task_config(const std::string& t_name, const std::string& pdk_name,
+                                const bool& keep_reserved_word = false) const;
+  std::string qextract_task_tool_config(const std::string& t_name, const std::string& pdk_name,
                                 const bool& keep_reserved_word = false) const;
 
   std::string step_latest_run(const e_step_name& step) const;
@@ -337,7 +339,7 @@ class TapeoutManager {
   std::string synth_bin_path() const;
   std::string frontend_bin_path() const;
   std::string frontend_cell_lib_path() const;
-  std::string qorso_bin_path() const;
+  std::string qextract_bin_path() const;
   std::string bus_group_gen_bin_path() const;
   std::string cocotb_util_bin_path() const;
   std::string cocotb_convert_makefile_application_simulation() const;
@@ -425,9 +427,9 @@ class TapeoutManager {
                               const std::string& sclib_tag, const std::string& spef_tag);
   bool add_ip_file(const std::string& ftype_str, const std::string& fname,
                    const std::string& ffmt_str);
-  bool add_qorso_task(const std::string& name, const std::string& type);
-  bool add_qorso_task_config_by_pdk(const std::string& name, const std::string& pdk_name,
-                                    const std::string& config_file);
+  bool add_qextract_task(const std::string& name, const std::string& type);
+  bool add_qextract_task_config_by_pdk(const std::string& name, const std::string& pdk_name,
+                                    const std::string& config_file, const std::string& tool_cfg_file);
   bool add_netlist_flag(const std::string& pdk_name, const std::string& name,
                         const std::string& val);
 
@@ -552,7 +554,7 @@ class TapeoutManager {
   bool sweep_corner(const std::string& val) const;
 
   void check_valid_run(const e_step_name& step, const std::string& run) const;
-  bool valid_qorso_task_type(const e_qorso_task_type& type) const;
+  bool valid_qextract_task_type(const e_qextract_task_type& type) const;
   bool valid_simulator_type(const e_simulator_type& type) const;
 
  public: /* Public utility */
@@ -599,9 +601,9 @@ class TapeoutManager {
   std::string corner_tag_type2str(const e_corner_tag_type& type, const bool& verbose = false) const;
   std::string corner_tag_type_all2str() const;
 
-  e_qorso_task_type str2qorso_task_type(const std::string& str, const bool& verbose = false) const;
-  std::string qorso_task_type2str(const e_qorso_task_type& type, const bool& verbose = false) const;
-  std::string qorso_task_type_all2str() const;
+  e_qextract_task_type str2qextract_task_type(const std::string& str, const bool& verbose = false) const;
+  std::string qextract_task_type2str(const e_qextract_task_type& type, const bool& verbose = false) const;
+  std::string qextract_task_type_all2str() const;
 
   e_simulator_type str2simulator_type(const std::string& str, const bool& verbose = false) const;
   std::string simulator_type2str(const e_simulator_type& type, const bool& verbose = false) const;
@@ -619,7 +621,7 @@ class TapeoutManager {
   void check_valid_ip_file_format(const e_ip_file_format& fmt) const;
   void check_valid_ip_file_type(const e_ip_file_type& type) const;
   void check_valid_corner_tag_type(const e_corner_tag_type& type) const;
-  void check_valid_qorso_task_type(const e_qorso_task_type& type) const;
+  void check_valid_qextract_task_type(const e_qextract_task_type& type) const;
   void check_valid_simulator_type(const e_simulator_type& type) const;
   void check_valid_step(const e_step_name& step) const;
   void check_valid_dep(const e_step_name& step, const e_step_name& dep) const;
@@ -631,7 +633,7 @@ class TapeoutManager {
   bool valid_ip_file_type(const e_ip_file_type& type) const;
   bool valid_ip_file_format(const e_ip_file_format& fmt) const;
   bool valid_corner_tag_type(const e_corner_tag_type& type) const;
-  bool valid_qorso_task(const std::string& t_name) const;
+  bool valid_qextract_task(const std::string& t_name) const;
   bool valid_run_status(const e_run_status& status) const;
   bool valid_substep_name(const e_substep_name& substep) const;
   std::string replace_reserved_keywords(const std::string& val) const;
@@ -722,9 +724,10 @@ class TapeoutManager {
   std::map<std::string, std::string> floorplan_strategy_file_;
 
   /* Qorso */
-  std::map<std::string, size_t> qorso_task_name2ids_;
-  std::vector<e_qorso_task_type> qorso_task_types_;
-  std::vector<std::map<std::string, std::string>> qorso_task_config_;
+  std::map<std::string, size_t> qextract_task_name2ids_;
+  std::vector<e_qextract_task_type> qextract_task_types_;
+  std::vector<std::map<std::string, std::string>> qextract_task_config_;
+  std::vector<std::map<std::string, std::string>> qextract_task_tool_config_;
 
   /* User-defined Corner map: tag -> [sclib, spef, arch_timing] */
   mutable std::string default_corner_;
@@ -761,7 +764,7 @@ class TapeoutManager {
   std::array<std::string, size_t(e_ip_file_type::NUM_TYPES)> IP_FILE_TYPE_STRING_;
   std::array<std::string, size_t(e_ip_file_format::NUM_TYPES)> IP_FILE_FORMAT_STRING_;
   std::array<std::string, size_t(e_corner_tag_type::NUM_TYPES)> CORNER_TAG_TYPE_STRING_;
-  std::array<std::string, size_t(e_qorso_task_type::NUM_TYPES)> QORSO_TASK_TYPE_STRING_;
+  std::array<std::string, size_t(e_qextract_task_type::NUM_TYPES)> QOREXTRACT_TASK_TYPE_STRING_;
   std::array<std::string, size_t(e_simulator_type::NUM_TYPES)> SIMULATOR_TYPE_STRING_;
   std::string KW_ROOT_;
   std::string KW_PWD_;
@@ -778,7 +781,7 @@ class TapeoutManager {
   std::string SYNTH_BIN_RELPATH_;
   std::string FRONTEND_BIN_RELPATH_;
   std::string FRONTEND_CELL_LIB_RELPATH_;
-  std::string QORSO_BIN_RELPATH_;
+  std::string QOREXTRACT_BIN_RELPATH_;
   std::string BGG_BIN_RELPATH_;
   std::string COCOTB_UTIL_BIN_RELPATH_;
   std::string COCOTB_CONVERT_MAKEFILE_APPLICATION_SIMULATION_;

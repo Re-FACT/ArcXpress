@@ -85,7 +85,7 @@ TapeoutManager::TapeoutManager() {
   IP_FILE_TYPE_STRING_ = {"ip_rtl", "ip_gl"};
   IP_FILE_FORMAT_STRING_ = {"auto", "verilog", "system_verilog"};
   CORNER_TAG_TYPE_STRING_ = {"sclib", "spef", "arch_timing"};
-  QORSO_TASK_TYPE_STRING_ = {"leakage", "config_power", "timing",     "dynamic_power",
+  QOREXTRACT_TASK_TYPE_STRING_ = {"leakage", "config_power", "timing",     "dynamic_power",
                              "sta",     "timing_gclk",  "timing_grst"};
   /* TODO: Must be consistency with the cocotb utils, once the benchmark simulation is merged to
    * cocotb utils natively */
@@ -96,17 +96,17 @@ TapeoutManager::TapeoutManager() {
   PINTABLEGEN_BIN_RELPATH_ = KW_ROOT_ + "/etc/utils/pin_table_gen/pin_table_generator.py";
   NETLIST_MAKEUP_BIN_RELPATH_ = KW_ROOT_ + "/etc/utils/netlist_makeup/netlist_makeup.py";
   CCFF_MAKEUP_BIN_RELPATH_ = KW_ROOT_ + "/etc/utils/netlist_makeup/ccff_makeup.py";
-  SYNTH_BIN_RELPATH_ = KW_ROOT_ + "/etc/utils/snps_dc_utils/scripts/run_dc_task.py";
+  SYNTH_BIN_RELPATH_ = KW_ROOT_ + "/etc/utils/qsyn/scripts/run_qsyn_task.py";
   FRONTEND_BIN_RELPATH_ = KW_ROOT_ + "/build/libs/arcxpress_frontend/yosys/bin/yosys";
   FRONTEND_CELL_LIB_RELPATH_ =
-    KW_ROOT_ + "/build/libs/arcxpress_frontend/yosys/share/yosys/rapidflex";
-  QORSO_BIN_RELPATH_ = KW_ROOT_ + "/etc/utils/ptpx_utils/scripts/run_ptpx_task.py";
+    KW_ROOT_ + "/build/libs/arcxpress_frontend/yosys/share/yosys/Yosuf";
+  QOREXTRACT_BIN_RELPATH_ = KW_ROOT_ + "/etc/utils/Qref/scripts/run_qref_task.py";
   BGG_BIN_RELPATH_ = KW_ROOT_ + "/etc/utils/bus_group_gen/bus_group_gen.py";
-  COCOTB_UTIL_BIN_RELPATH_ = KW_ROOT_ + "/etc/utils/cocotb_utils/scripts/run_cocotb_task.py";
+  COCOTB_UTIL_BIN_RELPATH_ = KW_ROOT_ + "/etc/utils/Qver/scripts/run_cocotb_task.py";
   COCOTB_CONVERT_MAKEFILE_APPLICATION_SIMULATION_ =
-    KW_ROOT_ + "/etc/utils/cocotb_utils/scripts/convert_cocotb_makefile_application_simulation.py";
+    KW_ROOT_ + "/etc/utils/Qver/scripts/convert_cocotb_makefile_application_simulation.py";
   COCOTB_FORCE_BITSTREAM_BIN_RELPATH_ =
-    KW_ROOT_ + "/etc/utils/cocotb_utils/scripts/cocotb_force_bitstream.py";
+    KW_ROOT_ + "/etc/utils/Qver/scripts/cocotb_force_bitstream.py";
   COCOTB_MAKEFILE_INC_FILE_RELPATH_ = KW_ROOT_ + "/etc/utils/cocotb_makeinc/makefile_vcs.inc";
   BM_SIM_COCOTB_MAKEFILE_INC_FILE_RELPATH_ =
     KW_ROOT_ + "/etc/utils/cocotb_makeinc/makefile_benchmark_sim.inc";
@@ -243,9 +243,9 @@ std::string TapeoutManager::frontend_cell_lib_path() const {
   return fpath.string();
 }
 
-std::string TapeoutManager::qorso_bin_path() const {
+std::string TapeoutManager::qextract_bin_path() const {
   check_valid();
-  return replace_reserved_keywords(QORSO_BIN_RELPATH_);
+  return replace_reserved_keywords(QOREXTRACT_BIN_RELPATH_);
 }
 
 std::string TapeoutManager::bus_group_gen_bin_path() const {
@@ -472,42 +472,59 @@ std::string TapeoutManager::flag_value(const std::string& pdk_name, const std::s
   return result->second;
 }
 
-std::vector<std::string> TapeoutManager::qorso_tasks() const {
+std::vector<std::string> TapeoutManager::qextract_tasks() const {
   std::vector<std::string> ret;
-  for (auto pair : qorso_task_name2ids_) {
+  for (auto pair : qextract_task_name2ids_) {
     ret.push_back(pair.first);
   }
   return ret;
 }
 
-std::vector<std::string> TapeoutManager::qorso_task_pdk_names(const std::string& t_name) const {
+std::vector<std::string> TapeoutManager::qextract_task_pdk_names(const std::string& t_name) const {
   check_valid();
-  VTR_ASSERT(valid_qorso_task(t_name));
+  VTR_ASSERT(valid_qextract_task(t_name));
   std::vector<std::string> ret;
-  for (auto pair : qorso_task_config_[qorso_task_name2ids_.at(t_name)]) {
+  for (auto pair : qextract_task_config_[qextract_task_name2ids_.at(t_name)]) {
     ret.push_back(pair.first);
   }
   return ret;
 }
 
-TapeoutManager::e_qorso_task_type TapeoutManager::qorso_task_type(const std::string& t_name) const {
+TapeoutManager::e_qextract_task_type TapeoutManager::qextract_task_type(const std::string& t_name) const {
   check_valid();
-  VTR_ASSERT(valid_qorso_task(t_name));
-  return qorso_task_types_[qorso_task_name2ids_.at(t_name)];
+  VTR_ASSERT(valid_qextract_task(t_name));
+  return qextract_task_types_[qextract_task_name2ids_.at(t_name)];
 }
 
-std::string TapeoutManager::qorso_task_type_str(const std::string& t_name) const {
-  return qorso_task_type2str(qorso_task_type(t_name));
+std::string TapeoutManager::qextract_task_type_str(const std::string& t_name) const {
+  return qextract_task_type2str(qextract_task_type(t_name));
 }
 
-std::string TapeoutManager::qorso_task_config(const std::string& t_name,
+std::string TapeoutManager::qextract_task_config(const std::string& t_name,
                                               const std::string& pdk_name,
                                               const bool& keep_reserved_word) const {
   check_valid();
-  VTR_ASSERT(valid_qorso_task(t_name));
-  auto pdk_result = qorso_task_config_[qorso_task_name2ids_.at(t_name)].find(pdk_name);
-  if (pdk_result == qorso_task_config_[qorso_task_name2ids_.at(t_name)].end()) {
-    VTR_LOG_ERROR("Invalid pdk name '%s' which is not supported by the Qorso task '%s'!\n",
+  VTR_ASSERT(valid_qextract_task(t_name));
+  auto pdk_result = qextract_task_config_[qextract_task_name2ids_.at(t_name)].find(pdk_name);
+  if (pdk_result == qextract_task_config_[qextract_task_name2ids_.at(t_name)].end()) {
+    VTR_LOG_ERROR("Invalid pdk name '%s' which is not supported by the Qextract task '%s'!\n",
+                  pdk_name.c_str(), t_name.c_str());
+    exit(openfpga::CMD_EXEC_FATAL_ERROR);
+  }
+  if (keep_reserved_word) {
+    return pdk_result->second;
+  }
+  return replace_reserved_keywords(pdk_result->second);
+}
+
+std::string TapeoutManager::qextract_task_tool_config(const std::string& t_name,
+                                              const std::string& pdk_name,
+                                              const bool& keep_reserved_word) const {
+  check_valid();
+  VTR_ASSERT(valid_qextract_task(t_name));
+  auto pdk_result = qextract_task_tool_config_[qextract_task_name2ids_.at(t_name)].find(pdk_name);
+  if (pdk_result == qextract_task_tool_config_[qextract_task_name2ids_.at(t_name)].end()) {
+    VTR_LOG_ERROR("Invalid pdk name '%s' which is not supported by the Qextract task '%s'!\n",
                   pdk_name.c_str(), t_name.c_str());
     exit(openfpga::CMD_EXEC_FATAL_ERROR);
   }
@@ -905,36 +922,46 @@ bool TapeoutManager::add_ip_file(const std::string& ftype_str, const std::string
   return true;
 }
 
-bool TapeoutManager::add_qorso_task(const std::string& name, const std::string& type) {
-  auto result = qorso_task_name2ids_.find(name);
-  if (result != qorso_task_name2ids_.end()) {
-    VTR_LOG_ERROR("Attempt to redefine the Qorso task '%s'\n", name.c_str());
+bool TapeoutManager::add_qextract_task(const std::string& name, const std::string& type) {
+  auto result = qextract_task_name2ids_.find(name);
+  if (result != qextract_task_name2ids_.end()) {
+    VTR_LOG_ERROR("Attempt to redefine the Qextract task '%s'\n", name.c_str());
     return false;
   }
-  size_t new_id = qorso_task_types_.size();
-  qorso_task_name2ids_[name] = new_id;
-  qorso_task_types_.push_back(str2qorso_task_type(type, true));
-  qorso_task_config_.emplace_back();
+  size_t new_id = qextract_task_types_.size();
+  qextract_task_name2ids_[name] = new_id;
+  qextract_task_types_.push_back(str2qextract_task_type(type, true));
+  qextract_task_config_.emplace_back();
   return true;
 }
 
-bool TapeoutManager::add_qorso_task_config_by_pdk(const std::string& name,
+bool TapeoutManager::add_qextract_task_config_by_pdk(const std::string& name,
                                                   const std::string& pdk_name,
-                                                  const std::string& config_file) {
-  auto result = qorso_task_name2ids_.find(name);
-  if (result == qorso_task_name2ids_.end()) {
-    VTR_LOG_ERROR("Unable to add config file to an undefine Qorso task '%s'\n", name.c_str());
+                                                  const std::string& config_file,
+                                                  const std::string& tool_cfg_file) {
+  auto result = qextract_task_name2ids_.find(name);
+  if (result == qextract_task_name2ids_.end()) {
+    VTR_LOG_ERROR("Unable to add config file to an undefine Qextract task '%s'\n", name.c_str());
     return false;
   }
   size_t int_id = result->second;
-  auto pdk_result = qorso_task_config_[int_id].find(pdk_name);
-  if (pdk_result != qorso_task_config_[int_id].end()) {
+  auto pdk_result = qextract_task_config_[int_id].find(pdk_name);
+  if (pdk_result != qextract_task_config_[int_id].end()) {
     VTR_LOG_ERROR(
-      "Attempt to redefine the config file for the Qorso task '%s' under pdk name '%s'\n",
+      "Attempt to redefine the config file for the Qextract task '%s' under pdk name '%s'\n",
       name.c_str(), pdk_name.c_str());
     return false;
   }
-  qorso_task_config_[int_id][pdk_name] = config_file;
+  qextract_task_config_[int_id][pdk_name] = config_file;
+
+  auto tcfg_pdk_result = qextract_task_tool_config_[int_id].find(pdk_name);
+  if (tcfg_pdk_result != qextract_task_tool_config_[int_id].end()) {
+    VTR_LOG_ERROR(
+      "Attempt to redefine the tool config file for the Qextract task '%s' under pdk name '%s'\n",
+      name.c_str(), pdk_name.c_str());
+    return false;
+  }
+  qextract_task_tool_config_[int_id][pdk_name] = tool_cfg_file;
   return true;
 }
 
@@ -1097,9 +1124,9 @@ void TapeoutManager::clear() {
   netlist_makeup_key_root_path_.clear();
   synth_strategy_file_.clear();
   floorplan_strategy_file_.clear();
-  qorso_task_name2ids_.clear();
-  qorso_task_types_.clear();
-  qorso_task_config_.clear();
+  qextract_task_name2ids_.clear();
+  qextract_task_types_.clear();
+  qextract_task_config_.clear();
   corner_map_.clear();
   default_corner_.clear();
   pdk2builtin_corner_ids_.clear();
@@ -2001,9 +2028,9 @@ bool TapeoutManager::valid_ip_file_id(const IpFileId& f_id) const {
   return size_t(f_id) < ip_files_.size();
 }
 
-bool TapeoutManager::valid_qorso_task(const std::string& t_name) const {
-  auto result = qorso_task_name2ids_.find(t_name);
-  return result != qorso_task_name2ids_.end();
+bool TapeoutManager::valid_qextract_task(const std::string& t_name) const {
+  auto result = qextract_task_name2ids_.find(t_name);
+  return result != qextract_task_name2ids_.end();
 }
 
 TapeoutManager::e_corner_tag_type TapeoutManager::str2corner_tag_type(const std::string& str,
@@ -2276,8 +2303,8 @@ int TapeoutManager::load_boot_config(const BootConfig& boot_cfg) {
       case BootConfig::e_bin_type::FRONTEND_CELL_LIB:
         FRONTEND_CELL_LIB_RELPATH_ = boot_cfg.bin_relpath(bin_type);
         break;
-      case BootConfig::e_bin_type::QORSO:
-        QORSO_BIN_RELPATH_ = boot_cfg.bin_relpath(bin_type);
+      case BootConfig::e_bin_type::QOREXTRACT:
+        QOREXTRACT_BIN_RELPATH_ = boot_cfg.bin_relpath(bin_type);
         break;
       case BootConfig::e_bin_type::BUS_GROUP_GEN:
         BGG_BIN_RELPATH_ = boot_cfg.bin_relpath(bin_type);
@@ -2346,49 +2373,49 @@ void TapeoutManager::set_default_builtin_corner(const std::string& pdk_name,
   }
 }
 
-TapeoutManager::e_qorso_task_type TapeoutManager::str2qorso_task_type(const std::string& str,
+TapeoutManager::e_qextract_task_type TapeoutManager::str2qextract_task_type(const std::string& str,
                                                                       const bool& verbose) const {
-  for (int itype = size_t(TapeoutManager::e_qorso_task_type::LEAKAGE);
-       itype != size_t(TapeoutManager::e_qorso_task_type::NUM_TYPES); ++itype) {
-    if (str == std::string(QORSO_TASK_TYPE_STRING_[itype])) {
-      return static_cast<TapeoutManager::e_qorso_task_type>(itype);
+  for (int itype = size_t(TapeoutManager::e_qextract_task_type::LEAKAGE);
+       itype != size_t(TapeoutManager::e_qextract_task_type::NUM_TYPES); ++itype) {
+    if (str == std::string(QOREXTRACT_TASK_TYPE_STRING_[itype])) {
+      return static_cast<TapeoutManager::e_qextract_task_type>(itype);
     }
   }
-  VTR_LOGV_ERROR(verbose, "Invalid type of Qorso task! Expect %s\n",
-                 qorso_task_type_all2str().c_str());
-  return TapeoutManager::e_qorso_task_type::NUM_TYPES;
+  VTR_LOGV_ERROR(verbose, "Invalid type of Qextract task! Expect %s\n",
+                 qextract_task_type_all2str().c_str());
+  return TapeoutManager::e_qextract_task_type::NUM_TYPES;
 }
 
-std::string TapeoutManager::qorso_task_type2str(const TapeoutManager::e_qorso_task_type& type,
+std::string TapeoutManager::qextract_task_type2str(const TapeoutManager::e_qextract_task_type& type,
                                                 const bool& verbose) const {
-  if (!valid_qorso_task_type(type)) {
-    VTR_LOGV_ERROR(verbose, "Invalid type of Qorso task! Expect %s\n",
-                   qorso_task_type_all2str().c_str());
+  if (!valid_qextract_task_type(type)) {
+    VTR_LOGV_ERROR(verbose, "Invalid type of Qextract task! Expect %s\n",
+                   qextract_task_type_all2str().c_str());
     return std::string();
   }
-  return std::string(QORSO_TASK_TYPE_STRING_[size_t(type)]);
+  return std::string(QOREXTRACT_TASK_TYPE_STRING_[size_t(type)]);
 }
 
-std::string TapeoutManager::qorso_task_type_all2str() const {
+std::string TapeoutManager::qextract_task_type_all2str() const {
   std::string full_types = "[";
-  for (int itype = size_t(TapeoutManager::e_qorso_task_type::LEAKAGE);
-       itype != size_t(TapeoutManager::e_qorso_task_type::NUM_TYPES); ++itype) {
-    full_types += std::string(QORSO_TASK_TYPE_STRING_[itype]) + std::string("|");
+  for (int itype = size_t(TapeoutManager::e_qextract_task_type::LEAKAGE);
+       itype != size_t(TapeoutManager::e_qextract_task_type::NUM_TYPES); ++itype) {
+    full_types += std::string(QOREXTRACT_TASK_TYPE_STRING_[itype]) + std::string("|");
   }
   full_types.pop_back();
   full_types += "]";
   return full_types;
 }
 
-bool TapeoutManager::valid_qorso_task_type(
-  const TapeoutManager::e_qorso_task_type& qorso_task_type) const {
-  return qorso_task_type != TapeoutManager::e_qorso_task_type::NUM_TYPES;
+bool TapeoutManager::valid_qextract_task_type(
+  const TapeoutManager::e_qextract_task_type& qextract_task_type) const {
+  return qextract_task_type != TapeoutManager::e_qextract_task_type::NUM_TYPES;
 }
 
-void TapeoutManager::check_valid_qorso_task_type(
-  const TapeoutManager::e_qorso_task_type& type) const {
-  if (!valid_qorso_task_type(type)) {
-    VTR_LOG_ERROR("Invalid type of Qorso task. Expect %s!", qorso_task_type_all2str().c_str());
+void TapeoutManager::check_valid_qextract_task_type(
+  const TapeoutManager::e_qextract_task_type& type) const {
+  if (!valid_qextract_task_type(type)) {
+    VTR_LOG_ERROR("Invalid type of Qextract task. Expect %s!", qextract_task_type_all2str().c_str());
     exit(openfpga::CMD_EXEC_FATAL_ERROR);
   }
 }
