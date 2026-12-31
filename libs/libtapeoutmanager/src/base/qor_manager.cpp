@@ -430,7 +430,7 @@ int QorManager::setup_qextract_task(const size_t& task_id, const std::string& st
       for (auto curr_strtg_task : qs_strtg.timing_tasks(curr_strtg)) {
         VTR_LOGV(verbose, "Added the custom SDC file to Qorso task '%s'\n",
                  curr_strtg_task.c_str());
-        status = qs_strtg.add_timing_task_sdc_file(curr_strtg, curr_strtg_task, cust_sdc_fpath);
+        status = qs_strtg.add_timing_task_sdc_file(curr_strtg, curr_strtg_task, cust_sdc_fpath, sta_tool_type2str(sta_tool_type_));
         if (status != openfpga::CMD_EXEC_SUCCESS) {
           return openfpga::CMD_EXEC_FATAL_ERROR;
         }
