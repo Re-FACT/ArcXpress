@@ -25,10 +25,20 @@
           <pin>fpga_core_inst/*tile_2__1_/sb*/chanx_left_in[0:5]</pin>
         </to_pins>
       </path>
-      <sdc>
-        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_sb/sdc/disable_timing.tcl</file>
-        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_sb/sdc/enable_sbx_L1_timing.tcl</file>
-      </sdc>
+      <sta_tools>
+        <tool name="opensta">
+          <sdc>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_sb/opensta/disable_timing.tcl</file>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_sb/opensta/enable_sbx_L1_timing.tcl</file>
+                </sdc>
+        </tool>
+        <tool name="snps_ptpx">
+          <sdc>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_sb/snps_ptpx/disable_timing.tcl</file>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_sb/snps_ptpx/enable_sbx_L1_timing.tcl</file>
+                </sdc>
+        </tool>
+      </sta_tools>
     </task>
   </strategy> <!-- End of SB L1 MUX timing strategy -->
   <strategy name="sb_L1Y_timing" type="timing"> <!-- Begin of SB L1 MUX timing strategy -->
@@ -51,10 +61,20 @@
           <pin>fpga_core_inst/*tile_1__3_/sb*/chany_bottom_in[0:5]</pin>
         </to_pins>
       </path>
-      <sdc>
-        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_sb/sdc/disable_timing.tcl</file>
-        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_sb/sdc/enable_sby_L1_timing.tcl</file>
-      </sdc>
+      <sta_tools>
+        <tool name="opensta">
+          <sdc>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_sb/opensta/disable_timing.tcl</file>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_sb/opensta/enable_sby_L1_timing.tcl</file>
+                </sdc>
+        </tool>
+        <tool name="snps_ptpx">
+          <sdc>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_sb/snps_ptpx/disable_timing.tcl</file>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_sb/snps_ptpx/enable_sby_L1_timing.tcl</file>
+                </sdc>
+        </tool>
+      </sta_tools>
     </task>
   </strategy> <!-- End of SB L1 MUX timing strategy -->
   <strategy name="sb_L2X_timing" type="timing"> <!-- Begin of SB L2 MUX timing strategy -->
@@ -82,10 +102,20 @@
           <pin>fpga_core_inst/*tile_3__1_/sb*/chanx_left_in[6:11]</pin>
         </through_pins>
       </path>
-      <sdc>
-        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_sb/sdc/disable_timing.tcl</file>
-        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_sb/sdc/enable_sbx_L2_timing.tcl</file>
-      </sdc>
+      <sta_tools>
+        <tool name="opensta">
+          <sdc>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_sb/opensta/disable_timing.tcl</file>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_sb/opensta/enable_sbx_L2_timing.tcl</file>
+                </sdc>
+        </tool>
+        <tool name="snps_ptpx">
+          <sdc>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_sb/snps_ptpx/disable_timing.tcl</file>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_sb/snps_ptpx/enable_sbx_L2_timing.tcl</file>
+                </sdc>
+        </tool>
+      </sta_tools>
     </task>
   </strategy> <!-- End of SB L2 MUX timing strategy -->
   <strategy name="sb_L2Y_timing" type="timing"> <!-- Begin of SB L2 MUX timing strategy -->
@@ -112,10 +142,20 @@
           <pin>fpga_core_inst/*tile_1__3_/sb*/chany_bottom_in[6:11]</pin>
         </through_pins>
       </path>
-      <sdc>
-        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_sb/sdc/disable_timing.tcl</file>
-        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_sb/sdc/enable_sby_L2_timing.tcl</file>
-      </sdc>
+      <sta_tools>
+        <tool name="opensta">
+          <sdc>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_sb/opensta/disable_timing.tcl</file>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_sb/opensta/enable_sby_L2_timing.tcl</file>
+                </sdc>
+        </tool>
+        <tool name="snps_ptpx">
+          <sdc>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_sb/snps_ptpx/disable_timing.tcl</file>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_sb/snps_ptpx/enable_sby_L2_timing.tcl</file>
+                </sdc>
+        </tool>
+      </sta_tools>
     </task>
   </strategy> <!-- End of SB L2 MUX timing strategy -->
   <strategy name="sb_L4X_timing" type="timing"> <!-- Begin of SB L2 MUX timing strategy -->
@@ -148,10 +188,20 @@
           <pin>fpga_core_inst/*tile_4__1_/sb*/chanx_left_in[12:31]</pin>
         </through_pins>
       </path>
-      <sdc>
-        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_sb/sdc/disable_timing.tcl</file>
-        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_sb/sdc/enable_sbx_L4_timing.tcl</file>
-      </sdc>
+      <sta_tools>
+        <tool name="opensta">
+          <sdc>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_sb/opensta/disable_timing.tcl</file>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_sb/opensta/enable_sbx_L4_timing.tcl</file>
+                </sdc>
+        </tool>
+        <tool name="snps_ptpx">
+          <sdc>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_sb/snps_ptpx/disable_timing.tcl</file>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_sb/snps_ptpx/enable_sbx_L4_timing.tcl</file>
+                </sdc>
+        </tool>
+      </sta_tools>
     </task>
   </strategy> <!-- End of SB L2 MUX timing strategy -->
   <strategy name="sb_L4Y_timing" type="timing"> <!-- Begin of SB L2 MUX timing strategy -->
@@ -182,10 +232,20 @@
           <pin>fpga_core_inst/*tile_1__5_/sb*/chany_bottom_in[12:31]</pin>
         </through_pins>
       </path>
-      <sdc>
-        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_sb/sdc/disable_timing.tcl</file>
-        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_sb/sdc/enable_sby_L4_timing.tcl</file>
-      </sdc>
+      <sta_tools>
+        <tool name="opensta">
+          <sdc>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_sb/opensta/disable_timing.tcl</file>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_sb/opensta/enable_sby_L4_timing.tcl</file>
+                </sdc>
+        </tool>
+        <tool name="snps_ptpx">
+          <sdc>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_sb/snps_ptpx/disable_timing.tcl</file>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_sb/snps_ptpx/enable_sby_L4_timing.tcl</file>
+                </sdc>
+        </tool>
+      </sta_tools>
     </task>
   </strategy> <!-- End of SB L2 MUX timing strategy -->
 </qorso_strategies>

@@ -35,11 +35,22 @@
           <pin>[get_pins grid_clb_*__*_/*fle*/*ff*/*/CK*]</pin>
         </to_pins>
       </path>
-      <sdc>
-        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_clb/sdc/tile_disable_timing.sdc</file>
-        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_clb/sdc/tile_remove_xbar_disable_timing.tcl</file>
-        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_clb/sdc/tile_carry_disable_timing.tcl</file>
-      </sdc>
+      <sta_tools>
+        <tool name="opensta">
+          <sdc>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/opensta/tile_disable_timing.sdc</file>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/opensta/tile_remove_xbar_disable_timing.tcl</file>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/opensta/tile_carry_disable_timing.tcl</file>
+                </sdc>
+        </tool>
+        <tool name="snps_ptpx">
+          <sdc>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/snps_ptpx/tile_disable_timing.sdc</file>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/snps_ptpx/tile_remove_xbar_disable_timing.tcl</file>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/snps_ptpx/tile_carry_disable_timing.tcl</file>
+                </sdc>
+        </tool>
+      </sta_tools>
     </task>
   </strategy>
   <!-- End of FF setup time strategy -->
@@ -64,12 +75,24 @@
           <pin>[get_pins grid_clb_*__*_/*fle*/*frac_logic*/frac_logic_out[1]]</pin>
         </to_pins>
       </path>
-      <sdc>
-        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_clb/sdc/tile_disable_timing.sdc</file>
-        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_clb/sdc/tile_remove_xbar_disable_timing.tcl</file>
-        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_clb/sdc/tile_conkt_lut2fleout.tcl</file>
-        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_clb/sdc/tile_carry_disable_timing.tcl</file>
-      </sdc>
+      <sta_tools>
+        <tool name="opensta">
+          <sdc>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/opensta/tile_disable_timing.sdc</file>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/opensta/tile_remove_xbar_disable_timing.tcl</file>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/opensta/tile_conkt_lut2fleout.tcl</file>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/opensta/tile_carry_disable_timing.tcl</file>
+                </sdc>
+        </tool>
+        <tool name="snps_ptpx">
+          <sdc>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/snps_ptpx/tile_disable_timing.sdc</file>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/snps_ptpx/tile_remove_xbar_disable_timing.tcl</file>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/snps_ptpx/tile_conkt_lut2fleout.tcl</file>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/snps_ptpx/tile_carry_disable_timing.tcl</file>
+                </sdc>
+        </tool>
+      </sta_tools>
     </task>
   </strategy>
   <!-- End of LUT4 in-to-out timing strategy -->
@@ -94,12 +117,24 @@
           <pin>[get_pins grid_clb_*__*_/*fle*/*frac_logic*/frac_logic_out[0]]</pin>
         </to_pins>
       </path>
-      <sdc>
-        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_clb/sdc/tile_disable_timing.sdc</file>
-        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_clb/sdc/tile_remove_xbar_disable_timing.tcl</file>
-        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_clb/sdc/tile_conkt_lut2fleout.tcl</file>
-        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_clb/sdc/tile_carry_disable_timing.tcl</file>
-      </sdc>
+      <sta_tools>
+        <tool name="opensta">
+          <sdc>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/opensta/tile_disable_timing.sdc</file>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/opensta/tile_remove_xbar_disable_timing.tcl</file>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/opensta/tile_conkt_lut2fleout.tcl</file>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/opensta/tile_carry_disable_timing.tcl</file>
+                </sdc>
+        </tool>
+        <tool name="snps_ptpx">
+          <sdc>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/snps_ptpx/tile_disable_timing.sdc</file>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/snps_ptpx/tile_remove_xbar_disable_timing.tcl</file>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/snps_ptpx/tile_conkt_lut2fleout.tcl</file>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/snps_ptpx/tile_carry_disable_timing.tcl</file>
+                </sdc>
+        </tool>
+      </sta_tools>
     </task>
   </strategy>
   <!-- End of LUT4 in-to-out timing strategy -->
@@ -124,12 +159,24 @@
           <pin>[get_pins grid_clb_*__*_/*fle*/*frac_logic*/frac_logic_out[0]]</pin>
         </to_pins>
       </path>
-      <sdc>
-        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_clb/sdc/tile_disable_timing.sdc</file>
-        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_clb/sdc/tile_remove_xbar_disable_timing.tcl</file>
-        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_clb/sdc/tile_conkt_lut2fleout.tcl</file>
-        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_clb/sdc/tile_carry_disable_timing.tcl</file>
-      </sdc>
+      <sta_tools>
+        <tool name="opensta">
+          <sdc>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/opensta/tile_disable_timing.sdc</file>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/opensta/tile_remove_xbar_disable_timing.tcl</file>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/opensta/tile_conkt_lut2fleout.tcl</file>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/opensta/tile_carry_disable_timing.tcl</file>
+                </sdc>
+        </tool>
+        <tool name="snps_ptpx">
+          <sdc>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/snps_ptpx/tile_disable_timing.sdc</file>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/snps_ptpx/tile_remove_xbar_disable_timing.tcl</file>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/snps_ptpx/tile_conkt_lut2fleout.tcl</file>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/snps_ptpx/tile_carry_disable_timing.tcl</file>
+                </sdc>
+        </tool>
+      </sta_tools>
     </task>
   </strategy>
   <!-- End of LUT4 in-to-out timing strategy -->
@@ -155,11 +202,22 @@
           <pin>[get_pins grid_clb_*__*_/*fle*/*fle_out*]</pin>
         </to_pins>
       </path>
-      <sdc>
-        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_clb/sdc/tile_disable_timing.sdc</file>
-        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_clb/sdc/tile_xbar_disable_timing.tcl</file>
-        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_clb/sdc/tile_carry_disable_timing.tcl</file>
-      </sdc>
+      <sta_tools>
+        <tool name="opensta">
+          <sdc>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/opensta/tile_disable_timing.sdc</file>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/opensta/tile_xbar_disable_timing.tcl</file>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/opensta/tile_carry_disable_timing.tcl</file>
+                </sdc>
+        </tool>
+        <tool name="snps_ptpx">
+          <sdc>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/snps_ptpx/tile_disable_timing.sdc</file>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/snps_ptpx/tile_xbar_disable_timing.tcl</file>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/snps_ptpx/tile_carry_disable_timing.tcl</file>
+                </sdc>
+        </tool>
+      </sta_tools>
     </task>
     <task name="module_clb_ff2leout">
       <!-- Multiple designs can be specified to improve the coverage of timing extraction 
@@ -175,11 +233,22 @@
           <pin>[get_pins grid_clb_*__*_/*fle*/*fle_out*]</pin>
         </to_pins>
       </path>
-      <sdc>
-        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_clb/sdc/tile_disable_timing.sdc</file>
-        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_clb/sdc/tile_xbar_disable_timing.tcl</file>
-        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_clb/sdc/tile_carry_disable_timing.tcl</file>
-      </sdc>
+      <sta_tools>
+        <tool name="opensta">
+          <sdc>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/opensta/tile_disable_timing.sdc</file>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/opensta/tile_xbar_disable_timing.tcl</file>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/opensta/tile_carry_disable_timing.tcl</file>
+                </sdc>
+        </tool>
+        <tool name="snps_ptpx">
+          <sdc>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/snps_ptpx/tile_disable_timing.sdc</file>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/snps_ptpx/tile_xbar_disable_timing.tcl</file>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/snps_ptpx/tile_carry_disable_timing.tcl</file>
+                </sdc>
+        </tool>
+      </sta_tools>
     </task>
   </strategy>
   <!-- End of LUT4/5 out-to-FLE output timing strategy -->
@@ -204,10 +273,20 @@
           <pin>[get_pins grid_clb_*__*_/*fle_0*/fle_cout*]</pin>
         </to_pins>
       </path>
-      <sdc>
-        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_clb/sdc/tile_disable_timing.sdc</file>
-        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_clb/sdc/tile_xbar_disable_timing.tcl</file>
-      </sdc>
+      <sta_tools>
+        <tool name="opensta">
+          <sdc>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/opensta/tile_disable_timing.sdc</file>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/opensta/tile_xbar_disable_timing.tcl</file>
+                </sdc>
+        </tool>
+        <tool name="snps_ptpx">
+          <sdc>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/snps_ptpx/tile_disable_timing.sdc</file>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/snps_ptpx/tile_xbar_disable_timing.tcl</file>
+                </sdc>
+        </tool>
+      </sta_tools>
     </task>
     <task name="module_clb_last_fle_cin2out">
       <!-- Multiple designs can be specified to improve the coverage of timing extraction 
@@ -223,10 +302,20 @@
           <pin>[get_pins grid_clb_*__*_/*cout*]</pin>
         </to_pins>
       </path>
-      <sdc>
-        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_clb/sdc/tile_disable_timing.sdc</file>
-        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_clb/sdc/tile_xbar_disable_timing.tcl</file>
-      </sdc>
+      <sta_tools>
+        <tool name="opensta">
+          <sdc>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/opensta/tile_disable_timing.sdc</file>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/opensta/tile_xbar_disable_timing.tcl</file>
+                </sdc>
+        </tool>
+        <tool name="snps_ptpx">
+          <sdc>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/snps_ptpx/tile_disable_timing.sdc</file>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/snps_ptpx/tile_xbar_disable_timing.tcl</file>
+                </sdc>
+        </tool>
+      </sta_tools>
     </task>
     <task name="module_clb_fle1_cin2out" replace_variable="true">
       <!-- Multiple designs can be specified to improve the coverage of timing extraction 
@@ -242,10 +331,20 @@
           <pin>[get_pins grid_clb_*__*_/*fle_${fle_idx_cin2cout}/fle_cout*]</pin>
         </to_pins>
       </path>
-      <sdc>
-        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_clb/sdc/tile_disable_timing.sdc</file>
-        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_clb/sdc/tile_xbar_disable_timing.tcl</file>
-      </sdc>
+      <sta_tools>
+        <tool name="opensta">
+          <sdc>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/opensta/tile_disable_timing.sdc</file>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/opensta/tile_xbar_disable_timing.tcl</file>
+                </sdc>
+        </tool>
+        <tool name="snps_ptpx">
+          <sdc>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/snps_ptpx/tile_disable_timing.sdc</file>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/snps_ptpx/tile_xbar_disable_timing.tcl</file>
+                </sdc>
+        </tool>
+      </sta_tools>
     </task>
   </strategy>
   <!-- End of carry input-to-output for each FLE timing strategy -->
@@ -270,11 +369,22 @@
           <pin>[get_pins grid_clb_*__*_/*pin_clk*]</pin>
         </to_pins>
       </path>
-      <sdc>
-        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_clb/sdc/tile_disable_timing.sdc</file>
-        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_clb/sdc/tile_remove_xbar_disable_timing.tcl</file>
-        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_clb/sdc/tile_carry_disable_timing.tcl</file>
-      </sdc>
+      <sta_tools>
+        <tool name="opensta">
+          <sdc>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/opensta/tile_disable_timing.sdc</file>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/opensta/tile_remove_xbar_disable_timing.tcl</file>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/opensta/tile_carry_disable_timing.tcl</file>
+                </sdc>
+        </tool>
+        <tool name="snps_ptpx">
+          <sdc>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/snps_ptpx/tile_disable_timing.sdc</file>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/snps_ptpx/tile_remove_xbar_disable_timing.tcl</file>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/snps_ptpx/tile_carry_disable_timing.tcl</file>
+                </sdc>
+        </tool>
+      </sta_tools>
     </task>
   </strategy>
   <!-- End of carry input-to-output for each FLE timing strategy -->
@@ -299,11 +409,22 @@
           <pin>[get_pins grid_clb_*__*_/*pin_reset*]</pin>
         </to_pins>
       </path>
-      <sdc>
-        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_clb/sdc/tile_disable_timing.sdc</file>
-        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_clb/sdc/tile_remove_xbar_disable_timing.tcl</file>
-        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_clb/sdc/tile_carry_disable_timing.tcl</file>
-      </sdc>
+      <sta_tools>
+        <tool name="opensta">
+          <sdc>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/opensta/tile_disable_timing.sdc</file>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/opensta/tile_remove_xbar_disable_timing.tcl</file>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/opensta/tile_carry_disable_timing.tcl</file>
+                </sdc>
+        </tool>
+        <tool name="snps_ptpx">
+          <sdc>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/snps_ptpx/tile_disable_timing.sdc</file>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/snps_ptpx/tile_remove_xbar_disable_timing.tcl</file>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/snps_ptpx/tile_carry_disable_timing.tcl</file>
+                </sdc>
+        </tool>
+      </sta_tools>
     </task>
   </strategy>
   <!-- End of carry input-to-output for each FLE timing strategy -->

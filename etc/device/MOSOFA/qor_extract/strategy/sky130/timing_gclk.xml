@@ -31,9 +31,18 @@
           <pin>[get_pins fpga_core*/tile_*__*_/grid_io*/*/*/*reg*/CK*]</pin>
         </to_pins>
       </path>
-      <sdc>
-        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_gclk/sdc/disable_comb_loops.tcl</file>
-      </sdc>
+      <sta_tools>
+        <tool name="opensta">
+          <sdc>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_gclk/opensta/disable_comb_loops.tcl</file>
+                </sdc>
+        </tool>
+        <tool name="snps_ptpx">
+          <sdc>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_gclk/snps_ptpx/disable_comb_loops.tcl</file>
+                </sdc>
+        </tool>
+      </sta_tools>
     </task>
   </strategy>
 
@@ -57,9 +66,18 @@
           <pin>[get_pins fpga_core*/tile_*__*_/grid_io*/*/*/*reg*/CK*]</pin>
         </to_pins>
       </path>
-      <sdc>
-        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_gclk/sdc/disable_comb_loops.tcl</file>
-      </sdc>
+      <sta_tools>
+        <tool name="opensta">
+          <sdc>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_gclk/opensta/disable_comb_loops.tcl</file>
+                </sdc>
+        </tool>
+        <tool name="snps_ptpx">
+          <sdc>
+        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_gclk/snps_ptpx/disable_comb_loops.tcl</file>
+                </sdc>
+        </tool>
+      </sta_tools>
     </task>
   </strategy>
 </qorso_strategies>
