@@ -1,0 +1,65 @@
+<?xml version="1.0"?>
+<!--
+  Qorso strategy for timing clock and reset latency extraction
+  Auto-generated from YAML configuration
+  Uses sweep variables to avoid code redundancy
+-->
+<qorso_strategies>
+
+  <!-- ========== Clock Timing Strategies ========== -->
+  <global_variables>
+    <sweep name="clk_idx" start="0" end="8" step="1"/>
+  </global_variables>
+
+  <!-- Clock rise latency strategy -->
+  <strategy name="clk_rise_latency" type="timing_gclk">
+    <summary timing_data="arrival time" data_type="Max" scale_factor="1.0">
+      <variable name="CLK_RISE_LATENCY">clk rise latency</variable>
+    </summary>
+    
+    <task name="clk_rise_latency" replace_variable="true">
+      <designs>
+      <design>fpga_top</design>
+      </designs>
+
+      <path min_delay="100" max_delay="0" delay_type="comb_max" clock_group="CLK0" nworst="1" max_paths="1000">
+        <from_pins edge="rise">
+          <pin>[get_ports clk[${clk_idx}]]</pin>
+        </from_pins>
+        <to_pins edge="rise">
+          <pin>[get_pins fpga_core*/tile_*__*_/grid_clb*/*fle*/*ff*/*/CK*]</pin>
+          <pin>[get_pins fpga_core*/tile_*__*_/grid_io*/*/*/*reg*/CK*]</pin>
+        </to_pins>
+      </path>
+      <sdc>
+        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_gclk/sdc/disable_comb_loops.tcl</file>
+      </sdc>
+    </task>
+  </strategy>
+
+  <!-- Clock fall latency strategy -->
+  <strategy name="clk_fall_latency" type="timing_gclk">
+    <summary timing_data="arrival time" data_type="Max" scale_factor="1.0">
+      <variable name="CLK_FALL_LATENCY">clk fall latency</variable>
+    </summary>
+    
+    <task name="clk_fall_latency" replace_variable="true">
+      <designs>
+      <design>fpga_top</design>
+      </designs>
+      
+      <path min_delay="100" max_delay="0" delay_type="comb_max" clock_group="CLK0" nworst="1" max_paths="1000">
+        <from_pins edge="fall">
+          <pin>[get_ports clk[${clk_idx}]]</pin>
+        </from_pins>
+        <to_pins edge="fall">
+          <pin>[get_pins fpga_core*/tile_*__*_/grid_clb*/*fle*/*ff*/*/CK*]</pin>
+          <pin>[get_pins fpga_core*/tile_*__*_/grid_io*/*/*/*reg*/CK*]</pin>
+        </to_pins>
+      </path>
+      <sdc>
+        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_gclk/sdc/disable_comb_loops.tcl</file>
+      </sdc>
+    </task>
+  </strategy>
+</qorso_strategies>

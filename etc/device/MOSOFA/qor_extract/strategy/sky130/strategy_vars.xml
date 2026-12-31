@@ -1,0 +1,9 @@
+<!-- Internal variables which can replace the timing paths etc
+  Allow 1 variable to be sweeped. Other has to be constant
+  Variable in ${<name>} will be replaced
+  -->
+<strategy_variables>
+  <sweep name="fle_idx_cin2cout" start="1" end="8" step="1">
+  <!--constant name="j" value="2"-->
+</strategy_variables>
+

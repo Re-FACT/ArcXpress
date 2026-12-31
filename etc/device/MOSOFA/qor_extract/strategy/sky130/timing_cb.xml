@@ -1,0 +1,52 @@
+<?xml version="1.0"?>
+<!--
+  Define a number of strategies, each of which represents how to extract one or a few timing/power variables required by the architecture in the purpose of back-annotation 
+  Qorso strategies can be defined through multiple files and aggregated together by parser 
+-->
+<qorso_strategies>
+  <!-- Each strategy should have a unique name and a specific type: [timing | power ] -->
+  <strategy name="cb_timing" type="timing"> <!-- Begin of CB MUX timing strategy -->
+    <!-- The variable names to appear in the timing YAML file and how the timing data should be extracted -->
+    <summary timing_data="arrival time" data_type="Max" scale_factor="2.55">
+      <variable name="CB_MUX_DELAY">cb mux</variable>
+    </summary>
+    <!-- A timing variable may result from a number of tasks, each of which is designed to extract a specific group of timing paths --> 
+    <task name="cbx_mux">
+      <!-- Multiple designs can be specified to improve the coverage of timing extraction -->
+      <designs>
+        <design>fpga_top</design>
+      </designs>
+      <path max_delay="0" min_delay="100" delay_type="comb_max" clock_group="CLK0" nworst="1" max_paths="1000">
+        <from_pins>
+          <pin>[get_pins fpga_core_inst/tile_1__2_/cbx_1__1_/chan*_in*]</pin>
+          <pin>[get_pins fpga_core_inst/tile_1__2_/cbx_1__1_/*pin_O*]</pin>
+        </from_pins>
+        <to_pins>
+          <pin>[get_pins fpga_core_inst/tile_1__2_/grid_clb_1__1_/*pin_I*]</pin>
+        </to_pins>
+      </path>
+      <sdc>
+        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_cb/sdc/disable_timing.tcl</file>
+        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_cb/sdc/enable_cbx_routing_timing.tcl</file>
+      </sdc>
+    </task>
+    <task name="cby_mux">
+      <designs>
+        <design>fpga_top</design>
+      </designs>
+      <path max_delay="0" min_delay="100" delay_type="comb_max" clock_group="CLK0" nworst="1" max_paths="1000">
+        <from_pins>
+          <pin>[get_pins fpga_core_inst/tile_1__2_/cby_1__1_/chan*_in*]</pin>
+          <pin>[get_pins fpga_core_inst/tile_1__2_/cby_1__1_/*pin_O*]</pin>
+        </from_pins>
+        <to_pins>
+          <pin>[get_pins fpga_core_inst/tile_1__2_/grid_clb_1__1_/*pin_I*]</pin>
+        </to_pins>
+      </path>
+      <sdc>
+        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_cb/sdc/disable_timing.tcl</file>
+        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_cb/sdc/enable_cby_routing_timing.tcl</file>
+      </sdc>
+    </task>
+  </strategy> <!-- End of CB MUX timing strategy -->
+</qorso_strategies>

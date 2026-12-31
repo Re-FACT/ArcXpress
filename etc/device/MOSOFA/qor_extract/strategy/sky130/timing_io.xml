@@ -1,0 +1,244 @@
+<?xml version="1.0"?>
+<!--
+  Define a number of strategies, each of which represents how to extract one or a few timing/power variables required by the architecture in the purpose of back-annotation 
+  Qorso strategies can be defined through multiple files and aggregated together by parser 
+-->
+<qorso_strategies>
+  <!-- Each strategy should have a unique name and a specific type: [timing | power ] -->
+  <strategy name="io_a2f_to_fpga_in_delay" type="timing">
+    <!-- Begin of I/O A2F-to-FPGA input time strategy -->
+    <!-- The variable names to appear in the timing YAML file and how the timing data should be extracted -->
+    <summary timing_data="arrival time" data_type="Max" scale_factor="4.12">
+      <variable name="IO_INPAD_MAX_DELAY">A2F-&gt;fpga_in Max</variable>
+      <variable name="IO_INPAD_MIN_DELAY">A2F-&gt;fpga_in Min</variable>
+    </summary>
+    <!-- A timing variable may result from a number of tasks, each of which is designed to extract a specific group of timing paths -->
+    <task name="io_a2f_to_fpga_in">
+      <!-- Multiple designs can be specified to improve the coverage of timing extraction 
+           The designs can be infered from tiles with a given type. In the following example, all the tile whose types are grid_clb will be added to the design list
+           Support regular expression
+        -->
+      <designs auto_infer_from_tile_type="io*">
+      </designs>
+      <path max_delay="0" min_delay="100" delay_type="comb_max" clock_group="CLK0" nworst="1" max_paths="1000">
+        <from_pins>
+          <pin>[get_pins grid_io_*/gfpga_pad_pinput_*A2F*]</pin>
+        </from_pins>
+        <to_pins>
+          <pin>[get_pins grid_io_*/*pin_a2f_o_*]</pin>
+        </to_pins>
+      </path>
+      <sdc>
+        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_io/sdc/tile_disable_timing.tcl</file>
+      </sdc>
+    </task>
+  </strategy>
+  <!-- End of I/O A2F-to-fpga input time strategy -->
+  <strategy name="io_a2f_to_ff_delay" type="timing">
+    <!-- Begin of I/O A2F-to-FF input time strategy -->
+    <!-- The variable names to appear in the timing YAML file and how the timing data should be extracted -->
+    <summary timing_data="arrival time" data_type="Max" scale_factor="2.19">
+      <variable name="IO_I2FF_DELAY">A2F-&gt;IO FF</variable>
+    </summary>
+    <!-- A timing variable may result from a number of tasks, each of which is designed to extract a specific group of timing paths -->
+    <task name="io_a2f_to_ff">
+      <!-- Multiple designs can be specified to improve the coverage of timing extraction 
+           The designs can be infered from tiles with a given type. In the following example, all the tile whose types are grid_clb will be added to the design list
+           Support regular expression
+        -->
+      <designs auto_infer_from_tile_type="io*">
+      </designs>
+      <path max_delay="0" min_delay="100" delay_type="comb_max" clock_group="CLK0" nworst="1" max_paths="1000">
+        <from_pins>
+          <pin>[get_pins grid_io_*/gfpga_pad_pinput_*A2F*]</pin>
+        </from_pins>
+        <to_pins>
+          <pin>[get_pins grid_io_*/*io_pi*/*/*/D*]</pin>
+        </to_pins>
+      </path>
+      <sdc>
+        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_io/sdc/tile_disable_timing.tcl</file>
+        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_io/sdc/tile_disable_routing_timing.tcl</file>
+      </sdc>
+    </task>
+  </strategy>
+  <!-- End of I/O A2F-to-fpga input time strategy -->
+  <strategy name="io_ff2fpga_in_delay" type="timing">
+    <!-- Begin of I/O A2F-to-FF input time strategy -->
+    <!-- The variable names to appear in the timing YAML file and how the timing data should be extracted -->
+    <summary timing_data="arrival time" data_type="Max" scale_factor="1.09">
+      <variable name="IO_FF2I_MAX_DELAY">ff-&gt;fpga_in Max</variable>
+      <variable name="IO_FF2I_MIN_DELAY">ff-&gt;fpga_in Min</variable>
+    </summary>
+    <!-- A timing variable may result from a number of tasks, each of which is designed to extract a specific group of timing paths -->
+    <task name="io_ff2fpga_in">
+      <!-- Multiple designs can be specified to improve the coverage of timing extraction 
+           The designs can be infered from tiles with a given type. In the following example, all the tile whose types are grid_clb will be added to the design list
+           Support regular expression
+        -->
+      <designs auto_infer_from_tile_type="io*">
+      </designs>
+      <path max_delay="0" min_delay="100" delay_type="comb_max" clock_group="CLK0" nworst="1" max_paths="1000">
+        <from_pins>
+          <pin>[get_pins grid_io_*/*io_pi*/*ff*/*/Q*]</pin>
+        </from_pins>
+        <to_pins>
+          <pin>[get_pins grid_io_*/*pin_a2f_o_*]</pin>
+        </to_pins>
+      </path>
+      <sdc>
+        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_io/sdc/tile_disable_timing.tcl</file>
+        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_io/sdc/tile_disable_routing_timing.tcl</file>
+      </sdc>
+    </task>
+  </strategy>
+  <!-- End of I/O A2F-to-fpga input time strategy -->
+  <strategy name="io_fpga_out_to_f2a_delay" type="timing">
+    <!-- Begin of I/O A2F-to-FF input time strategy -->
+    <!-- The variable names to appear in the timing YAML file and how the timing data should be extracted -->
+    <summary timing_data="arrival time" data_type="Max" scale_factor="2.11">
+      <variable name="IO_OUTPAD_MAX_DELAY">fpga_out-&gt;F2A Max</variable>
+      <variable name="IO_OUTPAD_MIN_DELAY">fpga_out-&gt;F2A Min</variable>
+    </summary>
+    <!-- A timing variable may result from a number of tasks, each of which is designed to extract a specific group of timing paths -->
+    <task name="io_fpga_out_to_f2a">
+      <!-- Multiple designs can be specified to improve the coverage of timing extraction 
+           The designs can be infered from tiles with a given type. In the following example, all the tile whose types are grid_clb will be added to the design list
+           Support regular expression
+        -->
+      <designs auto_infer_from_tile_type="io*">
+      </designs>
+      <path max_delay="0" min_delay="100" delay_type="comb_max" clock_group="CLK0" nworst="1" max_paths="1000">
+        <from_pins>
+          <pin>[get_pins grid_io_*/*pin_f2a_i*]</pin>
+        </from_pins>
+        <to_pins>
+          <pin>[get_pins grid_io_*/*gfpga_pad_poutput_F2A*]</pin>
+        </to_pins>
+      </path>
+      <sdc>
+        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_io/sdc/tile_disable_timing.tcl</file>
+      </sdc>
+    </task>
+  </strategy>
+  <!-- End of I/O A2F-to-fpga input time strategy -->
+  <strategy name="io_fpga_out_to_ff_delay" type="timing">
+    <!-- Begin of I/O A2F-to-FF input time strategy -->
+    <!-- The variable names to appear in the timing YAML file and how the timing data should be extracted -->
+    <summary timing_data="arrival time" data_type="Max" scale_factor="1.88">
+      <variable name="IO_FPGA_OUT2FF_DELAY">fpga.out-&gt;ff</variable>
+    </summary>
+    <!-- A timing variable may result from a number of tasks, each of which is designed to extract a specific group of timing paths -->
+    <task name="io_fpga_out2ff">
+      <!-- Multiple designs can be specified to improve the coverage of timing extraction 
+           The designs can be infered from tiles with a given type. In the following example, all the tile whose types are grid_clb will be added to the design list
+           Support regular expression
+        -->
+      <designs auto_infer_from_tile_type="io*">
+      </designs>
+      <path max_delay="0" min_delay="100" delay_type="comb_max" clock_group="CLK0" nworst="1" max_paths="1000">
+        <from_pins>
+          <pin>[get_pins grid_io_*/*pin_f2a_i_*]</pin>
+        </from_pins>
+        <to_pins>
+          <pin>[get_pins grid_io_*/*io_po*/*ff*/*/D*]</pin>
+        </to_pins>
+      </path>
+      <sdc>
+        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_io/sdc/tile_disable_timing.tcl</file>
+        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_io/sdc/tile_disable_routing_timing.tcl</file>
+      </sdc>
+    </task>
+  </strategy>
+  <!-- End of I/O A2F-to-fpga input time strategy -->
+  <strategy name="io_ff_to_fpga_out_delay" type="timing">
+    <!-- Begin of I/O A2F-to-FF input time strategy -->
+    <!-- The variable names to appear in the timing YAML file and how the timing data should be extracted -->
+    <summary timing_data="arrival time" data_type="Max" scale_factor="2.68">
+      <variable name="IO_FF2O_MAX_DELAY">ff-&gt;F2A Max</variable>
+      <variable name="IO_FF2O_MIN_DELAY">ff-&gt;F2A Min</variable>
+    </summary>
+    <!-- A timing variable may result from a number of tasks, each of which is designed to extract a specific group of timing paths -->
+    <task name="io_ff_to_f2a">
+      <!-- Multiple designs can be specified to improve the coverage of timing extraction 
+           The designs can be infered from tiles with a given type. In the following example, all the tile whose types are grid_clb will be added to the design list
+           Support regular expression
+        -->
+      <designs auto_infer_from_tile_type="io*">
+      </designs>
+      <path max_delay="0" min_delay="100" delay_type="comb_max" clock_group="CLK0" nworst="1" max_paths="1000">
+        <from_pins>
+          <pin>[get_pins grid_io_*/*io_po*/*ff*/*/Q*]</pin>
+        </from_pins>
+        <to_pins>
+          <pin>[get_pins grid_io_*/gfpga_pad_poutput_F2A*]</pin>
+        </to_pins>
+      </path>
+      <sdc>
+        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_io/sdc/tile_disable_timing.tcl</file>
+        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_io/sdc/tile_disable_routing_timing.tcl</file>
+      </sdc>
+    </task>
+  </strategy>
+  <!-- End of I/O A2F-to-fpga input time strategy -->
+  <strategy name="io_clk_mux_delay" type="timing">
+    <!-- Begin of I/O A2F-to-FF input time strategy -->
+    <!-- The variable names to appear in the timing YAML file and how the timing data should be extracted -->
+    <summary timing_data="arrival time" data_type="Max" scale_factor="1.95">
+      <variable name="IO_CLK_MAX_DELAY">I/O clock mux</variable>
+    </summary>
+    <!-- A timing variable may result from a number of tasks, each of which is designed to extract a specific group of timing paths -->
+    <task name="io_clk_mux">
+      <!-- Multiple designs can be specified to improve the coverage of timing extraction 
+           The designs can be infered from tiles with a given type. In the following example, all the tile whose types are grid_clb will be added to the design list
+           Support regular expression
+        -->
+      <designs auto_infer_from_tile_type="io*">
+      </designs>
+      <path max_delay="0" min_delay="100" delay_type="comb_max" clock_group="CLK0" nworst="1" max_paths="100">
+        <from_pins>
+          <pin>[get_pins grid_io_*/*pin_clk*]</pin>
+        </from_pins>
+        <to_pins>
+          <pin>[get_pins grid_io_*/*io_pi*/*ff*/*/CK*]</pin>
+          <pin>[get_pins grid_io_*/*io_po*/*ff*/*/CK*]</pin>
+        </to_pins>
+      </path>
+      <sdc>
+        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_io/sdc/tile_disable_timing.tcl</file>
+        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_io/sdc/tile_disable_routing_timing.tcl</file>
+      </sdc>
+    </task>
+  </strategy>
+  <!-- End of I/O A2F-to-fpga input time strategy -->
+  <strategy name="io_rst_mux_delay" type="timing">
+    <!-- Begin of I/O A2F-to-FF input time strategy -->
+    <!-- The variable names to appear in the timing YAML file and how the timing data should be extracted -->
+    <summary timing_data="arrival time" data_type="Max" scale_factor="2.00">
+      <variable name="IO_RST_MAX_DELAY">I/O reset mux</variable>
+    </summary>
+    <!-- A timing variable may result from a number of tasks, each of which is designed to extract a specific group of timing paths -->
+    <task name="io_rst_mux">
+      <!-- Multiple designs can be specified to improve the coverage of timing extraction 
+           The designs can be infered from tiles with a given type. In the following example, all the tile whose types are grid_clb will be added to the design list
+           Support regular expression
+        -->
+      <designs auto_infer_from_tile_type="io*">
+      </designs>
+      <path max_delay="0" min_delay="100" delay_type="comb_max" clock_group="CLK0" nworst="1" max_paths="100">
+        <from_pins>
+          <pin>[get_pins grid_io_*/*pin_reset*]</pin>
+        </from_pins>
+        <to_pins>
+          <pin>[get_pins grid_io_*/*io_pi*/*ff*/*/R*]</pin>
+          <pin>[get_pins grid_io_*/*io_po*/*ff*/*/R*]</pin>
+        </to_pins>
+      </path>
+      <sdc>
+        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_io/sdc/tile_disable_timing.tcl</file>
+        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_io/sdc/tile_disable_routing_timing.tcl</file>
+      </sdc>
+    </task>
+  </strategy>
+  <!-- End of I/O A2F-to-fpga input time strategy -->
+</qorso_strategies>

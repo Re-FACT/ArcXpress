@@ -1,0 +1,34 @@
+<?xml version="1.0"?>
+<!--
+  Define a number of strategies, each of which represents how to extract one or a few timing/power variables required by the architecture in the purpose of back-annotation 
+  Qorso strategies can be defined through multiple files and aggregated together by parser 
+-->
+<qorso_strategies>
+  <!-- Each strategy should have a unique name and a specific type: [timing | power ] -->
+  <strategy name="total_config_power" type="power"> <!-- Begin of CB MUX timing strategy -->
+    <!-- The variable names to appear in the timing YAML file and how the timing data should be extracted -->
+    <summary data_type="total power"/>
+    <!-- A timing variable may result from a number of tasks, each of which is designed to extract a specific group of timing paths --> 
+    <task name="config_power_top">
+      <!-- Multiple designs can be specified to improve the coverage of timing extraction -->
+      <designs>
+        <design>fpga_top</design>
+      </designs>
+      <method>average</method>
+      <app_variables>
+        <variable name="power_default_toggle_rate">0</variable>
+        <variable name="power_default_static_probability">0</variable>
+        <variable name="power_x_transition_derate_factor">0.5</variable>
+        <variable name="power_match_state_for_logic_x">0</variable>
+      </app_variables>
+      <sdc_variables>
+        <variable name="ptpx_reg_clk_derate">0</variable>
+        <variable name="ptpx_cg_clk_derate">0</variable>
+      </sdc_variables>
+      <sdc>
+        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/power_config/sdc/set_config_mode.tcl</file>
+      </sdc>
+      <report_command remove_time_stamp="true">report_power -nosplit -hierarchy -levels 2 -verbose</report_command>
+    </task>
+  </strategy> <!-- End of CB MUX timing strategy -->
+</qorso_strategies>

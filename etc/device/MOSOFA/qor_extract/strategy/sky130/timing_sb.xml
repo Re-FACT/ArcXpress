@@ -1,0 +1,191 @@
+<?xml version="1.0"?>
+<!--
+  Define a number of strategies, each of which represents how to extract one or a few timing/power variables required by the architecture in the purpose of back-annotation 
+  Qorso strategies can be defined through multiple files and aggregated together by parser 
+-->
+<qorso_strategies>
+  <!-- Each strategy should have a unique name and a specific type: [timing | power ] -->
+  <strategy name="sb_L1X_timing" type="timing"> <!-- Begin of SB L1 MUX timing strategy -->
+    <!-- The variable names to appear in the timing YAML file and how the timing data should be extracted -->
+    <summary timing_data="arrival time" data_type="Max" scale_factor="2.90">
+      <variable name="L1X_MUX_DELAY">L1 mux</variable>
+    </summary>
+    <!-- A timing variable may result from a number of tasks, each of which is designed to extract a specific group of timing paths --> 
+    <task name="sbx_L1_mux">
+      <!-- Multiple designs can be specified to improve the coverage of timing extraction -->
+      <designs>
+        <design>fpga_top</design>
+      </designs>
+      <path max_delay="0" min_delay="100" delay_type="comb_max" clock_group="CLK0" nworst="1" max_paths="1000">
+        <from_pins>
+          <pin>fpga_core_inst/*tile_1__1_/sb*/chanx_left_in[0:5]</pin>
+          <pin>[get_pins fpga_core_inst/*tile_1__1_/sb*/*grid*]</pin>
+        </from_pins>
+        <to_pins>
+          <pin>fpga_core_inst/*tile_2__1_/sb*/chanx_left_in[0:5]</pin>
+        </to_pins>
+      </path>
+      <sdc>
+        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_sb/sdc/disable_timing.tcl</file>
+        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_sb/sdc/enable_sbx_L1_timing.tcl</file>
+      </sdc>
+    </task>
+  </strategy> <!-- End of SB L1 MUX timing strategy -->
+  <strategy name="sb_L1Y_timing" type="timing"> <!-- Begin of SB L1 MUX timing strategy -->
+    <!-- The variable names to appear in the timing YAML file and how the timing data should be extracted -->
+    <summary timing_data="arrival time" data_type="Max" scale_factor="2.90">
+      <variable name="L1Y_MUX_DELAY">L1 mux</variable>
+    </summary>
+
+    <task name="sby_L1_mux">
+      <!-- Multiple designs can be specified to improve the coverage of timing extraction -->
+      <designs>
+        <design>fpga_top</design>
+      </designs>
+      <path max_delay="0" min_delay="100" delay_type="comb_max" clock_group="CLK0" nworst="1" max_paths="1000">
+        <from_pins>
+          <pin>fpga_core_inst/*tile_1__2_/sb*/chany_bottom_in[0:5]</pin>
+          <pin>[get_pins fpga_core_inst/*tile_1__2_/sb*/*grid*]</pin>
+        </from_pins>
+        <to_pins>
+          <pin>fpga_core_inst/*tile_1__3_/sb*/chany_bottom_in[0:5]</pin>
+        </to_pins>
+      </path>
+      <sdc>
+        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_sb/sdc/disable_timing.tcl</file>
+        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_sb/sdc/enable_sby_L1_timing.tcl</file>
+      </sdc>
+    </task>
+  </strategy> <!-- End of SB L1 MUX timing strategy -->
+  <strategy name="sb_L2X_timing" type="timing"> <!-- Begin of SB L2 MUX timing strategy -->
+    <!-- The variable names to appear in the timing YAML file and how the timing data should be extracted -->
+    <summary timing_data="arrival time" data_type="Max" scale_factor="3.34">
+      <variable name="L2X_MUX_DELAY">L2 mux</variable>
+    </summary>
+    <!-- A timing variable may result from a number of tasks, each of which is designed to extract a specific group of timing paths --> 
+    <task name="sbx_L2_mux">
+      <!-- Multiple designs can be specified to improve the coverage of timing extraction -->
+      <designs>
+        <design>fpga_top</design>
+      </designs>
+      <path max_delay="0" min_delay="100" delay_type="comb_max" clock_group="CLK0" nworst="1" max_paths="1000">
+        <from_pins>
+          <pin>fpga_core_inst/*tile_1__1_/sb*/chanx_left_in[6:13]</pin>
+          <pin>[get_pins fpga_core_inst/*tile_1__1_/sb*/*grid*]</pin>
+        </from_pins>
+        <to_pins>
+          <pin>fpga_core_inst/*tile_3__1_/sb*/chanx_left_in[7]</pin>
+          <pin>fpga_core_inst/*tile_3__1_/sb*/chanx_left_in[9]</pin>
+          <pin>fpga_core_inst/*tile_3__1_/sb*/chanx_left_in[11]</pin>
+        </to_pins>
+        <through_pins>
+          <pin>fpga_core_inst/*tile_3__1_/sb*/chanx_left_in[6:11]</pin>
+        </through_pins>
+      </path>
+      <sdc>
+        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_sb/sdc/disable_timing.tcl</file>
+        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_sb/sdc/enable_sbx_L2_timing.tcl</file>
+      </sdc>
+    </task>
+  </strategy> <!-- End of SB L2 MUX timing strategy -->
+  <strategy name="sb_L2Y_timing" type="timing"> <!-- Begin of SB L2 MUX timing strategy -->
+    <!-- The variable names to appear in the timing YAML file and how the timing data should be extracted -->
+    <summary timing_data="arrival time" data_type="Max" scale_factor="3.34">
+      <variable name="L2Y_MUX_DELAY">L2 mux</variable>
+    </summary>
+    <task name="sby_L2_mux">
+      <!-- Multiple designs can be specified to improve the coverage of timing extraction -->
+      <designs>
+        <design>fpga_top</design>
+      </designs>
+      <path max_delay="0" min_delay="100" delay_type="comb_max" clock_group="CLK0" nworst="1" max_paths="1000">
+        <from_pins>
+          <pin>fpga_core_inst/*tile_1__2_/sb*/chany_bottom_in[6:11]</pin>
+          <pin>[get_pins fpga_core_inst/*tile_1__2_/sb*/*grid*]</pin>
+        </from_pins>
+        <to_pins>
+          <pin>fpga_core_inst/*tile_1__4_/sb*/chany_bottom_in[7]</pin>
+          <pin>fpga_core_inst/*tile_1__4_/sb*/chany_bottom_in[9]</pin>
+          <pin>fpga_core_inst/*tile_1__4_/sb*/chany_bottom_in[11]</pin>
+        </to_pins>
+        <through_pins>
+          <pin>fpga_core_inst/*tile_1__3_/sb*/chany_bottom_in[6:11]</pin>
+        </through_pins>
+      </path>
+      <sdc>
+        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_sb/sdc/disable_timing.tcl</file>
+        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_sb/sdc/enable_sby_L2_timing.tcl</file>
+      </sdc>
+    </task>
+  </strategy> <!-- End of SB L2 MUX timing strategy -->
+  <strategy name="sb_L4X_timing" type="timing"> <!-- Begin of SB L2 MUX timing strategy -->
+    <!-- The variable names to appear in the timing YAML file and how the timing data should be extracted -->
+    <summary timing_data="arrival time" data_type="Max" scale_factor="3.22">
+      <variable name="L4X_MUX_DELAY">L4 mux</variable>
+    </summary>
+    <!-- A timing variable may result from a number of tasks, each of which is designed to extract a specific group of timing paths --> 
+    <task name="sbx_L4_mux">
+      <!-- Multiple designs can be specified to improve the coverage of timing extraction -->
+      <designs>
+        <design>fpga_top</design>
+      </designs>
+      <path max_delay="0" min_delay="100" delay_type="comb_max" clock_group="CLK0" nworst="1" max_paths="1000">
+        <from_pins>
+          <!-- TODO: This should be auto tuned by routing channel width and segment distribution -->
+          <pin>fpga_core_inst/*tile_1__1_/sb*/chanx_left_in[12:31]</pin>
+          <pin>[get_pins fpga_core_inst/*tile_1__1_/sb*/*grid*]</pin>
+        </from_pins>
+        <to_pins>
+          <pin>fpga_core_inst/*tile_5__1_/sb*/chanx_left_in[15]</pin>
+          <pin>fpga_core_inst/*tile_5__1_/sb*/chanx_left_in[19]</pin>
+          <pin>fpga_core_inst/*tile_5__1_/sb*/chanx_left_in[23]</pin>
+          <pin>fpga_core_inst/*tile_5__1_/sb*/chanx_left_in[27]</pin>
+          <pin>fpga_core_inst/*tile_5__1_/sb*/chanx_left_in[31]</pin>
+        </to_pins>
+        <through_pins>
+          <pin>fpga_core_inst/*tile_2__1_/sb*/chanx_left_in[12:31]</pin>
+          <pin>fpga_core_inst/*tile_3__1_/sb*/chanx_left_in[12:31]</pin>
+          <pin>fpga_core_inst/*tile_4__1_/sb*/chanx_left_in[12:31]</pin>
+        </through_pins>
+      </path>
+      <sdc>
+        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_sb/sdc/disable_timing.tcl</file>
+        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_sb/sdc/enable_sbx_L4_timing.tcl</file>
+      </sdc>
+    </task>
+  </strategy> <!-- End of SB L2 MUX timing strategy -->
+  <strategy name="sb_L4Y_timing" type="timing"> <!-- Begin of SB L2 MUX timing strategy -->
+    <!-- The variable names to appear in the timing YAML file and how the timing data should be extracted -->
+    <summary timing_data="arrival time" data_type="Max" scale_factor="3.22">
+      <variable name="L4Y_MUX_DELAY">L4 mux</variable>
+    </summary>
+    <task name="sby_L4_mux">
+      <!-- Multiple designs can be specified to improve the coverage of timing extraction -->
+      <designs>
+        <design>fpga_top</design>
+      </designs>
+      <path max_delay="0" min_delay="100" delay_type="comb_max" clock_group="CLK0" nworst="1" max_paths="1000">
+        <from_pins>
+          <pin>fpga_core_inst/*tile_1__2_/sb*/chany_bottom_in[12:31]</pin>
+          <pin>[get_pins fpga_core_inst/*tile_1__2_/sb*/*grid*]</pin>
+        </from_pins>
+        <to_pins>
+          <pin>fpga_core_inst/*tile_1__6_/sb*/chany_bottom_in[15]</pin>
+          <pin>fpga_core_inst/*tile_1__6_/sb*/chany_bottom_in[19]</pin>
+          <pin>fpga_core_inst/*tile_1__6_/sb*/chany_bottom_in[23]</pin>
+          <pin>fpga_core_inst/*tile_1__6_/sb*/chany_bottom_in[27]</pin>
+          <pin>fpga_core_inst/*tile_1__6_/sb*/chany_bottom_in[31]</pin>
+        </to_pins>
+        <through_pins>
+          <pin>fpga_core_inst/*tile_1__3_/sb*/chany_bottom_in[12:31]</pin>
+          <pin>fpga_core_inst/*tile_1__4_/sb*/chany_bottom_in[12:31]</pin>
+          <pin>fpga_core_inst/*tile_1__5_/sb*/chany_bottom_in[12:31]</pin>
+        </through_pins>
+      </path>
+      <sdc>
+        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_sb/sdc/disable_timing.tcl</file>
+        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_sb/sdc/enable_sby_L4_timing.tcl</file>
+      </sdc>
+    </task>
+  </strategy> <!-- End of SB L2 MUX timing strategy -->
+</qorso_strategies>
