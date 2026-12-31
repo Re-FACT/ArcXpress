@@ -115,6 +115,7 @@ class QorsoStrategy {
   std::vector<std::string> strategies() const;
 
  public: /* -- Mutators -- */
+  void set_tool_name(const std::string& val);
   void set_netlist_input(const std::string& val);
   int set_netlist_type(const std::string& val);
   void add_netlist_exclude(const std::string& val);
@@ -259,6 +260,7 @@ class QorsoStrategy {
   std::map<std::string, std::string> reserved_keywords_;
   /* General settings */
   std::string name_;
+  std::string tool_name_;
   std::string root_path_;
   std::string tech_name_;
   std::string corner_tag_;
@@ -302,11 +304,7 @@ class QorsoStrategy {
   std::string summary_rpt_dirpath_;
 
   /* Constants for YAML writer */
-  std::string YAML_DEVICE_NODE_;
-  std::string YAML_DEVICE_NAME_;
-  std::string YAML_DEVICE_VERSION_;
   std::string YAML_TECH_NODE_;
-  std::string YAML_TECH_ROOT_;
   std::string YAML_TECH_CORNER_;
   std::string YAML_TECH_CORNER_PVT_;
   std::string YAML_TECH_CORNER_RC_;
@@ -321,6 +319,7 @@ class QorsoStrategy {
   std::string YAML_SPEF_INCLUDE_;
 
   std::string YAML_POWER_TASK_NODE_;
+  std::string YAML_POWER_TASK_TOOL_;
   std::string YAML_POWER_TASK_NAME_;
   std::string YAML_POWER_TASK_DESIGN_;
   std::string YAML_POWER_TASK_METHOD_;
@@ -354,6 +353,7 @@ class QorsoStrategy {
   std::string YAML_POWER_SUMMARY_TASKS_;
 
   std::string YAML_TIMING_TASK_NODE_;
+  std::string YAML_TIMING_TASK_TOOL_;
   std::string YAML_BENCHMARK_TIMING_TASK_NODE_;
   std::string YAML_TIMING_TASK_NAME_;
   std::string YAML_TIMING_TASK_DESIGN_;

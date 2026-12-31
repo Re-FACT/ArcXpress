@@ -24,7 +24,9 @@ int setup_qor_manager_post_synth(const TapeoutManager& to_mgr, const NetlistDevM
                                  const PdkManager& pdk_mgr, QorManager& qor_mgr,
                                  const TapeoutManager::e_qorso_task_type& qor_type,
                                  const std::string& req_qtask_name, const std::string& qor_corner,
-                                 const std::string& clk_freq, const bool& verbose) {
+                                 const std::string& clk_freq,
+                                 const std::string& sta_tool_name,
+                                 const bool& verbose) {
   /* Add corner map */
   /* TODO: Support ocv corner from project file */
   std::string tag = qor_corner;
@@ -55,6 +57,7 @@ int setup_qor_manager_post_synth(const TapeoutManager& to_mgr, const NetlistDevM
     QorsoTaskId qor_task_id = qor_mgr.create_task(qtask_name, to_mgr.qorso_task_type(qtask_name));
 
     qor_mgr.set_task_config(qor_task_id, to_mgr.qorso_task_config(qtask_name, pdk_mgr.name()));
+    qor_mgr.set_task_tool_config(qor_task_id, to_mgr.qorso_task_tool_config(qtask_name, pdk_mgr.name()));
 
     added_num_tasks++;
   }
@@ -76,7 +79,9 @@ int setup_qor_manager_post_synth(const TapeoutManager& to_mgr, const NetlistDevM
     nd_mgr.file(fb_type, NetlistDevManager::e_file_type::FABRIC_HIERARCHY_FILE, verbose);
   qor_mgr.set_tile_reference_file(tref_fpath);
   qor_mgr.set_fabric_hierarchy_file(fb_hie_fpath);
-
+  if (!qor_mgr.set_sta_tool(sta_tool_name)) {
+    return openfpga::CMD_EXEC_FATAL_ERROR;
+  }
   /* Set global clock period */
   int status = qor_mgr.set_gclk_port(nd_mgr.gclk_port());
   if (status != openfpga::CMD_EXEC_SUCCESS) {

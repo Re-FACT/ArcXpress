@@ -582,6 +582,7 @@ int extract_netlist_qor(ArcxpressContext& arcxpress_ctx, const openfpga::Command
 #endif
   openfpga::CommandOptionId opt_run = cmd.option("run");
   openfpga::CommandOptionId opt_dryrun = cmd.option("dryrun");
+  openfpga::CommandOptionId opt_tool = cmd.option("tool");
   openfpga::CommandOptionId opt_task_name = cmd.option("task_name");
   openfpga::CommandOptionId opt_type = cmd.option("type");
   openfpga::CommandOptionId opt_corner = cmd.option("corner");
@@ -623,10 +624,10 @@ int extract_netlist_qor(ArcxpressContext& arcxpress_ctx, const openfpga::Command
   NetlistDevManager nd_mgr(to_mgr, run, pdk_mgr);
 
   /* Setup Qor types */
-  TapeoutManager::e_qorso_task_type qor_type = TapeoutManager::e_qorso_task_type::NUM_TYPES;
+  TapeoutManager::e_qextract_task_type qor_type = TapeoutManager::e_qextract_task_type::NUM_TYPES;
   if (cmd_ctx.option_enable(cmd, opt_type)) {
-    qor_type = to_mgr.str2qorso_task_type(cmd_ctx.option_value(cmd, opt_type), true);
-    if (!to_mgr.valid_qorso_task_type(qor_type)) {
+    qor_type = to_mgr.str2qextract_task_type(cmd_ctx.option_value(cmd, opt_type), true);
+    if (!to_mgr.valid_qextract_task_type(qor_type)) {
       return openfpga::CMD_EXEC_FATAL_ERROR;
     }
   }
@@ -655,11 +656,16 @@ int extract_netlist_qor(ArcxpressContext& arcxpress_ctx, const openfpga::Command
   for (auto corner_to_sweep : corners_to_sweep) {
     /* Each time the QoR manager is refreshed. Otherwise, tasks are accumulated*/
     QorManager qor_mgr(nd_mgr.project_home_dir().string(), to_mgr, pdk_mgr);
+    /* Get STA tool */
+    std::string sta_tool = qor_mgr.default_sta_tool();
+    if (cmd_ctx.option_enable(cmd, opt_tool)) {
+      sta_tool = cmd_ctx.option_value(cmd, opt_tool);
+    }
 
     /* Setup QOR manager - handles all tasks including timing_gclk uniformly */
     status =
       setup_qor_manager_post_synth(to_mgr, nd_mgr, pdk_mgr, qor_mgr, qor_type, req_qor_task_name,
-                                   corner_to_sweep, clk_freq, verbosity == 1);
+                                   corner_to_sweep, clk_freq, sta_tool, verbosity == 1);
     if (status != openfpga::CMD_EXEC_SUCCESS) {
       VTR_LOG_ERROR("Failed to setup QOR manager\n");
       return openfpga::CMD_EXEC_FATAL_ERROR;
@@ -673,7 +679,7 @@ int extract_netlist_qor(ArcxpressContext& arcxpress_ctx, const openfpga::Command
     if (cmd_ctx.option_enable(cmd, opt_j)) {
       max_jobs = std::stoi(cmd_ctx.option_value(cmd, opt_j));
     }
-    status = qor_mgr.extract_qor(to_mgr.qorso_bin_path(), dryrun, max_jobs, verbosity == 1);
+    status = qor_mgr.extract_qor(to_mgr.qextract_bin_path(), to_mgr.opensta_bin_path(), dryrun, max_jobs, verbosity == 1);
     if (status != openfpga::CMD_EXEC_SUCCESS) {
       return openfpga::CMD_EXEC_FATAL_ERROR;
     }

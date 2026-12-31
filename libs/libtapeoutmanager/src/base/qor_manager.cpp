@@ -12,6 +12,7 @@
 #include "vtr_assert.h"
 #include "vtr_log.h"
 #include "write_xml_pdk_manager.h"
+#include "tool_config_rewriter.h"
 
 namespace arcxpress {  // Begin namespace arcxpress
 
@@ -21,6 +22,7 @@ QorManager::QorManager(const std::string& root_path, const TapeoutManager& to_mg
   booting_root_ = to_mgr.booting_root();
   root_path_ = root_path;
   proj_name_ = to_mgr.name();
+  sta_tool_type_ = e_synth_tool_type::OPENSTA;
   is_valid_ = false;
 
   PYTHON_COMMAND_ = to_mgr.python_bin_path();
@@ -34,6 +36,7 @@ QorManager::QorManager(const std::string& root_path, const TapeoutManager& to_mg
   QORSO_DYNAMIC_POWER_TASK_NAME_ = "dynamic_power";
   QORSO_STA_TASK_NAME_ = "sta";
   QORSO_CONFIG_FILENAME_ = "qorso_task.yaml";
+  QORSO_TOOL_CONFIG_FILENAME_ = "qorso_tool_config.yaml";
   QORSO_LOG_FILENAME_ = "qorso_run.log";
   PDK_DIR_NAME_ = "pdk";
   NETLIST_DIR_NAME_ = "netlist";
@@ -51,6 +54,8 @@ QorManager::QorManager(const std::string& root_path, const TapeoutManager& to_mg
 
   FILE_NAMES_ = {"qor_pdk_config.xml"};
   FILE_TAGS_ = {"pdk config for qorso"};
+
+  STA_TOOL_TYPE_STRING_ = {"opensta", "snps_ptpx"};
 }
 
 std::string QorManager::file(const e_file_type& f_type, const bool& verbose) const {
@@ -292,6 +297,13 @@ std::string QorManager::qorso_grst_custom_sdc_bitstream_value_file(const size_t&
     .string();
 }
 
+std::string QorManager::qorso_tool_config_file(const size_t& task_id) const {
+  std::filesystem::path task_root_dir = qorso_task_root(task_id);
+  return std::filesystem::path(task_root_dir / std::filesystem::path(QORSO_CONFIG_DIR_NAME_) /
+                               std::filesystem::path(QORSO_TOOL_CONFIG_FILENAME_))
+    .string();
+}
+
 std::string QorManager::qorso_config_file(const size_t& task_id) const {
   std::filesystem::path task_root_dir = qorso_task_root(task_id);
   return std::filesystem::path(task_root_dir / std::filesystem::path(QORSO_CONFIG_DIR_NAME_) /
@@ -337,7 +349,7 @@ std::string QorManager::qorso_custom_sdc_dir_benchmark_sta(const std::string& bm
     .string();
 }
 
-int QorManager::setup_qorso_task(const size_t& task_id, const bool& verbose) const {
+int QorManager::setup_qorso_task(const size_t& task_id, const std::string& sta_tool_bin, const bool& verbose) const {
   std::filesystem::path task_root_dir = qorso_task_root(task_id);
   openfpga::create_directory(task_root_dir.string(), true, verbose);
   VTR_LOGV(verbose, "Create runtime directory '%s'\n", task_root_dir.string().c_str());
@@ -345,11 +357,23 @@ int QorManager::setup_qorso_task(const size_t& task_id, const bool& verbose) con
   std::string src_cfg_fpath = std::filesystem::path(qor_task_config_[task_id]).string();
   std::string des_cfg_fpath = qorso_config_file(task_id);
 
+  /* Generate tool config file*/
+  VTR_LOG("Initializing tool configuration for Qor extraction\n");
+  std::filesystem::path src_tool_fpath = std::filesystem::path(qor_task_tool_config_[task_id]).string();
+  std::filesystem::path des_tool_fpath = qorso_tool_config_file(task_id);
+  openfpga::create_directory(des_tool_fpath.lexically_normal().make_preferred().parent_path().string(), true, verbose);
+  ToolConfigRewriter tool_cfg_rewriter(src_tool_fpath.lexically_normal().make_preferred().string());
+  tool_cfg_rewriter.set_bin(sta_tool_type2str(e_sta_tool_type::OPENSTA), sta_tool_bin);
+  tool_cfg_rewriter.write(des_tool_fpath.lexically_normal().make_preferred().string());
+  VTR_LOG("Done\n");
+
+
   /* TODO: Initialize */
   std::array<std::string, 4> corner_info = {corner_tag_, corner_map_[0], corner_map_[1],
                                             corner_map_[2]};
   QorsoStrategy qs_strtg(qor_task_names_[task_id], booting_root_, pdk_mgr_->name(), corner_info);
   qs_strtg.set_netlist_input(std::string("./") + NETLIST_DIR_NAME_);
+  qs_strtg.set_tool_name(sta_tool_type2str(sta_tool_type_));
   qs_strtg.set_netlist_type(src_netlist_type_);
   qs_strtg.set_task_report_dirpath(timing_report_dirpath_);
   qs_strtg.set_summary_report_dirpath(ppa_summary_dirpath_);
@@ -789,10 +813,11 @@ int QorManager::run_qorso_task(const std::string& qorso_bin_path, const size_t& 
                                const bool& verbose) const {
   std::string qorso_cmd(std::string(PYTHON_COMMAND_) + std::string(" ") + qorso_bin_path);
   qorso_cmd += std::string(" --config ") + qorso_config_file(task_id);
+  qorso_cmd += std::string(" --tool_config ") + qorso_tool_config_file(task_id);
   qorso_cmd += std::string(" --jobs ") + std::to_string(max_jobs);
 
   std::string pdk_config_fpath = file(e_file_type::PDK_CONFIG, verbose);
-  qorso_cmd += std::string(" --custom_pdk ") + pdk_config_fpath;
+  qorso_cmd += std::string(" --pdk_config ") + pdk_config_fpath;
 
   std::string log_fpath = qorso_log_file(task_id);
   qorso_cmd += std::string(" --log_mode both ");
@@ -1018,10 +1043,11 @@ int QorManager::parse_qorso_result(const std::string& qorso_bin_path, const size
                                    const size_t& task_id, const bool& verbose) const {
   std::string qorso_cmd(std::string(PYTHON_COMMAND_) + std::string(" ") + qorso_bin_path);
   qorso_cmd += std::string(" --config ") + qorso_config_file(task_id);
+  qorso_cmd += std::string(" --tool_config ") + qorso_tool_config_file(task_id);
   qorso_cmd += std::string(" --jobs ") + std::to_string(max_jobs);
 
   std::string pdk_config_fpath = file(e_file_type::PDK_CONFIG, verbose);
-  qorso_cmd += std::string(" --custom_pdk ") + pdk_config_fpath;
+  qorso_cmd += std::string(" --pdk_config ") + pdk_config_fpath;
 
   qorso_cmd += std::string(" --parse_report_only ");
 
@@ -1054,7 +1080,9 @@ int QorManager::parse_qorso_result(const std::string& qorso_bin_path, const size
   return openfpga::CMD_EXEC_SUCCESS;
 }
 
-int QorManager::extract_qor(const std::string& qorso_bin_path, const bool& dryrun,
+int QorManager::extract_qor(const std::string& qorso_bin_path,
+                            const std::string& sta_bin_path,
+                            const bool& dryrun,
                             const size_t& max_jobs, const bool& verbose) const {
   int num_err = 0;
   /* Corner map for spef */
@@ -1074,7 +1102,7 @@ int QorManager::extract_qor(const std::string& qorso_bin_path, const bool& dryru
   /* Setup runtime for all the tasks  */
   for (size_t itask = 0; itask < qor_task_names_.size(); ++itask) {
     VTR_LOGV(verbose, "Setting up Qorso task '%s'\n", qor_task_names_[itask].c_str());
-    num_err += setup_qorso_task(itask, verbose);
+    num_err += setup_qorso_task(itask, sta_bin_path, verbose);
     if (num_err != openfpga::CMD_EXEC_SUCCESS) {
       VTR_LOG_ERROR("Failed setting up Qorso task '%s'\n", qor_task_names_[itask].c_str());
       return openfpga::CMD_EXEC_FATAL_ERROR;
@@ -1493,6 +1521,67 @@ int QorManager::set_grst_sdc_file_value_dirpath(const size_t& idx, const std::st
   }
   grst_sdc_file_value_paths_[idx] = val;
   return openfpga::CMD_EXEC_SUCCESS;
+}
+
+QorManager::e_sta_tool_type QorManager::str2sta_tool_type(
+  const std::string& str, const bool& verbose) const {
+  for (int itype = size_t(QorManager::e_sta_tool_type::OPENSTA);
+       itype != size_t(QorManager::e_sta_tool_type::NUM_TYPES); ++itype) {
+    if (str == std::string(STA_TOOL_TYPE_STRING_[itype])) {
+      return static_cast<QorManager::e_sta_tool_type>(itype);
+    }
+  }
+  VTR_LOGV_ERROR(verbose, "Invalid type of STA tool! Expect %s\n",
+                 sta_tool_type_all2str().c_str());
+  return QorManager::e_sta_tool_type::NUM_TYPES;
+}
+
+std::string QorManager::sta_tool_type2str(const QorManager::e_sta_tool_type& type,
+                                                   const bool& verbose) const {
+  if (!valid_sta_tool_type(type)) {
+    VTR_LOGV_ERROR(verbose, "Invalid type of STA tool! Expect %s\n",
+                   sta_tool_type_all2str().c_str());
+    return std::string();
+  }
+  return std::string(STA_TOOL_TYPE_STRING_[size_t(type)]);
+}
+
+std::string QorManager::sta_tool_type_all2str() const {
+  std::string full_types = "[";
+  for (int itype = size_t(QorManager::e_sta_tool_type::OPENSTA);
+       itype != size_t(QorManager::e_sta_tool_type::NUM_TYPES); ++itype) {
+    full_types += std::string(STA_TOOL_TYPE_STRING_[itype]) + std::string("|");
+  }
+  full_types.pop_back();
+  full_types += "]";
+  return full_types;
+}
+
+bool QorManager::valid_sta_tool_type(
+  const QorManager::e_sta_tool_type& st_type) const {
+  return st_type != QorManager::e_sta_tool_type::NUM_TYPES;
+}
+
+void QorManager::check_valid_sta_tool_type(
+  const QorManager::e_sta_tool_type& st_type) const {
+  if (!valid_sta_tool_type(st_type)) {
+    VTR_LOG_ERROR("Invalid type for STA tool!");
+    exit(openfpga::CMD_EXEC_FATAL_ERROR);
+  }
+}
+
+bool QorManager::set_sta_tool(const std::string& val) {
+  /* Sanity checks */
+  sta_tool_type_ = str2sta_tool_type(val, true);
+  if (!valid_sta_tool_type(sta_tool_type_)) {
+    VTR_LOG_ERROR("Invalid type '%s' for STA tool!", val.c_str());
+    return false;
+  }
+  return true;
+}
+
+std::string QorManager::default_sta_tool() const {
+  return sta_tool_type2str(e_sta_tool_type::OPENSTA);
 }
 
 }  // End namespace arcxpress

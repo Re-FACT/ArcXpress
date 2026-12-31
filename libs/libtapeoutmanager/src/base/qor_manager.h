@@ -29,6 +29,11 @@ class QorManager {
     PDK_CONFIG,
     NUM_TYPES /* Count the number of types, also this is an invalid type */
   };
+  enum class e_sta_tool_type {
+    OPENSTA = 0,
+    SNPS_PTPX,
+    NUM_TYPES /* Count the number of types, also this is an invalid type */
+  };
 
  private: /* -- Types for internal use only -- */
  public:  /* -- Constructors -- */
@@ -36,10 +41,13 @@ class QorManager {
 
  public: /* -- Aggregators -- */
  public: /* -- Accessors -- */
+  std::string default_sta_tool() const;
   /* Generate the path to input/output files for each step */
   std::string file(const e_file_type& f_type, const bool& verbose) const;
   int arch_timing_files(std::vector<std::string>& files) const;
-  int extract_qor(const std::string& qor_bin_path, const bool& dryrun, const size_t& max_jobs,
+  int extract_qor(const std::string& qor_bin_path,
+                  const std::string& sta_bin_path,
+                  const bool& dryrun, const size_t& max_jobs,
                   const bool& verbose) const;
   int extract_and_report_static_power(std::string& spwr_str, const bool& verbose) const;
   int extract_and_report_benchmark_power(std::string& spwr_str, const std::string& bm_name,
@@ -69,9 +77,11 @@ class QorManager {
   int set_grst_port(const openfpga::BasicPort& val);
   int set_gclk_sdc_file_value_dirpath(const size_t& idx, const std::string& val);
   int set_grst_sdc_file_value_dirpath(const size_t& idx, const std::string& val);
+  bool set_sta_tool(const std::string& val);
 
  public: /* -- Validator -- */
   bool valid_file_type(const e_file_type& f_type) const;
+  bool valid_sta_tool_type(const e_sta_tool_type& st_type) const;
   bool valid_task(const QorsoTaskId& task_id) const;
 
  public: /* Public utility */
@@ -84,6 +94,10 @@ class QorManager {
                         const bool& dryrun, const size_t& max_jobs, const bool& verbose) const;
   std::string qorso_custom_sdc_dir_benchmark_sta(const std::string& bm_name) const;
 
+  e_sta_tool_type str2sta_tool_type(const std::string& str, const bool& verbose = false) const;
+  std::string sta_tool_type2str(const e_sta_tool_type& type, const bool& verbose = false) const;
+  std::string sta_tool_type_all2str() const;
+
  private: /* Private utility */
   /* A complete process to copy a file from a source to a destination. Support to copy as a symbolic
    * link It will create directories if does not exist Sanity checks will be applied:
@@ -92,11 +106,12 @@ class QorManager {
    */
   int copy_file_with_mkdir(const std::string& src_file, const std::string& des_file,
                            const bool& symlink, const bool& verbose) const;
-  int setup_qorso_task(const size_t& task_id, const bool& verbose) const;
+  int setup_qorso_task(const size_t& task_id, const std::string& sta_bin_path, const bool& verbose) const;
 
   int run_qorso_task(const std::string& qorso_bin_path, const size_t& max_jobs,
                      const size_t& task_id, const bool& dryrun, const bool& verbose) const;
 
+  std::string qorso_tool_config_file(const size_t& task_id) const;
   std::string qorso_log_file(const size_t& task_id) const;
   std::string qorso_config_file(const size_t& task_id) const;
   std::string qorso_custom_sdc_dir(const size_t& task_id) const;
@@ -145,12 +160,14 @@ class QorManager {
 
  private: /* -- Private Validator -- */
   void check_valid_file_type(const e_file_type& f_type) const;
+  void check_valid_sta_tool_type(const e_sta_tool_type& st_type) const;
 
  private: /* -- Internal data -- */
   /* Basic information */
   std::string booting_root_;
   std::string root_path_;
   std::string proj_name_;
+  e_sta_tool_type sta_tool_type_;
 
   /* Source file lists */
   std::string src_netlist_type_;
@@ -158,6 +175,7 @@ class QorManager {
   std::vector<std::string> qor_task_names_;
   std::vector<TapeoutManager::e_qorso_task_type> qor_task_types_;
   std::vector<std::string> qor_task_config_;
+  std::vector<std::string> qor_task_tool_config_;
 
   std::string src_tile_ref_fpath_;
   std::string src_fabric_hierarchy_fpath_;
@@ -188,6 +206,7 @@ class QorManager {
   /* Constants */
   std::array<std::string, size_t(e_file_type::NUM_TYPES)> FILE_NAMES_;
   std::array<std::string, size_t(e_file_type::NUM_TYPES)> FILE_TAGS_;
+  std::array<std::string, size_t(e_sta_tool_type::NUM_TYPES)> STA_TOOL_TYPE_STRING_;
 
   /* Directory names */
   std::string QORSO_DIR_NAME_;
@@ -199,6 +218,7 @@ class QorManager {
   std::string QORSO_DYNAMIC_POWER_TASK_NAME_;
   std::string QORSO_STA_TASK_NAME_;
   std::string QORSO_CONFIG_FILENAME_;
+  std::string QORSO_TOOL_CONFIG_FILENAME_;
   std::string QORSO_LOG_FILENAME_;
   std::string PDK_DIR_NAME_;
   std::string NETLIST_DIR_NAME_;

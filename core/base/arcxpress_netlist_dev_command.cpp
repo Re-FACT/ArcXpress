@@ -207,6 +207,11 @@ static openfpga::ShellCommandId add_arcxpress_extract_netlist_qor_command(
     "config_power ]. If not specified, all the PPA metrics will be extracted.");
   shell_cmd.set_option_require_value(opt_type, openfpga::OPT_STRING);
 
+  openfpga::CommandOptionId opt_tool = shell_cmd.add_option(
+    "tool", false,
+    "Specify the name of STA tool to use. Can be [opensta|snps_ptpx]. By default, opensta is used");
+  shell_cmd.set_option_require_value(opt_tool, openfpga::OPT_STRING);
+
   openfpga::CommandOptionId opt_task_name = shell_cmd.add_option(
     "task_name", false,
     "Specify the name of PPA task to be extracted. Must be a valid one specified in the selected "

@@ -18,6 +18,7 @@ QorsoStrategy::QorsoStrategy(const std::string& name, const std::string& root_pa
   name_ = name;
   root_path_ = root_path;
   tech_name_ = tech_name;
+  tool_name_ = "opensta";
   corner_tag_ = corner_tags[0];
   pvt_corner_ = corner_tags[1];
   rc_corner_ = corner_tags[2];
@@ -45,6 +46,7 @@ QorsoStrategy::QorsoStrategy(const std::string& name, const std::string& root_pa
 
   YAML_POWER_TASK_NODE_ = "report_power";
   YAML_POWER_TASK_NAME_ = "name";
+  YAML_POWER_TASK_TOOL_ = "tool";
   YAML_POWER_TASK_DESIGN_ = "design";
   YAML_POWER_TASK_METHOD_ = "method";
   YAML_POWER_TASK_VARIABLES_ = "variables";
@@ -78,6 +80,7 @@ QorsoStrategy::QorsoStrategy(const std::string& name, const std::string& root_pa
 
   YAML_TIMING_TASK_NODE_ = "report_timing";
   YAML_TIMING_TASK_NAME_ = "name";
+  YAML_TIMING_TASK_TOOL_ = "tool";
   YAML_TIMING_TASK_DESIGN_ = "current_design";
   YAML_TIMING_TASK_REPORT_ = "report_file";
   YAML_TIMING_TASK_PATH_ = "path";
@@ -630,6 +633,7 @@ int QorsoStrategy::add_strategy_constant_variable(const std::string& var_name, c
   return openfpga::CMD_EXEC_SUCCESS;
 }
 
+void QorsoStrategy::set_tool_name(const std::string& val) { tool_name_ = val; }
 void QorsoStrategy::set_netlist_input(const std::string& val) { netlist_input_ = val; }
 void QorsoStrategy::set_task_report_dirpath(const std::string& val) { task_rpt_dirpath_ = val; }
 void QorsoStrategy::set_summary_report_dirpath(const std::string& val) {
@@ -939,10 +943,6 @@ bool QorsoStrategy::valid_power_task(const std::string& strtg_name,
 
 int QorsoStrategy::add_yaml_tech_info(YAML::Node& config) const {
   int num_err = 0;
-  config[YAML_DEVICE_NODE_][YAML_DEVICE_NAME_] = "alkaid";
-  config[YAML_DEVICE_NODE_][YAML_DEVICE_VERSION_] = "s40ulp";
-  /* Dummy string. It will be ignored whatever */
-  config[YAML_TECH_NODE_][YAML_TECH_ROOT_] = "${PDK_ROOT}";
   config[YAML_TECH_NODE_][YAML_TECH_CORNER_][YAML_TECH_CORNER_PVT_] = pvt_corner_;
   config[YAML_TECH_NODE_][YAML_TECH_CORNER_][YAML_TECH_CORNER_RC_] = rc_corner_;
   config[YAML_TECH_NODE_][YAML_TECH_CORNER_][YAML_TECH_CORNER_OCV_] = ocv_corner_;
@@ -1022,6 +1022,7 @@ int QorsoStrategy::add_yaml_report_timing_task(
   const std::map<std::string, size_t>& local_gvars) const {
   int num_err = 0;
   task_node[YAML_TIMING_TASK_NAME_] = report_timing_task_name(task_id, local_gvars);
+  task_node[YAML_TIMING_TASK_TOOL_] = tool_name_;
   for (std::string dsgn_name : timing_tasks_[task_id].designs) {
     task_node[YAML_TIMING_TASK_DESIGN_].push_back(dsgn_name);
   }
@@ -1315,6 +1316,7 @@ int QorsoStrategy::add_yaml_report_dynamic_power_task(YAML::Node& task_node,
 
   task_node[YAML_POWER_TASK_NAME_] = bm_name + "_dynamic";
   task_node[YAML_POWER_TASK_METHOD_] = "time_based";
+  task_node[YAML_POWER_TASK_TOOL_] = tool_name_;
   task_node[YAML_POWER_TASK_DESIGN_].push_back("fpga_top");
   task_node[YAML_POWER_TASK_BENCHMARK_] = bm_name;
   task_node[YAML_POWER_TASK_BITSTREAM_][YAML_POWER_TASK_BITSTREAM_BASE_] =
@@ -1436,6 +1438,7 @@ int QorsoStrategy::add_yaml_report_power_task(YAML::Node& task_node, const size_
   int num_err = 0;
 
   task_node[YAML_POWER_TASK_NAME_] = report_power_task_name(task_id);
+  task_node[YAML_POWER_TASK_TOOL_] = tool_name_;
   for (std::string dsgn_name : power_tasks_[task_id].designs) {
     task_node[YAML_POWER_TASK_DESIGN_].push_back(dsgn_name);
   }
