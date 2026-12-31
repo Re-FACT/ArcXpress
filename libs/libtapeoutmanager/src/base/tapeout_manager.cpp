@@ -97,6 +97,7 @@ TapeoutManager::TapeoutManager() {
   NETLIST_MAKEUP_BIN_RELPATH_ = KW_ROOT_ + "/etc/utils/netlist_makeup/netlist_makeup.py";
   CCFF_MAKEUP_BIN_RELPATH_ = KW_ROOT_ + "/etc/utils/netlist_makeup/ccff_makeup.py";
   SYNTH_BIN_RELPATH_ = KW_ROOT_ + "/etc/utils/qsyn/scripts/run_qsyn_task.py";
+  QORSTA_BIN_RELPATH_ = KW_ROOT_ + "/build/libs/OpenSTA/bin/sta";
   FRONTEND_BIN_RELPATH_ = KW_ROOT_ + "/build/libs/arcxpress_frontend/yosys/bin/yosys";
   FRONTEND_CELL_LIB_RELPATH_ =
     KW_ROOT_ + "/build/libs/arcxpress_frontend/yosys/share/yosys/Yosuf";
@@ -229,6 +230,11 @@ std::string TapeoutManager::ccff_makeup_bin_path() const {
 std::string TapeoutManager::synth_bin_path() const {
   check_valid();
   return replace_reserved_keywords(SYNTH_BIN_RELPATH_);
+}
+
+std::string TapeoutManager::qor_sta_bin_path() const {
+  check_valid();
+  return replace_reserved_keywords(QORSTA_BIN_RELPATH_);
 }
 
 std::string TapeoutManager::frontend_bin_path() const {
@@ -2296,6 +2302,9 @@ int TapeoutManager::load_boot_config(const BootConfig& boot_cfg) {
         break;
       case BootConfig::e_bin_type::NETLIST_SYNTH:
         SYNTH_BIN_RELPATH_ = boot_cfg.bin_relpath(bin_type);
+        break;
+      case BootConfig::e_bin_type::QORSTA:
+        QORSTA_BIN_RELPATH_ = boot_cfg.bin_relpath(bin_type);
         break;
       case BootConfig::e_bin_type::FRONTEND:
         FRONTEND_BIN_RELPATH_ = boot_cfg.bin_relpath(bin_type);

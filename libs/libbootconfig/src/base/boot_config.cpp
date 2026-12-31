@@ -17,6 +17,7 @@ BootConfig::BootConfig() {
                       "netlist_makeup",
                       "ccff_makeup",
                       "netlist_synthesis",
+                      "qor_sta",
                       "frontend",
                       "frontend_cell_lib",
                       "qor_extraction",

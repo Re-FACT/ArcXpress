@@ -27,6 +27,7 @@ class BootConfig {
     NETLIST_MAKEUP,
     CCFF_MAKEUP,
     NETLIST_SYNTH,
+    QORSTA,
     FRONTEND,
     FRONTEND_CELL_LIB,
     QORSO,

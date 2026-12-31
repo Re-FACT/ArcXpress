@@ -337,6 +337,7 @@ class TapeoutManager {
   std::string netlist_makeup_bin_path() const;
   std::string ccff_makeup_bin_path() const;
   std::string synth_bin_path() const;
+  std::string qorsta_bin_path() const;
   std::string frontend_bin_path() const;
   std::string frontend_cell_lib_path() const;
   std::string qextract_bin_path() const;
@@ -779,6 +780,7 @@ class TapeoutManager {
   std::string NETLIST_MAKEUP_BIN_RELPATH_;
   std::string CCFF_MAKEUP_BIN_RELPATH_;
   std::string SYNTH_BIN_RELPATH_;
+  std::string QORSTA_BIN_RELPATH_;
   std::string FRONTEND_BIN_RELPATH_;
   std::string FRONTEND_CELL_LIB_RELPATH_;
   std::string QOREXTRACT_BIN_RELPATH_;

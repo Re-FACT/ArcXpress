@@ -25,6 +25,7 @@
     <file type="netlist_makeup">${ROOT_PATH}/etc/utils/netlist_makeup/netlist_makeup.py</file>
     <file type="ccff_makeup">${ROOT_PATH}/etc/utils/netlist_makeup/ccff_makeup.py</file>
     <file type="netlist_synthesis">${ROOT_PATH}/etc/utils/Qsyn/scripts/run_qsyn_task.py</file>
+    <file type="qor_sta">${ROOT_PATH}/build/thirdparty/OpenSTA/bin/sta</file>
     <file type="frontend">${ROOT_PATH}/build/thirdparty/Yosuf/thirdparty/yosys/yosys.exe</file>
     <file type="frontend_cell_lib">${ROOT_PATH}/build/thirdparty/Yosuf/thirdparty/yosys/share/yosuf</file>
     <file type="qor_extraction">${ROOT_PATH}/etc/utils/Qref/scripts/run_qref_task.py</file>

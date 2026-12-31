@@ -679,7 +679,7 @@ int extract_netlist_qor(ArcxpressContext& arcxpress_ctx, const openfpga::Command
     if (cmd_ctx.option_enable(cmd, opt_j)) {
       max_jobs = std::stoi(cmd_ctx.option_value(cmd, opt_j));
     }
-    status = qor_mgr.extract_qor(to_mgr.qextract_bin_path(), to_mgr.opensta_bin_path(), dryrun, max_jobs, verbosity == 1);
+    status = qor_mgr.extract_qor(to_mgr.qextract_bin_path(), to_mgr.qor_sta_bin_path(), dryrun, max_jobs, verbosity == 1);
     if (status != openfpga::CMD_EXEC_SUCCESS) {
       return openfpga::CMD_EXEC_FATAL_ERROR;
     }
