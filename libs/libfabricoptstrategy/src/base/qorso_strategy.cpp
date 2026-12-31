@@ -26,11 +26,7 @@ QorsoStrategy::QorsoStrategy(const std::string& name, const std::string& root_pa
   is_valid_strategies_ = false;
   is_valid_gsettings_ = false;
 
-  YAML_DEVICE_NODE_ = "device";
-  YAML_DEVICE_NAME_ = "name";
-  YAML_DEVICE_VERSION_ = "version";
   YAML_TECH_NODE_ = "technology";
-  YAML_TECH_ROOT_ = "root";
   YAML_TECH_CORNER_ = "corner";
   YAML_TECH_CORNER_PVT_ = "pvt";
   YAML_TECH_CORNER_RC_ = "rc";
