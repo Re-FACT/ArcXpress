@@ -25,10 +25,20 @@
           <pin>[get_pins fpga_core_inst/tile_1__2_/grid_clb_1__1_/*pin_I*]</pin>
         </to_pins>
       </path>
-      <sdc>
-        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_cb/sdc/disable_timing.tcl</file>
-        <file>${ROOT_PATH}/etc/device/ALKDL/qor_signoff/timing_cb/sdc/enable_cbx_routing_timing.tcl</file>
-      </sdc>
+      <sta_tools>
+        <tool name="opensta">
+          <sdc>
+            <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_cb/opensta/disable_timing.tcl</file>
+            <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_cb/opensta/enable_cbx_routing_timing.tcl</file>
+          </sdc>
+        </tool>
+        <tool name="snps_ptpx">
+          <sdc>
+            <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_cb/snps_ptpx/disable_timing.tcl</file>
+            <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_cb/snps_ptpx/enable_cbx_routing_timing.tcl</file>
+          </sdc>
+        </tool>
+      </sta_tools>
     </task>
     <task name="cby_mux">
       <designs>

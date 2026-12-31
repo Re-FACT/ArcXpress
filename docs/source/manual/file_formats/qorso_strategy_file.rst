@@ -133,6 +133,7 @@ All the data of the tasks under the same strategy will be concluded in the summa
 
 In a task, input files to drive various STA tools can be defined through ``sta_tools`` syntax.
 For example, for each tool, the sdc files, variables and report commands can be defined.
+Supported tools are [ ``opensta`` | ``snps_ptpx`` ]
 
 .. code-block::
 

@@ -29,7 +29,7 @@
             <variable name="ptpx_cg_clk_derate">0</variable>
           </sdc_variables>
           <sdc>
-            <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/power_config/set_config_mode.tcl</file>
+            <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/power_config/opensta/set_config_mode.tcl</file>
           </sdc>
           <report_command remove_time_stamp="true">report_hier_power -hierarchy 2 -digits 6</report_command>
         </tool>
@@ -45,7 +45,7 @@
             <variable name="ptpx_cg_clk_derate">0</variable>
           </sdc_variables>
           <sdc>
-            <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/power_config/set_config_mode.tcl</file>
+            <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/power_config/snps_ptpx/set_config_mode.tcl</file>
           </sdc>
           <report_command remove_time_stamp="true">report_power -nosplit -hierarchy -levels 2 -verbose</report_command>
         </tool>
