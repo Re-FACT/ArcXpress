@@ -5,11 +5,14 @@ load_tapeout --config_file ${PROJECT_CONFIG_HOME}/project_nlist_dev.xml
 show_status --step netlist #--verbosity 1
 # Run Qor extraction
 show_status --step netlist
+# Apply full corner sweep. You may specify the corner or use default corner
 extract_netlist_qor --corner all
-report_config_power --file config_power_tt.csv
 show_status --step netlist
+# Report power
+report_static_power --corner all --file ./reports/static_power_all_corner.csv
+report_config_power --corner all --file ./reports/config_power_all_corner.csv
 # Back-annotation
-report_qor_scale --file rpt_qor_scale.csv
+report_qor_scale --file ./reports/rpt_qor_scale.csv
 backannotate --corner all
 # Show a dashboard
 show_dashboard
