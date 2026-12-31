@@ -304,16 +304,17 @@ int QorsoStrategy::set_timing_task_design_auto_infer_from_tile_type(const std::s
 }
 
 int QorsoStrategy::add_timing_task_sdc_file(const std::string& strtg_name,
-                                            const std::string& task_name, const std::string& val) {
+                                            const std::string& task_name, const std::string& val,
+                                        const std::string& tool_name) {
   if (!valid_timing_task(strtg_name, task_name)) {
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }
   size_t timing_task_id = sub_tasks_[name2ids_.at(strtg_name)].at(task_name);
   /* Avoid duplicated SDC */
-  auto result = std::find(timing_tasks_[timing_task_id].sdc_files[tool_name_].begin(),
-                          timing_tasks_[timing_task_id].sdc_files[tool_name_].end(), val);
-  if (result == timing_tasks_[timing_task_id].sdc_files[tool_name_].end()) {
-    timing_tasks_[timing_task_id].sdc_files[tool_name_].push_back(val);
+  auto result = std::find(timing_tasks_[timing_task_id].sdc_files[tool_name].begin(),
+                          timing_tasks_[timing_task_id].sdc_files[tool_name].end(), val);
+  if (result == timing_tasks_[timing_task_id].sdc_files[tool_name].end()) {
+    timing_tasks_[timing_task_id].sdc_files[tool_name].push_back(val);
     return openfpga::CMD_EXEC_SUCCESS;
   }
   VTR_LOG_ERROR("Duplicated SDC file '%s' for timing task '%s' under strategy '%s'!\n", val.c_str(),
@@ -523,14 +524,15 @@ int QorsoStrategy::set_power_task_method(const std::string& strtg_name,
 int QorsoStrategy::add_power_task_app_variable(const std::string& strtg_name,
                                                const std::string& task_name,
                                                const std::string& var_name,
-                                               const std::string& var_val) {
+                                               const std::string& var_val,
+                                        const std::string& tool_name) {
   if (!valid_power_task(strtg_name, task_name)) {
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }
   size_t power_task_id = sub_tasks_[name2ids_.at(strtg_name)].at(task_name);
-  auto result = power_tasks_[power_task_id].appvars[tool_name_].find(var_name);
-  if (result == power_tasks_[power_task_id].appvars[tool_name_].end()) {
-    power_tasks_[power_task_id].appvars[tool_name_][var_name] = var_val;
+  auto result = power_tasks_[power_task_id].appvars[tool_name].find(var_name);
+  if (result == power_tasks_[power_task_id].appvars[tool_name].end()) {
+    power_tasks_[power_task_id].appvars[tool_name][var_name] = var_val;
     return openfpga::CMD_EXEC_SUCCESS;
   }
   VTR_LOG_ERROR(
@@ -542,14 +544,15 @@ int QorsoStrategy::add_power_task_app_variable(const std::string& strtg_name,
 int QorsoStrategy::add_power_task_sdc_variable(const std::string& strtg_name,
                                                const std::string& task_name,
                                                const std::string& var_name,
-                                               const std::string& var_val) {
+                                               const std::string& var_val,
+                                        const std::string& tool_name) {
   if (!valid_power_task(strtg_name, task_name)) {
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }
   size_t power_task_id = sub_tasks_[name2ids_.at(strtg_name)].at(task_name);
-  auto result = power_tasks_[power_task_id].sdc_vars[tool_name_].find(var_name);
-  if (result == power_tasks_[power_task_id].sdc_vars[tool_name_].end()) {
-    power_tasks_[power_task_id].sdc_vars[tool_name_][var_name] = var_val;
+  auto result = power_tasks_[power_task_id].sdc_vars[tool_name].find(var_name);
+  if (result == power_tasks_[power_task_id].sdc_vars[tool_name].end()) {
+    power_tasks_[power_task_id].sdc_vars[tool_name][var_name] = var_val;
     return openfpga::CMD_EXEC_SUCCESS;
   }
   VTR_LOG_ERROR(
@@ -559,16 +562,17 @@ int QorsoStrategy::add_power_task_sdc_variable(const std::string& strtg_name,
 }
 
 int QorsoStrategy::add_power_task_sdc_file(const std::string& strtg_name,
-                                           const std::string& task_name, const std::string& val) {
+                                           const std::string& task_name, const std::string& val,
+                                        const std::string& tool_name) {
   if (!valid_power_task(strtg_name, task_name)) {
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }
   size_t power_task_id = sub_tasks_[name2ids_.at(strtg_name)].at(task_name);
   /* Avoid duplicated SDC */
-  auto result = std::find(power_tasks_[power_task_id].sdc_files[tool_name_].begin(),
-                          power_tasks_[power_task_id].sdc_files[tool_name_].end(), val);
-  if (result == power_tasks_[power_task_id].sdc_files[tool_name_].end()) {
-    power_tasks_[power_task_id].sdc_files[tool_name_].push_back(val);
+  auto result = std::find(power_tasks_[power_task_id].sdc_files[tool_name].begin(),
+                          power_tasks_[power_task_id].sdc_files[tool_name].end(), val);
+  if (result == power_tasks_[power_task_id].sdc_files[tool_name].end()) {
+    power_tasks_[power_task_id].sdc_files[tool_name].push_back(val);
     return openfpga::CMD_EXEC_SUCCESS;
   }
   VTR_LOG_ERROR("Duplicated SDC file '%s' for power task '%s' under strategy '%s'!\n", val.c_str(),
@@ -578,12 +582,12 @@ int QorsoStrategy::add_power_task_sdc_file(const std::string& strtg_name,
 
 int QorsoStrategy::set_power_task_report_command(const std::string& strtg_name,
                                                  const std::string& task_name,
-                                                 const std::string& val) {
+                                                 const std::string& val, const std::string& tool_name) {
   if (!valid_power_task(strtg_name, task_name)) {
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }
   size_t power_task_id = sub_tasks_[name2ids_.at(strtg_name)].at(task_name);
-  power_tasks_[power_task_id].report_command[tool_name_] = val;
+  power_tasks_[power_task_id].report_command[tool_name] = val;
   return openfpga::CMD_EXEC_SUCCESS;
 }
 

@@ -24,6 +24,73 @@
 
 namespace arcxpress {  // Begin namespace arcxpress
 
+static int read_xml_power_tool_settings(pugi::xml_node& xml_node,
+                                        const pugiutil::loc_data& loc_data, QorsoStrategy& qs_strtg,
+                                        const std::string& s_name, const std::string& t_name,
+                                        const std::string& tool_name) {
+  int status;
+  /* App var */
+  pugi::xml_node xml_appvar =
+    get_single_child(xml_node, XML_QORSOSTRATEGY_STRATEGY_TASK_NODE_APPVAR, loc_data);
+  /* Parse variable one by one */
+  for (pugi::xml_node xml_var : xml_appvar.children()) {
+    /* Error out if the XML child has an invalid name! */
+    if (xml_var.name() != std::string(XML_QORSOSTRATEGY_STRATEGY_NODE_VARIABLE)) {
+      bad_tag(xml_var, loc_data, xml_appvar, {XML_QORSOSTRATEGY_STRATEGY_NODE_VARIABLE});
+    }
+    std::string var_name =
+      get_attribute(xml_var, XML_QORSOSTRATEGY_STRATEGY_VARIABLE_ATTR_NAME, loc_data).as_string();
+    std::string var_val_str = std::string(xml_var.child_value());
+    status = qs_strtg.add_power_task_app_variable(s_name, t_name, var_name, var_val_str, tool_name);
+    if (status != openfpga::CMD_EXEC_SUCCESS) {
+      return openfpga::CMD_EXEC_FATAL_ERROR;
+    }
+  }
+
+  /* sdc var */
+  pugi::xml_node xml_sdcvar =
+    get_single_child(xml_node, XML_QORSOSTRATEGY_STRATEGY_TASK_NODE_SDCVAR, loc_data);
+  /* Parse variable one by one */
+  for (pugi::xml_node xml_var : xml_sdcvar.children()) {
+    /* Error out if the XML child has an invalid name! */
+    if (xml_var.name() != std::string(XML_QORSOSTRATEGY_STRATEGY_NODE_VARIABLE)) {
+      bad_tag(xml_var, loc_data, xml_sdcvar, {XML_QORSOSTRATEGY_STRATEGY_NODE_VARIABLE});
+    }
+    std::string var_name =
+      get_attribute(xml_var, XML_QORSOSTRATEGY_STRATEGY_VARIABLE_ATTR_NAME, loc_data).as_string();
+    std::string var_val_str = std::string(xml_var.child_value());
+    status = qs_strtg.add_power_task_sdc_variable(s_name, t_name, var_name, var_val_str, tool_name);
+    if (status != openfpga::CMD_EXEC_SUCCESS) {
+      return openfpga::CMD_EXEC_FATAL_ERROR;
+    }
+  }
+
+  /* sdc */
+  pugi::xml_node xml_sdc =
+    get_single_child(xml_node, XML_QORSOSTRATEGY_STRATEGY_TASK_NODE_SDC, loc_data);
+  for (pugi::xml_node xml_file : xml_sdc.children()) {
+    /* Error out if the XML child has an invalid name! */
+    if (xml_file.name() != std::string(XML_QORSOSTRATEGY_STRATEGY_TASK_SDC_NODE_FILE)) {
+      bad_tag(xml_file, loc_data, xml_sdc, {XML_QORSOSTRATEGY_STRATEGY_TASK_SDC_NODE_FILE});
+    }
+    std::string sdc_f_str = std::string(xml_file.child_value());
+    status = qs_strtg.add_power_task_sdc_file(s_name, t_name, sdc_f_str, tool_name);
+    if (status != openfpga::CMD_EXEC_SUCCESS) {
+      return openfpga::CMD_EXEC_FATAL_ERROR;
+    }
+  }
+
+  /* report command */
+  pugi::xml_node xml_rptcmd =
+    get_single_child(xml_node, XML_QORSOSTRATEGY_STRATEGY_TASK_NODE_REPORT_COMMAND, loc_data);
+  std::string rptcmd_str = std::string(xml_rptcmd.child_value());
+  status = qs_strtg.set_power_task_report_command(s_name, t_name, rptcmd_str, tool_name);
+  if (status != openfpga::CMD_EXEC_SUCCESS) {
+    return openfpga::CMD_EXEC_FATAL_ERROR;
+  }
+  return openfpga::CMD_EXEC_SUCCESS;
+}
+
 static int read_xml_power_strategy_task(pugi::xml_node& xml_node,
                                         const pugiutil::loc_data& loc_data, QorsoStrategy& qs_strtg,
                                         const std::string& s_name, const bool& verbose) {
@@ -58,65 +125,6 @@ static int read_xml_power_strategy_task(pugi::xml_node& xml_node,
   if (status != openfpga::CMD_EXEC_SUCCESS) {
     return openfpga::CMD_EXEC_FATAL_ERROR;
   }
-  /* App var */
-  pugi::xml_node xml_appvar =
-    get_single_child(xml_node, XML_QORSOSTRATEGY_STRATEGY_TASK_NODE_APPVAR, loc_data);
-  /* Parse variable one by one */
-  for (pugi::xml_node xml_var : xml_appvar.children()) {
-    /* Error out if the XML child has an invalid name! */
-    if (xml_var.name() != std::string(XML_QORSOSTRATEGY_STRATEGY_NODE_VARIABLE)) {
-      bad_tag(xml_var, loc_data, xml_appvar, {XML_QORSOSTRATEGY_STRATEGY_NODE_VARIABLE});
-    }
-    std::string var_name =
-      get_attribute(xml_var, XML_QORSOSTRATEGY_STRATEGY_VARIABLE_ATTR_NAME, loc_data).as_string();
-    std::string var_val_str = std::string(xml_var.child_value());
-    status = qs_strtg.add_power_task_app_variable(s_name, t_name, var_name, var_val_str);
-    if (status != openfpga::CMD_EXEC_SUCCESS) {
-      return openfpga::CMD_EXEC_FATAL_ERROR;
-    }
-  }
-
-  /* sdc var */
-  pugi::xml_node xml_sdcvar =
-    get_single_child(xml_node, XML_QORSOSTRATEGY_STRATEGY_TASK_NODE_SDCVAR, loc_data);
-  /* Parse variable one by one */
-  for (pugi::xml_node xml_var : xml_sdcvar.children()) {
-    /* Error out if the XML child has an invalid name! */
-    if (xml_var.name() != std::string(XML_QORSOSTRATEGY_STRATEGY_NODE_VARIABLE)) {
-      bad_tag(xml_var, loc_data, xml_sdcvar, {XML_QORSOSTRATEGY_STRATEGY_NODE_VARIABLE});
-    }
-    std::string var_name =
-      get_attribute(xml_var, XML_QORSOSTRATEGY_STRATEGY_VARIABLE_ATTR_NAME, loc_data).as_string();
-    std::string var_val_str = std::string(xml_var.child_value());
-    status = qs_strtg.add_power_task_sdc_variable(s_name, t_name, var_name, var_val_str);
-    if (status != openfpga::CMD_EXEC_SUCCESS) {
-      return openfpga::CMD_EXEC_FATAL_ERROR;
-    }
-  }
-
-  /* sdc */
-  pugi::xml_node xml_sdc =
-    get_single_child(xml_node, XML_QORSOSTRATEGY_STRATEGY_TASK_NODE_SDC, loc_data);
-  for (pugi::xml_node xml_file : xml_sdc.children()) {
-    /* Error out if the XML child has an invalid name! */
-    if (xml_file.name() != std::string(XML_QORSOSTRATEGY_STRATEGY_TASK_SDC_NODE_FILE)) {
-      bad_tag(xml_file, loc_data, xml_sdc, {XML_QORSOSTRATEGY_STRATEGY_TASK_SDC_NODE_FILE});
-    }
-    std::string sdc_f_str = std::string(xml_file.child_value());
-    status = qs_strtg.add_power_task_sdc_file(s_name, t_name, sdc_f_str);
-    if (status != openfpga::CMD_EXEC_SUCCESS) {
-      return openfpga::CMD_EXEC_FATAL_ERROR;
-    }
-  }
-
-  /* report command */
-  pugi::xml_node xml_rptcmd =
-    get_single_child(xml_node, XML_QORSOSTRATEGY_STRATEGY_TASK_NODE_REPORT_COMMAND, loc_data);
-  std::string rptcmd_str = std::string(xml_rptcmd.child_value());
-  status = qs_strtg.set_power_task_report_command(s_name, t_name, rptcmd_str);
-  if (status != openfpga::CMD_EXEC_SUCCESS) {
-    return openfpga::CMD_EXEC_FATAL_ERROR;
-  }
   bool rptcmd_ts =
     get_attribute(xml_node, XML_QORSOSTRATEGY_STRATEGY_TASK_REPORT_COMMAND_ATTR_REMOVE_TIME_STAMP,
                   loc_data, pugiutil::ReqOpt::OPTIONAL)
@@ -124,6 +132,22 @@ static int read_xml_power_strategy_task(pugi::xml_node& xml_node,
   status = qs_strtg.set_power_task_remove_time_stamp(s_name, t_name, rptcmd_ts);
   if (status != openfpga::CMD_EXEC_SUCCESS) {
     return openfpga::CMD_EXEC_FATAL_ERROR;
+  }
+
+  /* Tool-specific settings */
+  pugi::xml_node xml_tools =
+    get_single_child(xml_node, XML_QORSOSTRATEGY_STRATEGY_TASK_NODE_STA_TOOLS, loc_data);
+  for (pugi::xml_node xml_tool : xml_tools.children()) {
+    if (xml_tool.name() != std::string(XML_QORSOSTRATEGY_STRATEGY_TASK_STA_TOOLS_NODE_TOOL)) {
+      bad_tag(xml_tool, loc_data, xml_tools,
+              {XML_QORSOSTRATEGY_STRATEGY_TASK_STA_TOOLS_NODE_TOOL});
+    }
+    std::string tool_name =
+      get_attribute(xml_tool, XML_QORSOSTRATEGY_STRATEGY_TASK_TOOL_ATTR_NAME, loc_data).as_string();
+    status = read_xml_power_tool_settings(xml_tool, loc_data, qs_strtg, s_name, t_name, tool_name);
+    if (status != openfpga::CMD_EXEC_SUCCESS) {
+      return openfpga::CMD_EXEC_FATAL_ERROR;
+    }
   }
 
   return openfpga::CMD_EXEC_SUCCESS;
@@ -154,6 +178,29 @@ static int read_xml_power_strategy(pugi::xml_node& xml_node, const pugiutil::loc
       return openfpga::CMD_EXEC_FATAL_ERROR;
     }
   }
+  return openfpga::CMD_EXEC_SUCCESS;
+}
+
+static int read_xml_timing_tool_settings(pugi::xml_node& xml_node,
+                                         const pugiutil::loc_data& loc_data, QorsoStrategy& qs_strtg,
+                                         const std::string& s_name, const std::string& t_name,
+                                         const std::string& tool_name) {
+  int status;
+  /* sdc */
+  pugi::xml_node xml_sdc =
+    get_single_child(xml_node, XML_QORSOSTRATEGY_STRATEGY_TASK_NODE_SDC, loc_data);
+  for (pugi::xml_node xml_file : xml_sdc.children()) {
+    /* Error out if the XML child has an invalid name! */
+    if (xml_file.name() != std::string(XML_QORSOSTRATEGY_STRATEGY_TASK_SDC_NODE_FILE)) {
+      bad_tag(xml_file, loc_data, xml_sdc, {XML_QORSOSTRATEGY_STRATEGY_TASK_SDC_NODE_FILE});
+    }
+    std::string sdc_f_str = std::string(xml_file.child_value());
+    status = qs_strtg.add_timing_task_sdc_file(s_name, t_name, sdc_f_str, tool_name);
+    if (status != openfpga::CMD_EXEC_SUCCESS) {
+      return openfpga::CMD_EXEC_FATAL_ERROR;
+    }
+  }
+
   return openfpga::CMD_EXEC_SUCCESS;
 }
 
@@ -294,16 +341,17 @@ static int read_xml_timing_strategy_task(pugi::xml_node& xml_node,
     }
   }
 
-  /* sdc */
-  pugi::xml_node xml_sdc =
-    get_single_child(xml_node, XML_QORSOSTRATEGY_STRATEGY_TASK_NODE_SDC, loc_data);
-  for (pugi::xml_node xml_file : xml_sdc.children()) {
-    /* Error out if the XML child has an invalid name! */
-    if (xml_file.name() != std::string(XML_QORSOSTRATEGY_STRATEGY_TASK_SDC_NODE_FILE)) {
-      bad_tag(xml_file, loc_data, xml_sdc, {XML_QORSOSTRATEGY_STRATEGY_TASK_SDC_NODE_FILE});
+  /* Tool-specific settings */
+  pugi::xml_node xml_tools =
+    get_single_child(xml_node, XML_QORSOSTRATEGY_STRATEGY_TASK_NODE_STA_TOOLS, loc_data);
+  for (pugi::xml_node xml_tool : xml_tools.children()) {
+    if (xml_tool.name() != std::string(XML_QORSOSTRATEGY_STRATEGY_TASK_STA_TOOLS_NODE_TOOL)) {
+      bad_tag(xml_tool, loc_data, xml_tools,
+              {XML_QORSOSTRATEGY_STRATEGY_TASK_STA_TOOLS_NODE_TOOL});
     }
-    std::string sdc_f_str = std::string(xml_file.child_value());
-    status = qs_strtg.add_timing_task_sdc_file(s_name, t_name, sdc_f_str);
+    std::string tool_name =
+      get_attribute(xml_tool, XML_QORSOSTRATEGY_STRATEGY_TASK_TOOL_ATTR_NAME, loc_data).as_string();
+    status = read_xml_timing_tool_settings(xml_tool, loc_data, qs_strtg, s_name, t_name, tool_name);
     if (status != openfpga::CMD_EXEC_SUCCESS) {
       return openfpga::CMD_EXEC_FATAL_ERROR;
     }

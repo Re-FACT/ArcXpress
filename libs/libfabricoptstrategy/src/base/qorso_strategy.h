@@ -155,7 +155,8 @@ class QorsoStrategy {
   int add_timing_task_thru_pin(const std::string& strtg_name, const std::string& task_name,
                                const std::string& val);
   int add_timing_task_sdc_file(const std::string& strtg_name, const std::string& task_name,
-                               const std::string& val);
+                               const std::string& val,
+                              const std::string& tool_name);
   int set_timing_task_bitstream_base_sdc_file(const std::string& strtg_name,
                                               const std::string& task_name, const std::string& val);
   int set_timing_task_bitstream_value_sdc_file(const std::string& strtg_name,
@@ -168,13 +169,16 @@ class QorsoStrategy {
   int set_power_task_method(const std::string& strtg_name, const std::string& task_name,
                             const std::string& val);
   int add_power_task_app_variable(const std::string& strtg_name, const std::string& task_name,
-                                  const std::string& var_name, const std::string& var_val);
+                                  const std::string& var_name, const std::string& var_val,
+                              const std::string& tool_name);
   int add_power_task_sdc_variable(const std::string& strtg_name, const std::string& task_name,
-                                  const std::string& var_name, const std::string& var_val);
+                                  const std::string& var_name, const std::string& var_val,
+                              const std::string& tool_name);
   int add_power_task_sdc_file(const std::string& strtg_name, const std::string& task_name,
-                              const std::string& val);
+                              const std::string& val,
+                              const std::string& tool_name);
   int set_power_task_report_command(const std::string& strtg_name, const std::string& task_name,
-                                    const std::string& val);
+                                    const std::string& val, const std::string& tool_name);
   int set_power_task_remove_time_stamp(const std::string& strtg_name, const std::string& task_name,
                                        const bool& val);
   /* Global variables applicable to all the strategies */

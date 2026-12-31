@@ -35,6 +35,11 @@ constexpr const char* XML_QORSOSTRATEGY_STRATEGY_TASK_DESIGNS_ATTR_AUTO_INFER_FR
   "auto_infer_from_tile_type";
 constexpr const char* XML_QORSOSTRATEGY_STRATEGY_TASK_DESIGNS_NODE_DESIGN = "design";
 
+/* Tool-specific task settings */
+constexpr const char* XML_QORSOSTRATEGY_STRATEGY_TASK_NODE_STA_TOOLS = "sta_tools";
+constexpr const char* XML_QORSOSTRATEGY_STRATEGY_TASK_STA_TOOLS_NODE_TOOL = "tool";
+constexpr const char* XML_QORSOSTRATEGY_STRATEGY_TASK_TOOL_ATTR_NAME = "name";
+
 /* Timing task */
 constexpr const char* XML_QORSOSTRATEGY_STRATEGY_TASK_NODE_PATH = "path";
 constexpr const char* XML_QORSOSTRATEGY_STRATEGY_TASK_PATH_ATTR_MAX_DELAY = "max_delay";
