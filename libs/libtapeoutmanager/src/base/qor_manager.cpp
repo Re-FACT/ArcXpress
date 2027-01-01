@@ -107,6 +107,7 @@ QorsoTaskId QorManager::create_task(const std::string& name,
   qor_task_names_.push_back(name);
   qor_task_types_.push_back(type);
   qor_task_config_.emplace_back();
+  qor_task_tool_config_.emplace_back();
   return task_id;
 }
 
