@@ -1,6 +1,7 @@
 #include "signal_handler_manager.h"
 
 #include <csignal>
+#include <cstdlib>
 #include <cstdio>
 #include <cstring>
 #include <string>
@@ -40,6 +41,7 @@ namespace arcxpress {
 // ============================================================
 // Static member definitions
 // ============================================================
+bool SignalHandlerManager::batch_mode_ = false;
 bool SignalHandlerManager::running_cmd_flag_ = false;
 int SignalHandlerManager::fatal_sig_num_ = 0;
 bool SignalHandlerManager::print_sig_num_ = false;
@@ -119,7 +121,7 @@ void SignalHandlerManager::set_sig_handler(bool gui_mode) {
   SetConsoleCtrlHandler(win_ctrl_handler, TRUE);
   (void)gui_mode;  // interactive prompt not supported on Windows console
 #else
-  if (gui_mode) {
+  if (gui_mode && !batch_mode_) {
     signal(SIGINT, sig_handler_ctrl_c_interactive);
   } else {
     signal(SIGINT, sig_handler_ctrl_c);
@@ -133,6 +135,10 @@ void SignalHandlerManager::set_sig_handler(bool gui_mode) {
 void SignalHandlerManager::sig_handler_ctrl_c(int /*signum*/) {
   VTR_LOG("\n[ARCXPRESS INFO] Ctrl+C pressed. Terminating the running program.\n");
   kill_monitored_processes();
+
+  if (batch_mode_) {
+    std::exit(openfpga::CMD_EXEC_FATAL_ERROR);
+  }
 
 #if defined(ARCXPRESS_PLATFORM_POSIX)
   if (running_cmd_flag_) {
@@ -281,7 +287,7 @@ int SignalHandlerManager::set_recover_handler(bool gui_mode) {
   int ret = sigsetjmp(s_env_recover, 1);
   if (ret == 0) {
     // First entry: arm the Ctrl+C handler.
-    if (gui_mode) {
+    if (gui_mode && !batch_mode_) {
       signal(SIGINT, sig_handler_ctrl_c_interactive);
     } else {
       signal(SIGINT, sig_handler_ctrl_c);
@@ -323,6 +329,10 @@ BOOL WINAPI SignalHandlerManager::win_ctrl_handler(DWORD ctrl_type) {
   if (ctrl_type == CTRL_C_EVENT || ctrl_type == CTRL_BREAK_EVENT) {
     VTR_LOG("\n[ARCXPRESS INFO] Ctrl+C pressed. Terminating the running program.\n");
     kill_monitored_processes();
+
+    if (batch_mode_) {
+      std::exit(openfpga::CMD_EXEC_FATAL_ERROR);
+    }
 
     if (running_cmd_flag_ && s_sigint_event != NULL) {
       SetEvent(s_sigint_event);

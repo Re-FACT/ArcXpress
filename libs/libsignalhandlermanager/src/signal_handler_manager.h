@@ -86,6 +86,9 @@ class SignalHandlerManager {
   explicit SignalHandlerManager(bool print_sig_num = false);
 
  public: /* Utilities */
+  static void set_batch_mode(bool value) { batch_mode_ = value; }
+  static bool is_batch_mode() { return batch_mode_; }
+
   static void set_running_cmd_flag(bool value) { running_cmd_flag_ = value; }
 
   /** If a command is running, jump back to the recovery point immediately. */
@@ -138,6 +141,7 @@ class SignalHandlerManager {
   static int fatal_sig_num_;
   static bool print_sig_num_;
   static std::vector<std::pair<int, sig_func_t>> sig_handler_collect;
+  static bool batch_mode_;
   static bool running_cmd_flag_;
   static std::set<platform_pid_t> monitored_process_;
 };

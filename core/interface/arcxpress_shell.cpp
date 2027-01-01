@@ -215,6 +215,7 @@ void ArcXpressShell::run_interactive_mode() {
 void ArcXpressShell::run_script_mode(const char* script_file_name, const bool& batch_mode) {
   bool gui_mode = false;
   arcxpress::SignalHandlerManager::set_sig_handler(gui_mode);
+  arcxpress::SignalHandlerManager::set_batch_mode(batch_mode);
   int status = arcxpress::CMD_EXEC_SUCCESS;
   int ret = arcxpress::SignalHandlerManager::set_fatal_handler("run_script_mode_signal_handler");
   if (arcxpress::CMD_EXEC_SUCCESS == ret) {
