@@ -39,9 +39,6 @@ QorsoStrategy::QorsoStrategy(const std::string& name, const std::string& root_pa
 
   YAML_TECH_NODE_ = "technology";
   YAML_TECH_CORNER_ = "corner";
-  YAML_TECH_CORNER_PVT_ = "pvt";
-  YAML_TECH_CORNER_RC_ = "rc";
-  YAML_TECH_CORNER_OCV_ = "ocv";
   YAML_NETLIST_NODE_ = "netlist";
   YAML_NETLIST_ROOT_ = "root";
   YAML_NETLIST_EXCLUDE_ = "exclude";
@@ -973,9 +970,7 @@ bool QorsoStrategy::valid_power_task(const std::string& strtg_name,
 
 int QorsoStrategy::add_yaml_tech_info(YAML::Node& config) const {
   int num_err = 0;
-  config[YAML_TECH_NODE_][YAML_TECH_CORNER_][YAML_TECH_CORNER_PVT_] = pvt_corner_;
-  config[YAML_TECH_NODE_][YAML_TECH_CORNER_][YAML_TECH_CORNER_RC_] = rc_corner_;
-  config[YAML_TECH_NODE_][YAML_TECH_CORNER_][YAML_TECH_CORNER_OCV_] = ocv_corner_;
+  config[YAML_TECH_NODE_][YAML_TECH_CORNER_] = pvt_corner_;
 
   return num_err;
 }

@@ -315,9 +315,6 @@ class QorsoStrategy {
   /* Constants for YAML writer */
   std::string YAML_TECH_NODE_;
   std::string YAML_TECH_CORNER_;
-  std::string YAML_TECH_CORNER_PVT_;
-  std::string YAML_TECH_CORNER_RC_;
-  std::string YAML_TECH_CORNER_OCV_;
   std::string YAML_NETLIST_NODE_;
   std::string YAML_NETLIST_ROOT_;
   std::string YAML_NETLIST_EXCLUDE_;
