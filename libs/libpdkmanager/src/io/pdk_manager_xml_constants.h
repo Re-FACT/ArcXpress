@@ -38,9 +38,11 @@ constexpr const char* XML_PDK_NODE_DESIGN = "design";
 constexpr const char* XML_PDK_NODE_DESIGN_TB_MODULE_POSTFIX = "testbench_module_postfix";
 constexpr const char* XML_PDK_NODE_DESIGN_DUT_MODULE_POSTFIX = "dut_module_postfix";
 
-constexpr const char* XML_PDK_NODE_RCCORNERS = "rc_corners";
-constexpr const char* XML_PDK_NODE_RCCORNERS_CORNER = "rc_corner";
-constexpr const char* XML_PDK_NODE_RCCORNERS_CORNER_ATTRIBUTE_TAG = "tag";
+constexpr const char* XML_PDK_NODE_CORNER_MAP = "corner_map";
+constexpr const char* XML_PDK_NODE_CORNER_MAP_CORNER = "corner";
+constexpr const char* XML_PDK_NODE_CORNER_MAP_CORNER_ATTRIBUTE_NAME = "name";
+constexpr const char* XML_PDK_NODE_CORNER_MAP_CORNER_SCLIB = "sclib";
+constexpr const char* XML_PDK_NODE_CORNER_MAP_CORNER_RC= "rc";
 
 /* Common syntax used by design, cocotb and constraints */
 constexpr const char* XML_PDK_FILE_NODE_NAME = "file";

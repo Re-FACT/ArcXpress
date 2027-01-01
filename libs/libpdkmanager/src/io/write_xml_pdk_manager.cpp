@@ -125,12 +125,15 @@ static int write_xml_design_naming_rules(pugi::xml_node& root_node) {
 static int write_xml_corner_map(pugi::xml_node& root_node,
                                 const std::map<std::string, std::string>& corner_map) {
   int err_code = 0;
-  pugi::xml_node corners_node = root_node.append_child(XML_PDK_NODE_RCCORNERS);
+  pugi::xml_node cornermap_node = root_node.append_child(XML_PDK_NODE_CORNER_MAP);
   for (auto result : corner_map) {
-    pugi::xml_node corner_node = corners_node.append_child(XML_PDK_NODE_RCCORNERS_CORNER);
-    corner_node.append_attribute(XML_PDK_NODE_RCCORNERS_CORNER_ATTRIBUTE_TAG) =
+    pugi::xml_node corner_node = cornermap_node.append_child(XML_PDK_NODE_CORNER_MAP_CORNER);
+    corner_node.append_attribute(XML_PDK_NODE_CORNER_MAP_CORNER_ATTRIBUTE_NAME) =
       result.first.c_str();
-    corner_node.text().set(result.second.c_str());
+    pugi::xml_node sclib_node = cornermap_node.append_child(XML_PDK_NODE_CORNER_MAP_CORNER_SCLIB);
+    sclib_node.text().set(result.first.c_str());
+    pugi::xml_node rc_node = cornermap_node.append_child(XML_PDK_NODE_CORNER_MAP_CORNER_RC);
+    rc_node.text().set(result.second.c_str());
   }
 
   return err_code;
