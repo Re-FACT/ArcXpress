@@ -130,9 +130,9 @@ static int write_xml_corner_map(pugi::xml_node& root_node,
     pugi::xml_node corner_node = cornermap_node.append_child(XML_PDK_NODE_CORNER_MAP_CORNER);
     corner_node.append_attribute(XML_PDK_NODE_CORNER_MAP_CORNER_ATTRIBUTE_NAME) =
       result.first.c_str();
-    pugi::xml_node sclib_node = cornermap_node.append_child(XML_PDK_NODE_CORNER_MAP_CORNER_SCLIB);
+    pugi::xml_node sclib_node = corner_node.append_child(XML_PDK_NODE_CORNER_MAP_CORNER_SCLIB);
     sclib_node.text().set(result.first.c_str());
-    pugi::xml_node rc_node = cornermap_node.append_child(XML_PDK_NODE_CORNER_MAP_CORNER_RC);
+    pugi::xml_node rc_node = corner_node.append_child(XML_PDK_NODE_CORNER_MAP_CORNER_RC);
     rc_node.text().set(result.second.c_str());
   }
 
