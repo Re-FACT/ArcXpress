@@ -938,6 +938,7 @@ bool TapeoutManager::add_qextract_task(const std::string& name, const std::strin
   qextract_task_name2ids_[name] = new_id;
   qextract_task_types_.push_back(str2qextract_task_type(type, true));
   qextract_task_config_.emplace_back();
+  qextract_task_tool_config_.emplace_back();
   return true;
 }
 
