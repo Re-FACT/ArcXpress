@@ -252,6 +252,11 @@ int SignalHandlerManager::set_fatal_handler(const char* handler_name) {
     msg += "\n";
     VTR_LOG("%s", msg.c_str());
     fflush(stdout);
+
+    if (batch_mode_) {
+      kill_monitored_processes();
+      std::exit(openfpga::CMD_EXEC_FATAL_ERROR);
+    }
   }
   return ret;
 
