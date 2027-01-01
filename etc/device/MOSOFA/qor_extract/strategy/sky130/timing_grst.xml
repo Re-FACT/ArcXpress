@@ -27,8 +27,9 @@
           <pin>[get_ports reset[${rst_idx}]]</pin>
         </from_pins>
         <to_pins edge="rise">
-          <pin>[get_pins fpga_core*/tile_*__*_/grid_clb*/*fle*/*ff*/*/R*]</pin>
-          <pin>[get_pins fpga_core*/tile_*__*_/grid_io*/*/*/*reg*/R*]</pin>
+          <pin>[get_pins fpga_core*/tile_*__*_/grid_clb_*/logical_tile_clb_mode_clb__0/*/fracff_wrapper_0_/u_pff/*/R*]</pin>
+          <pin>[get_pins fpga_core*/tile_*__*_/grid_io_*/*io_pi*/*/*/*/u_pff/*/R*]</pin>
+          <pin>[get_pins fpga_core*/tile_*__*_/grid_io_*/*io_po*/*/*/*/u_pff/*/R*]</pin>
         </to_pins>
       </path>
       
@@ -62,8 +63,9 @@
           <pin>[get_ports reset[${rst_idx}]]</pin>
         </from_pins>
         <to_pins edge="fall">
-          <pin>[get_pins fpga_core*/tile_*__*_/grid_clb*/*fle*/*ff*/*/R*]</pin>
-          <pin>[get_pins fpga_core*/tile_*__*_/grid_io*/*/*/*reg*/R*]</pin>
+          <pin>[get_pins fpga_core*/tile_*__*_/grid_clb_*/logical_tile_clb_mode_clb__0/*/fracff_wrapper_0_/u_pff/*/R*]</pin>
+          <pin>[get_pins fpga_core*/tile_*__*_/grid_io_*/*io_pi*/*/*/*/u_pff/*/R*]</pin>
+          <pin>[get_pins fpga_core*/tile_*__*_/grid_io_*/*io_po*/*/*/*/u_pff/*/R*]</pin>
         </to_pins>
       </path>
       

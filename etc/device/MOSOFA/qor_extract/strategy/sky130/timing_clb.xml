@@ -12,56 +12,15 @@
     <sweep name="fle_idx_cin2cout" start="1" end="10" step="1"/>
     <!--constant name="j" value="2"-->
   </global_variables>
-  <!-- Each strategy should have a unique name and a specific type: [timing | power ] -->
-  <strategy name="clb_ff_t_setup" type="timing">
-    <!-- Begin of FF setup time strategy -->
-    <!-- The variable names to appear in the timing YAML file and how the timing data should be extracted -->
-    <summary timing_data="required time" data_type="Max" scale_factor="1.0">
-      <variable name="FF_T_SETUP">ff t_setup</variable>
-      <!-- Human readable name -->
-    </summary>
-    <!-- A timing variable may result from a number of tasks, each of which is designed to extract a specific group of timing paths -->
-    <task name="module_clb_clk2ff">
-      <!-- Multiple designs can be specified to improve the coverage of timing extraction 
-           The designs can be infered from tiles with a given type. In the following example, all the tile whose types are grid_clb will be added to the design list
-        -->
-      <designs auto_infer_from_tile_type="clb">
-      </designs>
-      <path max_delay="0" min_delay="100" delay_type="comb_max" clock_group="CLK0" nworst="1" max_paths="1000">
-        <from_pins>
-          <pin>[get_pins grid_clb_*__*_/*clk*]</pin>
-        </from_pins>
-        <to_pins>
-          <pin>[get_pins grid_clb_*__*_/*fle*/*ff*/*/CK*]</pin>
-        </to_pins>
-      </path>
-      <sta_tools>
-        <tool name="opensta">
-          <sdc>
-        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/opensta/tile_disable_timing.sdc</file>
-        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/opensta/tile_remove_xbar_disable_timing.tcl</file>
-        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/opensta/tile_carry_disable_timing.tcl</file>
-                </sdc>
-        </tool>
-        <tool name="snps_ptpx">
-          <sdc>
-        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/snps_ptpx/tile_disable_timing.sdc</file>
-        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/snps_ptpx/tile_remove_xbar_disable_timing.tcl</file>
-        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/snps_ptpx/tile_carry_disable_timing.tcl</file>
-                </sdc>
-        </tool>
-      </sta_tools>
-    </task>
-  </strategy>
   <!-- End of FF setup time strategy -->
-  <strategy name="lut4_delay" type="timing">
+  <strategy name="lut3_delay" type="timing">
     <!-- Begin of LUT4 in-to-out timing strategy -->
     <!-- The variable names to appear in the timing YAML file and how the timing data should be extracted -->
     <summary timing_data="arrival time" data_type="Max" scale_factor="1.69">
-      <variable name="LUT4_DELAY">in-&gt;lut4.out</variable>
+      <variable name="LUT3_DELAY">in-&gt;lut3.out</variable>
     </summary>
     <!-- A timing variable may result from a number of tasks, each of which is designed to extract a specific group of timing paths -->
-    <task name="module_clb_lut4">
+    <task name="module_clb_lut3">
       <!-- Multiple designs can be specified to improve the coverage of timing extraction 
            The designs can be infered from tiles with a given type. In the following example, all the tile whose types are grid_clb will be added to the design list
         -->
@@ -96,14 +55,14 @@
     </task>
   </strategy>
   <!-- End of LUT4 in-to-out timing strategy -->
-  <strategy name="lut5_delay" type="timing">
-    <!-- Begin of LUT5 in-to-out timing strategy -->
+  <strategy name="lut4_delay" type="timing">
+    <!-- Begin of LUT4 in-to-out timing strategy -->
     <!-- The variable names to appear in the timing YAML file and how the timing data should be extracted -->
     <summary timing_data="arrival time" data_type="Max" scale_factor="1.57">
-      <variable name="LUT5_DELAY">in-&gt;lut5.out</variable>
+      <variable name="LUT4_DELAY">in-&gt;lut4.out</variable>
     </summary>
     <!-- A timing variable may result from a number of tasks, each of which is designed to extract a specific group of timing paths -->
-    <task name="module_clb_lut5">
+    <task name="module_clb_lut4">
       <!-- Multiple designs can be specified to improve the coverage of timing extraction 
            The designs can be infered from tiles with a given type. In the following example, all the tile whose types are grid_clb will be added to the design list
         -->
@@ -153,10 +112,10 @@
       </designs>
       <path max_delay="0" min_delay="100" delay_type="comb_max" clock_group="CLK0" nworst="100" max_paths="100">
         <from_pins>
-          <pin>[get_pins grid_clb_*__*_/*fle*/fle_in*]</pin>
+          <pin>[get_pins grid_clb_*__*_/*fle*/*/*frac_logic*/*frac_logic_out*]</pin>
         </from_pins>
         <to_pins>
-          <pin>[get_pins grid_clb_*__*_/*fle*/*frac_logic*/frac_logic_out[0]]</pin>
+          <pin>[get_pins */u_pff/*/D]</pin>
         </to_pins>
       </path>
       <sta_tools>
@@ -196,7 +155,7 @@
       </designs>
       <path max_delay="0" min_delay="100" delay_type="comb_max" clock_group="CLK0" nworst="100" max_paths="100">
         <from_pins>
-          <pin>[get_pins grid_clb_*__*_/*fle*/*frac_logic*/frac_logic_out*]</pin>
+          <pin>[get_pins grid_clb_*__*_/*fle*/*/*frac_logic*/frac_logic_out*]</pin>
         </from_pins>
         <to_pins>
           <pin>[get_pins grid_clb_*__*_/*fle*/*fle_out*]</pin>
@@ -227,7 +186,7 @@
       </designs>
       <path max_delay="0" min_delay="100" delay_type="comb_max" clock_group="CLK0" nworst="100" max_paths="100">
         <from_pins>
-          <pin>[get_pins grid_clb_*__*_/*fle*/*ff*/*/Q*]</pin>
+          <pin>[get_pins */u_pff/*/Q]</pin>
         </from_pins>
         <to_pins>
           <pin>[get_pins grid_clb_*__*_/*fle*/*fle_out*]</pin>
@@ -296,7 +255,7 @@
       </designs>
       <path max_delay="0" min_delay="100" delay_type="comb_max" clock_group="CLK0" nworst="100" max_paths="100">
         <from_pins>
-          <pin>[get_pins grid_clb_*__*_/*fle_11*/fle_cin*]</pin>
+          <pin>[get_pins grid_clb_*__*_/*fle_7*/fle_cin*]</pin>
         </from_pins>
         <to_pins>
           <pin>[get_pins grid_clb_*__*_/*cout*]</pin>
@@ -342,86 +301,6 @@
           <sdc>
         <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/snps_ptpx/tile_disable_timing.sdc</file>
         <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/snps_ptpx/tile_xbar_disable_timing.tcl</file>
-                </sdc>
-        </tool>
-      </sta_tools>
-    </task>
-  </strategy>
-  <!-- End of carry input-to-output for each FLE timing strategy -->
-  <strategy name="clb_clk_mux" type="timing">
-    <!-- Begin of carry input to carry output for each fle timing strategy -->
-    <!-- The variable names to appear in the timing YAML file and how the timing data should be extracted -->
-    <summary timing_data="required time" data_type="Max" scale_factor="1.95">
-      <variable name="CLB_CLK_MUX">clb clk mux</variable>
-    </summary>
-    <!-- A timing variable may result from a number of tasks, each of which is designed to extract a specific group of timing paths -->
-    <task name="module_clb_clk_mux">
-      <!-- Multiple designs can be specified to improve the coverage of timing extraction 
-           The designs can be infered from tiles with a given type. In the following example, all the tile whose types are grid_clb will be added to the design list
-        -->
-      <designs auto_infer_from_tile_type="clb">
-      </designs>
-      <path max_delay="0" min_delay="100" delay_type="comb_max" clock_group="CLK0" nworst="100" max_paths="100">
-        <from_pins>
-          <pin>[get_pins cby_*__*_/chan*_in*]</pin>
-        </from_pins>
-        <to_pins>
-          <pin>[get_pins grid_clb_*__*_/*pin_clk*]</pin>
-        </to_pins>
-      </path>
-      <sta_tools>
-        <tool name="opensta">
-          <sdc>
-        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/opensta/tile_disable_timing.sdc</file>
-        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/opensta/tile_remove_xbar_disable_timing.tcl</file>
-        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/opensta/tile_carry_disable_timing.tcl</file>
-                </sdc>
-        </tool>
-        <tool name="snps_ptpx">
-          <sdc>
-        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/snps_ptpx/tile_disable_timing.sdc</file>
-        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/snps_ptpx/tile_remove_xbar_disable_timing.tcl</file>
-        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/snps_ptpx/tile_carry_disable_timing.tcl</file>
-                </sdc>
-        </tool>
-      </sta_tools>
-    </task>
-  </strategy>
-  <!-- End of carry input-to-output for each FLE timing strategy -->
-  <strategy name="clb_rst_mux" type="timing">
-    <!-- Begin of carry input to carry output for each fle timing strategy -->
-    <!-- The variable names to appear in the timing YAML file and how the timing data should be extracted -->
-    <summary timing_data="required time" data_type="Max" scale_factor="2.00">
-      <variable name="CLB_RST_MUX">clb rst mux</variable>
-    </summary>
-    <!-- A timing variable may result from a number of tasks, each of which is designed to extract a specific group of timing paths -->
-    <task name="module_clb_rst_mux">
-      <!-- Multiple designs can be specified to improve the coverage of timing extraction 
-           The designs can be infered from tiles with a given type. In the following example, all the tile whose types are grid_clb will be added to the design list
-        -->
-      <designs auto_infer_from_tile_type="clb">
-      </designs>
-      <path max_delay="0" min_delay="100" delay_type="comb_max" clock_group="CLK0" nworst="100" max_paths="100">
-        <from_pins>
-          <pin>[get_pins cby_*__*_/chan*_in*]</pin>
-        </from_pins>
-        <to_pins>
-          <pin>[get_pins grid_clb_*__*_/*pin_reset*]</pin>
-        </to_pins>
-      </path>
-      <sta_tools>
-        <tool name="opensta">
-          <sdc>
-        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/opensta/tile_disable_timing.sdc</file>
-        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/opensta/tile_remove_xbar_disable_timing.tcl</file>
-        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/opensta/tile_carry_disable_timing.tcl</file>
-                </sdc>
-        </tool>
-        <tool name="snps_ptpx">
-          <sdc>
-        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/snps_ptpx/tile_disable_timing.sdc</file>
-        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/snps_ptpx/tile_remove_xbar_disable_timing.tcl</file>
-        <file>${ROOT_PATH}/etc/device/MOSOFA/qor_extract/sdc/sky130/timing_clb/snps_ptpx/tile_carry_disable_timing.tcl</file>
                 </sdc>
         </tool>
       </sta_tools>

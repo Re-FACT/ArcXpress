@@ -94,12 +94,12 @@
           <pin>[get_pins fpga_core_inst/*tile_1__1_/sb*/*grid*]</pin>
         </from_pins>
         <to_pins>
-          <pin>fpga_core_inst/*tile_3__1_/sb*/chanx_left_in[7]</pin>
-          <pin>fpga_core_inst/*tile_3__1_/sb*/chanx_left_in[9]</pin>
-          <pin>fpga_core_inst/*tile_3__1_/sb*/chanx_left_in[11]</pin>
+          <pin>[get_pins fpga_core_inst/*tile_3__1_/sb*/chanx_left_in[7]]</pin>
+          <pin>[get_pins fpga_core_inst/*tile_3__1_/sb*/chanx_left_in[9]]</pin>
+          <pin>[get_pins fpga_core_inst/*tile_3__1_/sb*/chanx_left_in[11]]</pin>
         </to_pins>
         <through_pins>
-          <pin>fpga_core_inst/*tile_3__1_/sb*/chanx_left_in[6:11]</pin>
+          <pin>fpga_core_inst/*tile_2__1_/sb*/chanx_left_in[6:11]</pin>
         </through_pins>
       </path>
       <sta_tools>
@@ -134,9 +134,9 @@
           <pin>[get_pins fpga_core_inst/*tile_1__2_/sb*/*grid*]</pin>
         </from_pins>
         <to_pins>
-          <pin>fpga_core_inst/*tile_1__4_/sb*/chany_bottom_in[7]</pin>
-          <pin>fpga_core_inst/*tile_1__4_/sb*/chany_bottom_in[9]</pin>
-          <pin>fpga_core_inst/*tile_1__4_/sb*/chany_bottom_in[11]</pin>
+          <pin>[get_pins fpga_core_inst/*tile_1__4_/sb*/chany_bottom_in[7]]</pin>
+          <pin>[get_pins fpga_core_inst/*tile_1__4_/sb*/chany_bottom_in[9]]</pin>
+          <pin>[get_pins fpga_core_inst/*tile_1__4_/sb*/chany_bottom_in[11]]</pin>
         </to_pins>
         <through_pins>
           <pin>fpga_core_inst/*tile_1__3_/sb*/chany_bottom_in[6:11]</pin>
@@ -176,11 +176,11 @@
           <pin>[get_pins fpga_core_inst/*tile_1__1_/sb*/*grid*]</pin>
         </from_pins>
         <to_pins>
-          <pin>fpga_core_inst/*tile_5__1_/sb*/chanx_left_in[15]</pin>
-          <pin>fpga_core_inst/*tile_5__1_/sb*/chanx_left_in[19]</pin>
-          <pin>fpga_core_inst/*tile_5__1_/sb*/chanx_left_in[23]</pin>
-          <pin>fpga_core_inst/*tile_5__1_/sb*/chanx_left_in[27]</pin>
-          <pin>fpga_core_inst/*tile_5__1_/sb*/chanx_left_in[31]</pin>
+          <pin>[get_pins fpga_core_inst/*tile_5__1_/sb*/chanx_left_in[15]]</pin>
+          <pin>[get_pins fpga_core_inst/*tile_5__1_/sb*/chanx_left_in[19]]</pin>
+          <pin>[get_pins fpga_core_inst/*tile_5__1_/sb*/chanx_left_in[23]]</pin>
+          <pin>[get_pins fpga_core_inst/*tile_5__1_/sb*/chanx_left_in[27]]</pin>
+          <pin>[get_pins fpga_core_inst/*tile_5__1_/sb*/chanx_left_in[31]]</pin>
         </to_pins>
         <through_pins>
           <pin>fpga_core_inst/*tile_2__1_/sb*/chanx_left_in[12:31]</pin>
@@ -220,11 +220,11 @@
           <pin>[get_pins fpga_core_inst/*tile_1__2_/sb*/*grid*]</pin>
         </from_pins>
         <to_pins>
-          <pin>fpga_core_inst/*tile_1__6_/sb*/chany_bottom_in[15]</pin>
-          <pin>fpga_core_inst/*tile_1__6_/sb*/chany_bottom_in[19]</pin>
-          <pin>fpga_core_inst/*tile_1__6_/sb*/chany_bottom_in[23]</pin>
-          <pin>fpga_core_inst/*tile_1__6_/sb*/chany_bottom_in[27]</pin>
-          <pin>fpga_core_inst/*tile_1__6_/sb*/chany_bottom_in[31]</pin>
+          <pin>[get_pins fpga_core_inst/*tile_1__6_/sb*/chany_bottom_in[15]]</pin>
+          <pin>[get_pins fpga_core_inst/*tile_1__6_/sb*/chany_bottom_in[19]]</pin>
+          <pin>[get_pins fpga_core_inst/*tile_1__6_/sb*/chany_bottom_in[23]]</pin>
+          <pin>[get_pins fpga_core_inst/*tile_1__6_/sb*/chany_bottom_in[27]]</pin>
+          <pin>[get_pins fpga_core_inst/*tile_1__6_/sb*/chany_bottom_in[31]]</pin>
         </to_pins>
         <through_pins>
           <pin>fpga_core_inst/*tile_1__3_/sb*/chany_bottom_in[12:31]</pin>

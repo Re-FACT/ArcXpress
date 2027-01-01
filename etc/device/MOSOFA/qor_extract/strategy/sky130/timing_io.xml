@@ -22,7 +22,7 @@
       </designs>
       <path max_delay="0" min_delay="100" delay_type="comb_max" clock_group="CLK0" nworst="1" max_paths="1000">
         <from_pins>
-          <pin>[get_pins grid_io_*/gfpga_pad_pinput_*A2F*]</pin>
+          <pin>[get_pins grid_io_*/gfpga_pad_ibuf_*A2F*]</pin>
         </from_pins>
         <to_pins>
           <pin>[get_pins grid_io_*/*pin_a2f_o_*]</pin>
@@ -59,10 +59,10 @@
       </designs>
       <path max_delay="0" min_delay="100" delay_type="comb_max" clock_group="CLK0" nworst="1" max_paths="1000">
         <from_pins>
-          <pin>[get_pins grid_io_*/gfpga_pad_pinput_*A2F*]</pin>
+          <pin>[get_pins grid_io_*/gfpga_pad_ibuf_*A2F*]</pin>
         </from_pins>
         <to_pins>
-          <pin>[get_pins grid_io_*/*io_pi*/*/*/D*]</pin>
+          <pin>[get_pins grid_io_*/*io_pi*/*/*/*/u_pff/*/D]</pin>
         </to_pins>
       </path>
       <sta_tools>
@@ -99,7 +99,7 @@
       </designs>
       <path max_delay="0" min_delay="100" delay_type="comb_max" clock_group="CLK0" nworst="1" max_paths="1000">
         <from_pins>
-          <pin>[get_pins grid_io_*/*io_pi*/*ff*/*/Q*]</pin>
+          <pin>[get_pins grid_io_*/*io_pi*/*/*/*/u_pff/*/Q]</pin>
         </from_pins>
         <to_pins>
           <pin>[get_pins grid_io_*/*pin_a2f_o_*]</pin>
@@ -139,10 +139,10 @@
       </designs>
       <path max_delay="0" min_delay="100" delay_type="comb_max" clock_group="CLK0" nworst="1" max_paths="1000">
         <from_pins>
-          <pin>[get_pins grid_io_*/*pin_f2a_i*]</pin>
+          <pin>[get_pins grid_io_*/*pin_f2a_i_*]</pin>
         </from_pins>
         <to_pins>
-          <pin>[get_pins grid_io_*/*gfpga_pad_poutput_F2A*]</pin>
+          <pin>[get_pins grid_io_*/gfpga_pad_obuf_F2A*]</pin>
         </to_pins>
       </path>
       <sta_tools>
@@ -179,7 +179,7 @@
           <pin>[get_pins grid_io_*/*pin_f2a_i_*]</pin>
         </from_pins>
         <to_pins>
-          <pin>[get_pins grid_io_*/*io_po*/*ff*/*/D*]</pin>
+          <pin>[get_pins grid_io_*/*io_po*/*/*/*/u_pff/*/D]</pin>
         </to_pins>
       </path>
       <sta_tools>
@@ -216,10 +216,10 @@
       </designs>
       <path max_delay="0" min_delay="100" delay_type="comb_max" clock_group="CLK0" nworst="1" max_paths="1000">
         <from_pins>
-          <pin>[get_pins grid_io_*/*io_po*/*ff*/*/Q*]</pin>
+          <pin>[get_pins grid_io_*/*io_po*/*/*/*/u_pff/*/Q]</pin>
         </from_pins>
         <to_pins>
-          <pin>[get_pins grid_io_*/gfpga_pad_poutput_F2A*]</pin>
+          <pin>[get_pins grid_io_*/gfpga_pad_obuf_F2A*]</pin>
         </to_pins>
       </path>
       <sta_tools>
@@ -258,8 +258,8 @@
           <pin>[get_pins grid_io_*/*pin_clk*]</pin>
         </from_pins>
         <to_pins>
-          <pin>[get_pins grid_io_*/*io_pi*/*ff*/*/CK*]</pin>
-          <pin>[get_pins grid_io_*/*io_po*/*ff*/*/CK*]</pin>
+          <pin>[get_pins grid_io_*/*io_pi*/*/*/*/u_pff/*/CLK]</pin>
+          <pin>[get_pins grid_io_*/*io_po*/*/*/*/u_pff/*/CLK]</pin>
         </to_pins>
       </path>
       <sta_tools>
@@ -295,11 +295,11 @@
       </designs>
       <path max_delay="0" min_delay="100" delay_type="comb_max" clock_group="CLK0" nworst="1" max_paths="100">
         <from_pins>
-          <pin>[get_pins grid_io_*/*pin_reset*]</pin>
+          <pin>[get_pins grid_io_*/*reset*]</pin>
         </from_pins>
         <to_pins>
-          <pin>[get_pins grid_io_*/*io_pi*/*ff*/*/R*]</pin>
-          <pin>[get_pins grid_io_*/*io_po*/*ff*/*/R*]</pin>
+          <pin>[get_pins grid_io_*/*io_pi*/*/*/*/u_pff/*/RESET_B]</pin>
+          <pin>[get_pins grid_io_*/*io_po*/*/*/*/u_pff/*/RESET_B]</pin>
         </to_pins>
       </path>
       <sta_tools>
