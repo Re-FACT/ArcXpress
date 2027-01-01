@@ -9,7 +9,7 @@
     Variable in ${<name>} will be replaced
     -->
   <global_variables>
-    <sweep name="fle_idx_cin2cout" start="1" end="10" step="1"/>
+    <sweep name="fle_idx_cin2cout" start="1" end="6" step="1"/>
     <!--constant name="j" value="2"-->
   </global_variables>
   <!-- End of FF setup time strategy -->
