@@ -6,7 +6,8 @@ coloredlogs
 html-table
 #cocotb>=2.0.0
 pyverilog>=1.3.0
-#seaborn==0.13.2
+seaborn
+matplotlib
 
 # Special version of spydrnet
 ../etc/utils/rf_spydrnet
