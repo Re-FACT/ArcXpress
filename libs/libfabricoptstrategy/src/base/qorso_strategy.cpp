@@ -81,6 +81,7 @@ QorsoStrategy::QorsoStrategy(const std::string& name, const std::string& root_pa
   YAML_POWER_SUMMARY_DATA_TYPE_ = "data_type";
   YAML_POWER_SUMMARY_TASKS_ = "power_tasks";
   YAML_POWER_SUMMARY_HIERARCHY_LEVEL_ = "hierarchy_level";
+  YAML_POWER_SUMMARY_AXIS_PATTERN_ = "axis_pattern";
 
   YAML_TIMING_TASK_NODE_ = "report_timing";
   YAML_TIMING_TASK_NAME_ = "name";
@@ -1638,6 +1639,7 @@ int QorsoStrategy::add_yaml_report_power_summary(YAML::Node& smry_node, const st
   smry_node[YAML_POWER_SUMMARY_DISTR_][YAML_POWER_SUMMARY_FILE_] = distr_fpath.string();
   smry_node[YAML_POWER_SUMMARY_DISTR_][YAML_POWER_SUMMARY_DATA_TYPE_] = summary_data_[s_idx];
   smry_node[YAML_POWER_SUMMARY_DISTR_][YAML_POWER_SUMMARY_HIERARCHY_LEVEL_] = "2";
+  smry_node[YAML_POWER_SUMMARY_DISTR_][YAML_POWER_SUMMARY_AXIS_PATTERN_] = "tile_[x]__[y]_";
 
   std::string csv_fpath = report_power_summary_csv_file(strtg);
   smry_node[YAML_POWER_SUMMARY_CSV_][YAML_POWER_SUMMARY_CSV_NAME_] = csv_fpath;
