@@ -353,6 +353,7 @@ class QorsoStrategy {
   std::string YAML_POWER_SUMMARY_FILE_;
   std::string YAML_POWER_SUMMARY_DATA_TYPE_;
   std::string YAML_POWER_SUMMARY_HIERARCHY_LEVEL_;
+  std::string YAML_POWER_SUMMARY_AXIS_PATTERN_;
   std::string YAML_POWER_SUMMARY_DISTR_;
   std::string YAML_POWER_SUMMARY_CSV_;
   std::string YAML_POWER_SUMMARY_CSV_NAME_;
